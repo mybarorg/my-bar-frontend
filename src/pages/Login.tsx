@@ -1,61 +1,44 @@
-import { useState } from "react"
-import { useNavigate } from "react-router-dom"
+import { useState, useEffect } from "react"
+import { useNavigate, useLocation, Link } from "react-router-dom"
+import { useForm } from "react-hook-form"
+import { zodResolver } from "@hookform/resolvers/zod"
 import { useAuth } from "@/hooks/useAuth"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { LoginReqDto } from "@/api/models/LoginReqDto"
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form"
+import { loginSchema, type LoginFormData } from "@/schemas/auth"
 
 export default function Login() {
     const navigate = useNavigate()
+    const location = useLocation()
     const { login, isLoading, error, clearError } = useAuth()
-    const [formData, setFormData] = useState<LoginReqDto>({
-        email: "",
-        password: "",
+    const [successMessage, setSuccessMessage] = useState<string | null>(null)
+
+    const form = useForm<LoginFormData>({
+        resolver: zodResolver(loginSchema),
+        defaultValues: {
+            email: "",
+            password: "",
+        },
     })
-    const [validationErrors, setValidationErrors] = useState<Partial<LoginReqDto>>({})
 
-    const validateForm = (): boolean => {
-        const errors: Partial<LoginReqDto> = {}
-
-        if (!formData.email) {
-            errors.email = "L'email est requis"
-        } else if (!/\S+@\S+\.\S+/.test(formData.email)) {
-            errors.email = "L'email n'est pas valide"
+    useEffect(() => {
+        // Afficher le message de succès d'inscription s'il existe
+        if (location.state?.message) {
+            setSuccessMessage(location.state.message)
+            // Nettoyer l'état de navigation pour éviter de réafficher le message
+            navigate(location.pathname, { replace: true })
         }
+    }, [location.state, navigate, location.pathname])
 
-        if (!formData.password) {
-            errors.password = "Le mot de passe est requis"
-        } else if (formData.password.length < 6) {
-            errors.password = "Le mot de passe doit contenir au moins 6 caractères"
-        }
-
-        setValidationErrors(errors)
-        return Object.keys(errors).length === 0
-    }
-
-    const handleSubmit = async (e: React.FormEvent) => {
-        e.preventDefault()
+    const onSubmit = async (data: LoginFormData) => {
         clearError()
-
-        if (!validateForm()) {
-            return
-        }
-
         try {
-            await login(formData)
+            await login(data)
             navigate("/")
         } catch (err) {
-            // L'erreur est gérée par le hook useAuth
-            console.error('Erreur lors de la connexion:', err)
-        }
-    }
-
-    const handleInputChange = (field: keyof LoginReqDto, value: string) => {
-        setFormData(prev => ({ ...prev, [field]: value }))
-        // Effacer l'erreur de validation pour ce champ
-        if (validationErrors[field]) {
-            setValidationErrors(prev => ({ ...prev, [field]: undefined }))
+            console.error("Erreur lors de la connexion:", err)
         }
     }
 
@@ -69,68 +52,76 @@ export default function Login() {
                     </CardDescription>
                 </CardHeader>
                 <CardContent>
-                    <form onSubmit={handleSubmit} className="space-y-4">
-                        {error && (
-                            <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-md p-3">
-                                <p className="text-sm text-red-600 dark:text-red-400">{error}</p>
-                            </div>
-                        )}
-
-                        <div className="space-y-2">
-                            <label htmlFor="email" className="text-sm font-medium">
-                                Email
-                            </label>
-                            <Input
-                                id="email"
-                                type="email"
-                                placeholder="votre@email.com"
-                                value={formData.email}
-                                onChange={(e) => handleInputChange("email", e.target.value)}
-                                className={validationErrors.email ? "border-red-500" : ""}
-                                disabled={isLoading}
-                            />
-                            {validationErrors.email && (
-                                <p className="text-sm text-red-600 dark:text-red-400">{validationErrors.email}</p>
+                    <Form {...form}>
+                        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+                            {successMessage && (
+                                <div className="bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-md p-3">
+                                    <p className="text-sm text-green-600 dark:text-green-400">{successMessage}</p>
+                                </div>
                             )}
-                        </div>
-
-                        <div className="space-y-2">
-                            <label htmlFor="password" className="text-sm font-medium">
-                                Mot de passe
-                            </label>
-                            <Input
-                                id="password"
-                                type="password"
-                                placeholder="••••••••"
-                                value={formData.password}
-                                onChange={(e) => handleInputChange("password", e.target.value)}
-                                className={validationErrors.password ? "border-red-500" : ""}
-                                disabled={isLoading}
-                            />
-                            {validationErrors.password && (
-                                <p className="text-sm text-red-600 dark:text-red-400">{validationErrors.password}</p>
+                            {error && (
+                                <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-md p-3">
+                                    <p className="text-sm text-red-600 dark:text-red-400">{error}</p>
+                                </div>
                             )}
-                        </div>
 
-                        <Button
-                            type="submit"
-                            className="w-full"
-                            disabled={isLoading}
-                        >
-                            {isLoading ? "Connexion..." : "Se connecter"}
-                        </Button>
-                    </form>
+                            <FormField
+                                control={form.control}
+                                name="email"
+                                render={({ field }) => (
+                                    <FormItem>
+                                        <FormLabel>Email</FormLabel>
+                                        <FormControl>
+                                            <Input
+                                                type="email"
+                                                placeholder="votre@email.com"
+                                                disabled={isLoading}
+                                                {...field}
+                                            />
+                                        </FormControl>
+                                        <FormMessage />
+                                    </FormItem>
+                                )}
+                            />
+
+                            <FormField
+                                control={form.control}
+                                name="password"
+                                render={({ field }) => (
+                                    <FormItem>
+                                        <FormLabel>Mot de passe</FormLabel>
+                                        <FormControl>
+                                            <Input
+                                                type="password"
+                                                placeholder="••••••••"
+                                                disabled={isLoading}
+                                                {...field}
+                                            />
+                                        </FormControl>
+                                        <FormMessage />
+                                    </FormItem>
+                                )}
+                            />
+
+                            <Button
+                                type="submit"
+                                className="w-full"
+                                disabled={isLoading}
+                            >
+                                {isLoading ? "Connexion..." : "Se connecter"}
+                            </Button>
+                        </form>
+                    </Form>
 
                     <div className="mt-6 text-center">
                         <p className="text-sm text-gray-600 dark:text-gray-400">
                             Pas encore de compte ?{" "}
-                            <button
-                                type="button"
+                            <Link
+                                to="/register"
                                 className="font-medium text-blue-600 hover:text-blue-500 dark:text-blue-400 dark:hover:text-blue-300"
-                                onClick={() => navigate("/register")}
                             >
                                 Créer un compte
-                            </button>
+                            </Link>
                         </p>
                     </div>
                 </CardContent>

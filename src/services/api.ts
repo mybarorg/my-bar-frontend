@@ -4,6 +4,7 @@ import { OpenAPI } from "@/api/core/OpenAPI"
 import { LoginReqDto } from "@/api/models/LoginReqDto"
 import { LoginResDto } from "@/api/models/LoginResDto"
 import { RefreshResDto } from "@/api/models/RefreshResDto"
+import { RegisterReqDto } from "@/api/models/RegisterReqDto"
 import { AuthTokenService } from "./auth-token"
 import { AxiosInterceptor } from "./axios-interceptor"
 
@@ -34,6 +35,17 @@ class ApiService {
     } catch (error) {
       console.error("Erreur lors de la connexion:", error)
       throw new Error("Échec de la connexion. Vérifiez vos identifiants.")
+    }
+  }
+
+  async register(userData: RegisterReqDto): Promise<void> {
+    try {
+      await this.authService.authControllerRegisterV1({
+        requestBody: userData,
+      })
+    } catch (error) {
+      console.error("Erreur lors de l'inscription:", error)
+      throw new Error("Échec de l'inscription. Vérifiez vos informations.")
     }
   }
 

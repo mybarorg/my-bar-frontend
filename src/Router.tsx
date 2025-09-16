@@ -6,12 +6,14 @@ import Dashboard from "./pages/Dashboard"
 import Sample from "./pages/Sample"
 import ComingSoon from "./pages/ComingSoon"
 import Login from "./pages/Login"
+import Register from "./pages/Register"
 
 export default function Router() {
   return (
     <Routes>
       {/* Routes publiques */}
       <Route path="/login" element={<Login />} />
+      <Route path="/register" element={<Register />} />
 
       {/* Routes protégées */}
       <Route element={<ProtectedRoute><AppLayout /></ProtectedRoute>}>

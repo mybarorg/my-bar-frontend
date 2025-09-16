@@ -2,6 +2,7 @@ import { useState, useContext } from "react"
 import { AuthContext } from "@/contexts/AuthContext"
 import { apiService } from "@/services/api"
 import { LoginReqDto } from "@/api/models/LoginReqDto"
+import { RegisterReqDto } from "@/api/models/RegisterReqDto"
 
 export function useAuth() {
   const context = useContext(AuthContext)
@@ -21,6 +22,24 @@ export function useAuth() {
       const userData = await apiService.login(credentials)
       login(userData)
       return userData
+    } catch (err) {
+      const errorMessage =
+        err instanceof Error ? err.message : "Une erreur est survenue"
+      setError(errorMessage)
+      throw err
+    } finally {
+      setIsLoading(false)
+    }
+  }
+
+  const handleRegister = async (userData: RegisterReqDto) => {
+    setIsLoading(true)
+    setError(null)
+
+    try {
+      await apiService.register(userData)
+      // Après l'inscription, on peut automatiquement connecter l'utilisateur
+      // ou rediriger vers la page de login
     } catch (err) {
       const errorMessage =
         err instanceof Error ? err.message : "Une erreur est survenue"
@@ -51,6 +70,7 @@ export function useAuth() {
     isLoading,
     error,
     login: handleLogin,
+    register: handleRegister,
     logout: handleLogout,
     clearError,
   }
