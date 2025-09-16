@@ -9,16 +9,18 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
-import { ChevronDown } from "lucide-react"
+import { ChevronDown, LogOut } from "lucide-react"
 import { AppLogo } from "./app-logo"
 import { AppSidebar } from "./app-sidebar"
 import { Button, buttonVariants } from "./ui/button"
 import { Avatar, AvatarFallback, AvatarImage } from "./ui/avatar"
 import { appConfig, baseUrl } from "@/config/app"
 import GitHub from "./icons/github"
+import { useAuth } from "@/hooks/useAuth"
 
 export function AppHeader() {
   const location = useLocation()
+  const { user, logout } = useAuth()
 
   return (
     <header className="bg-background sticky top-0 z-50 border-b">
@@ -127,14 +129,19 @@ export function AppHeader() {
               <DropdownMenuContent className="w-56" align="end" forceMount>
                 <DropdownMenuLabel className="font-normal">
                   <div className="flex flex-col space-y-1">
-                    <p className="text-sm font-medium leading-none">shadcn</p>
+                    <p className="text-sm font-medium leading-none">
+                      {user?.userId || "Utilisateur"}
+                    </p>
                     <p className="text-xs leading-none text-muted-foreground">
-                      m@example.com
+                      Connecté
                     </p>
                   </div>
                 </DropdownMenuLabel>
                 <DropdownMenuSeparator />
-                <DropdownMenuItem>Log out</DropdownMenuItem>
+                <DropdownMenuItem onClick={logout} className="cursor-pointer">
+                  <LogOut className="mr-2 h-4 w-4" />
+                  <span>Se déconnecter</span>
+                </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
           </nav>

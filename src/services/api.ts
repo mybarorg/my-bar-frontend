@@ -1,0 +1,71 @@
+import { AuthService } from "@/api/services/AuthService"
+import { AxiosHttpRequest } from "@/api/core/AxiosHttpRequest"
+import { OpenAPI } from "@/api/core/OpenAPI"
+import { LoginReqDto } from "@/api/models/LoginReqDto"
+import { LoginResDto } from "@/api/models/LoginResDto"
+import { RefreshResDto } from "@/api/models/RefreshResDto"
+import { AuthTokenService } from "./auth-token"
+import { AxiosInterceptor } from "./axios-interceptor"
+
+class ApiService {
+  private authService: AuthService
+
+  constructor() {
+    const httpRequest = new AxiosHttpRequest(OpenAPI)
+    this.authService = new AuthService(httpRequest)
+
+    // Initialiser le token au démarrage
+    AuthTokenService.initializeToken()
+
+    // Configurer les interceptors Axios
+    AxiosInterceptor.setupInterceptors()
+  }
+
+  async login(credentials: LoginReqDto): Promise<LoginResDto> {
+    try {
+      const response = await this.authService.authControllerSignInV1({
+        requestBody: credentials,
+      })
+
+      // Sauvegarder les tokens
+      AuthTokenService.setTokens(response.accessToken, response.refreshToken)
+
+      return response
+    } catch (error) {
+      console.error("Erreur lors de la connexion:", error)
+      throw new Error("Échec de la connexion. Vérifiez vos identifiants.")
+    }
+  }
+
+  async logout(): Promise<void> {
+    try {
+      await this.authService.authControllerLogoutV1()
+    } catch (error) {
+      console.error("Erreur lors de la déconnexion:", error)
+      // On continue même si la déconnexion échoue côté serveur
+    } finally {
+      // Toujours supprimer les tokens locaux
+      AuthTokenService.clearTokens()
+    }
+  }
+
+  async refreshToken(refreshToken: string): Promise<RefreshResDto> {
+    try {
+      const response = await this.authService.authControllerRefreshV1({
+        requestBody: { refreshToken },
+      })
+
+      // Mettre à jour les tokens
+      AuthTokenService.setTokens(response.accessToken, response.refreshToken)
+
+      return response
+    } catch (error) {
+      console.error("Erreur lors du refresh du token:", error)
+      // Si le refresh échoue, supprimer les tokens
+      AuthTokenService.clearTokens()
+      throw new Error("Impossible de renouveler la session")
+    }
+  }
+}
+
+export const apiService = new ApiService()
