@@ -6,12 +6,7 @@ function PageHeader({
   ...props
 }: React.HTMLAttributes<HTMLDivElement>) {
   return (
-    <section
-      className={cn(
-        "pt-6 pb-4 space-y-2",
-        className
-      )}
-      {...props}>
+    <section className={cn("pt-6 pb-4 space-y-2", className)} {...props}>
       {children}
     </section>
   )
