@@ -5,6 +5,7 @@ import { useAuth } from "@/hooks/useAuth"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { Textarea } from "@/components/ui/textarea"
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form"
 import { registerSchema, type RegisterFormData } from "@/schemas/auth"
 
@@ -15,9 +16,11 @@ export default function Register() {
     const form = useForm<RegisterFormData>({
         resolver: zodResolver(registerSchema),
         defaultValues: {
+            username: "",
             email: "",
             password: "",
             confirmPassword: "",
+            bio: "",
         },
     })
 
@@ -53,6 +56,25 @@ export default function Register() {
                                     <p className="text-sm text-red-600 dark:text-red-400">{error}</p>
                                 </div>
                             )}
+
+                            <FormField
+                                control={form.control}
+                                name="username"
+                                render={({ field }) => (
+                                    <FormItem>
+                                        <FormLabel>Nom d'utilisateur</FormLabel>
+                                        <FormControl>
+                                            <Input
+                                                type="text"
+                                                placeholder="votre_nom_utilisateur"
+                                                disabled={isLoading}
+                                                {...field}
+                                            />
+                                        </FormControl>
+                                        <FormMessage />
+                                    </FormItem>
+                                )}
+                            />
 
                             <FormField
                                 control={form.control}
@@ -103,6 +125,25 @@ export default function Register() {
                                                 type="password"
                                                 placeholder="••••••••"
                                                 disabled={isLoading}
+                                                {...field}
+                                            />
+                                        </FormControl>
+                                        <FormMessage />
+                                    </FormItem>
+                                )}
+                            />
+
+                            <FormField
+                                control={form.control}
+                                name="bio"
+                                render={({ field }) => (
+                                    <FormItem>
+                                        <FormLabel>Bio (optionnel)</FormLabel>
+                                        <FormControl>
+                                            <Textarea
+                                                placeholder="Parlez-nous de vous..."
+                                                disabled={isLoading}
+                                                className="min-h-[100px]"
                                                 {...field}
                                             />
                                         </FormControl>

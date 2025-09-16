@@ -1,19 +1,27 @@
-import { buttonVariants } from "@/components/ui/button"
 import { Link } from "react-router-dom"
+import { Button } from "@/components/ui/button"
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 
 export default function NotMatch() {
-  return (
-    <div className="flex-grow flex items-center justify-center">
-      <div className="space-y-4">
-        <h2 className="text-8xl mb-4">404</h2>
-        <h1 className="text-3xl font-semibold">Oops! Page not found</h1>
-        <p className="text-sm text-muted-foreground">
-          We are sorry, but the page you requested was not found
-        </p>
-        <Link to="/" className={buttonVariants()}>
-          Back to Home
-        </Link>
-      </div>
-    </div>
-  )
+    return (
+        <div className="min-h-screen flex items-center justify-center bg-gray-50 dark:bg-gray-900 py-12 px-4">
+            <Card className="w-full max-w-md text-center">
+                <CardHeader>
+                    <CardTitle className="text-2xl font-bold text-gray-900 dark:text-gray-100">
+                        404 - Page non trouvée
+                    </CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                    <p className="text-gray-600 dark:text-gray-400">
+                        Désolé, la page que vous recherchez n'existe pas.
+                    </p>
+                    <Button asChild>
+                        <Link to="/">
+                            Retour au dashboard
+                        </Link>
+                    </Button>
+                </CardContent>
+            </Card>
+        </div>
+    )
 }

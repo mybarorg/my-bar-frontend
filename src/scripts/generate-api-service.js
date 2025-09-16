@@ -116,6 +116,7 @@ const generateCode = async source => {
     clientName: "ApiClient",
     httpClient: "axios",
     useOptions: true,
+    exportServices: true,
   })
 }
 
