@@ -1,4 +1,4 @@
-import { Link, NavLink, useLocation } from "react-router-dom"
+import { Link, NavLink, useLocation, useNavigate } from "react-router-dom"
 import { mainMenu } from "@/config/menu"
 import { cn } from "@/lib/utils"
 import {
@@ -9,18 +9,17 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
-import { ChevronDown, LogOut } from "lucide-react"
+import { ChevronDown, LogIn, LogOut } from "lucide-react"
 import { AppLogo } from "./app-logo"
 import { AppSidebar } from "./app-sidebar"
-import { Button, buttonVariants } from "./ui/button"
-import { Avatar, AvatarFallback, AvatarImage } from "./ui/avatar"
-import { appConfig, baseUrl } from "@/config/app"
-import GitHub from "./icons/github"
+import { Button } from "./ui/button"
+import { Avatar, AvatarFallback } from "./ui/avatar"
 import { useAuth } from "@/hooks/useAuth"
 
 export function AppHeader() {
   const location = useLocation()
-  const { user, logout } = useAuth()
+  const navigate = useNavigate()
+  const { user, logout, isAuthenticated } = useAuth()
 
   return (
     <header className="bg-background sticky top-0 z-50 border-b">
@@ -95,55 +94,49 @@ export function AppHeader() {
             </nav>
           </div>
           <nav className="flex gap-1">
-            <a
-              href={appConfig.github.url}
-              title={appConfig.github.title}
-              target="_blank"
-              rel="noreferrer"
-              className={cn(
-                buttonVariants({
-                  variant: "ghost",
-                  size: "icon",
-                }),
-                "size-8"
-              )}
-            >
-              <GitHub />
-              <span className="sr-only">GitHub</span>
-            </a>
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
+            {
+              isAuthenticated ? (
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button
+                      variant="ghost"
+                      className="relative h-8 w-8 rounded-full cursor-pointer ml-2"
+                    >
+                      <Avatar className="h-8 w-8">
+                        <AvatarFallback className="rounded-lg">
+                          {user?.username?.charAt(0).toUpperCase()}
+                        </AvatarFallback>
+                      </Avatar>
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent className="w-56" align="end" forceMount>
+                    <DropdownMenuLabel className="font-normal">
+                      <div className="flex flex-col space-y-1">
+                        <p className="text-sm font-medium leading-none">
+                          {user?.username || "Utilisateur"}
+                        </p>
+                        <p className="text-xs leading-none text-muted-foreground">
+                          Connecté
+                        </p>
+                      </div>
+                    </DropdownMenuLabel>
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem onClick={logout} className="cursor-pointer">
+                      <LogOut className="mr-2 h-4 w-4" />
+                      <span>Se déconnecter</span>
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              ) : (
                 <Button
-                  variant="ghost"
-                  className="relative h-8 w-8 rounded-full cursor-pointer ml-2"
+                  className="relative h-8 cursor-pointer ml-2"
+                  onClick={() => navigate("/login")}
                 >
-                  <Avatar className="h-8 w-8">
-                    <AvatarImage
-                      src={baseUrl + "/avatars/shadcn.jpg"}
-                      alt="shadcn"
-                    />
-                    <AvatarFallback className="rounded-lg">SC</AvatarFallback>
-                  </Avatar>
+                  <LogIn className="mr-2 h-4 w-4" />
+                  <span>Se connecter</span>
                 </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent className="w-56" align="end" forceMount>
-                <DropdownMenuLabel className="font-normal">
-                  <div className="flex flex-col space-y-1">
-                    <p className="text-sm font-medium leading-none">
-                      {user?.userId || "Utilisateur"}
-                    </p>
-                    <p className="text-xs leading-none text-muted-foreground">
-                      Connecté
-                    </p>
-                  </div>
-                </DropdownMenuLabel>
-                <DropdownMenuSeparator />
-                <DropdownMenuItem onClick={logout} className="cursor-pointer">
-                  <LogOut className="mr-2 h-4 w-4" />
-                  <span>Se déconnecter</span>
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
+              )
+            }
           </nav>
         </div>
       </div>

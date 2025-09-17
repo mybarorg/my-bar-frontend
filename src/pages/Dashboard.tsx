@@ -1,8 +1,9 @@
 import { useAuth } from "@/hooks/useAuth"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { PageHeader, PageHeaderHeading } from "@/components/page-header"
 
 export default function Dashboard() {
-    const { user, isLoading } = useAuth()
+    const { isLoading } = useAuth()
 
     if (isLoading) {
         return (
@@ -13,19 +14,16 @@ export default function Dashboard() {
     }
 
     return (
-        <div className="min-h-screen flex items-center justify-center bg-gray-50 dark:bg-gray-900 py-12 px-4">
-            <Card className="w-full max-w-md">
-                <CardHeader className="text-center">
-                    <CardTitle className="text-2xl font-bold text-green-600 dark:text-green-400">
-                        ✅ Vous êtes connecté !
-                    </CardTitle>
+        <>
+            <PageHeader>
+                <PageHeaderHeading>Sample Page</PageHeaderHeading>
+            </PageHeader>
+            <Card>
+                <CardHeader>
+                    <CardTitle>Card Title</CardTitle>
+                    <CardDescription>Card description.</CardDescription>
                 </CardHeader>
-                <CardContent className="text-center">
-                    <p className="text-gray-600 dark:text-gray-400">
-                        Bienvenue, {user?.userId || "Utilisateur"} !
-                    </p>
-                </CardContent>
             </Card>
-        </div>
+        </>
     )
 }

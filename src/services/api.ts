@@ -1,19 +1,23 @@
 import { AuthService } from "@/api/services/AuthService"
+import { UsersService } from "@/api/services/UsersService"
 import { AxiosHttpRequest } from "@/api/core/AxiosHttpRequest"
 import { OpenAPI } from "@/api/core/OpenAPI"
 import { LoginReqDto } from "@/api/models/LoginReqDto"
 import { LoginResDto } from "@/api/models/LoginResDto"
 import { RefreshResDto } from "@/api/models/RefreshResDto"
 import { RegisterReqDto } from "@/api/models/RegisterReqDto"
+import { UserResDto } from "@/api/models/UserResDto"
 import { AuthTokenService } from "./auth-token"
 import { AxiosInterceptor } from "./axios-interceptor"
 
 class ApiService {
   private authService: AuthService
+  private usersService: UsersService
 
   constructor() {
     const httpRequest = new AxiosHttpRequest(OpenAPI)
     this.authService = new AuthService(httpRequest)
+    this.usersService = new UsersService(httpRequest)
 
     // Initialiser le token au démarrage
     AuthTokenService.initializeToken()
@@ -35,6 +39,19 @@ class ApiService {
     } catch (error) {
       console.error("Erreur lors de la connexion:", error)
       throw new Error("Échec de la connexion. Vérifiez vos identifiants.")
+    }
+  }
+
+  async getCurrentUser(): Promise<UserResDto> {
+    try {
+      const user = await this.usersService.userControllerGetCurrentUserV1()
+      return user
+    } catch (error) {
+      console.error(
+        "Erreur lors de la récupération des infos utilisateur:",
+        error
+      )
+      throw new Error("Impossible de récupérer les informations utilisateur")
     }
   }
 

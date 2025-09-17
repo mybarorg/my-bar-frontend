@@ -19,9 +19,16 @@ export function useAuth() {
     setError(null)
 
     try {
-      const userData = await apiService.login(credentials)
-      login(userData)
-      return userData
+      // 1. Se connecter et récupérer les tokens
+      const loginResponse = await apiService.login(credentials)
+
+      // 2. Récupérer les informations complètes de l'utilisateur
+      const userInfo = await apiService.getCurrentUser()
+
+      // 3. Stocker les informations complètes
+      login(userInfo)
+
+      return loginResponse
     } catch (err) {
       const errorMessage =
         err instanceof Error ? err.message : "Une erreur est survenue"

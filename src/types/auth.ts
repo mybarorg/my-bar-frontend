@@ -1,9 +1,9 @@
-import { LoginResDto } from "@/api/models/LoginResDto"
+import { UserResDto } from "@/api/models/UserResDto"
 
 export interface AuthContextType {
-  user: LoginResDto | null
+  user: UserResDto | null
   isAuthenticated: boolean
   isLoading: boolean
-  login: (userData: LoginResDto) => void
+  login: (userData: UserResDto) => void
   logout: () => void
 }

@@ -1,42 +1,48 @@
 import { useState, useEffect, ReactNode } from "react"
-import { LoginResDto } from "@/api/models/LoginResDto"
+import { UserResDto } from "@/api/models/UserResDto"
 import { AuthContextType } from "@/types/auth"
 import { AuthContext } from "./AuthContext"
 import { AuthTokenService } from "@/services/auth-token"
+import { apiService } from "@/services/api"
 
 interface AuthProviderProps {
     children: ReactNode
 }
 
 export function AuthProvider({ children }: AuthProviderProps) {
-    const [user, setUser] = useState<LoginResDto | null>(null)
+    const [user, setUser] = useState<UserResDto | null>(null)
     const [isLoading, setIsLoading] = useState(true)
 
     useEffect(() => {
-        // Vérifier si l'utilisateur est déjà connecté au chargement
-        const savedUser = localStorage.getItem("user")
-        const token = AuthTokenService.getAccessToken()
+        const initializeAuth = async () => {
+            const token = AuthTokenService.getAccessToken()
 
-        if (savedUser && token && !AuthTokenService.isTokenExpired(token)) {
-            try {
-                const userData = JSON.parse(savedUser)
-                setUser(userData)
-                // S'assurer que le token est configuré dans OpenAPI
-                AuthTokenService.initializeToken()
-            } catch (error) {
-                console.error("Erreur lors du parsing des données utilisateur:", error)
+            if (token && !AuthTokenService.isTokenExpired(token)) {
+                try {
+                    // S'assurer que le token est configuré dans OpenAPI
+                    AuthTokenService.initializeToken()
+
+                    // Récupérer les informations complètes de l'utilisateur
+                    const userData = await apiService.getCurrentUser()
+                    setUser(userData)
+                    localStorage.setItem("user", JSON.stringify(userData))
+                } catch (error) {
+                    console.error("Erreur lors de la récupération des données utilisateur:", error)
+                    localStorage.removeItem("user")
+                    AuthTokenService.clearTokens()
+                }
+            } else {
+                // Nettoyer les données si le token est expiré ou manquant
                 localStorage.removeItem("user")
                 AuthTokenService.clearTokens()
             }
-        } else {
-            // Nettoyer les données si le token est expiré ou manquant
-            localStorage.removeItem("user")
-            AuthTokenService.clearTokens()
+            setIsLoading(false)
         }
-        setIsLoading(false)
+
+        initializeAuth()
     }, [])
 
-    const login = (userData: LoginResDto) => {
+    const login = (userData: UserResDto) => {
         setUser(userData)
         localStorage.setItem("user", JSON.stringify(userData))
     }

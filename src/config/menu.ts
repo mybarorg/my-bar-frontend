@@ -1,4 +1,4 @@
-import { CircleAlert, Files, Gauge, LucideIcon } from "lucide-react"
+import { Gauge, LucideIcon } from "lucide-react"
 
 type MenuItemType = {
   title: string
@@ -15,24 +15,24 @@ export const mainMenu: MenuType = [
     url: "/",
     icon: Gauge,
   },
-  {
-    title: "Pages",
-    url: "/pages",
-    icon: Files,
-    items: [
-      {
-        title: "Sample Page",
-        url: "/pages/sample",
-      },
-      {
-        title: "Coming Soon",
-        url: "/pages/feature",
-      },
-    ],
-  },
-  {
-    title: "Error",
-    url: "/404",
-    icon: CircleAlert,
-  },
+  // {
+  //   title: "Pages",
+  //   url: "/pages",
+  //   icon: Files,
+  //   items: [
+  //     {
+  //       title: "Sample Page",
+  //       url: "/pages/sample",
+  //     },
+  //     {
+  //       title: "Coming Soon",
+  //       url: "/pages/feature",
+  //     },
+  //   ],
+  // },
+  // {
+  //   title: "Error",
+  //   url: "/404",
+  //   icon: CircleAlert,
+  // },
 ]
