@@ -57,6 +57,27 @@ export function useAuth() {
     }
   }
 
+  const handleGoogleLogin = async (googleToken: string) => {
+    setIsLoading(true)
+    setError(null)
+
+    try {
+      const loginResponse = await apiService.loginWithGoogle(googleToken)
+      const userInfo = await apiService.getCurrentUser()
+      login(userInfo)
+      return loginResponse
+    } catch (err) {
+      const errorMessage =
+        err instanceof Error
+          ? err.message
+          : "Erreur lors de la connexion Google"
+      setError(errorMessage)
+      throw err
+    } finally {
+      setIsLoading(false)
+    }
+  }
+
   const handleLogout = async () => {
     setIsLoading(true)
     try {
@@ -78,6 +99,7 @@ export function useAuth() {
     error,
     login: handleLogin,
     register: handleRegister,
+    loginWithGoogle: handleGoogleLogin,
     logout: handleLogout,
     clearError,
   }

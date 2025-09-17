@@ -2,6 +2,7 @@ import { useState, useEffect } from "react"
 import { useNavigate, useLocation, Link } from "react-router-dom"
 import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
+import { GoogleLogin, CredentialResponse } from "@react-oauth/google"
 import { useAuth } from "@/hooks/useAuth"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -12,7 +13,7 @@ import { loginSchema, type LoginFormData } from "@/schemas/auth"
 export default function Login() {
     const navigate = useNavigate()
     const location = useLocation()
-    const { login, isLoading, error, clearError } = useAuth()
+    const { login, loginWithGoogle, isLoading, error, clearError } = useAuth()
     const [successMessage, setSuccessMessage] = useState<string | null>(null)
 
     const form = useForm<LoginFormData>({
@@ -40,6 +41,24 @@ export default function Login() {
         } catch (err) {
             console.error("Erreur lors de la connexion:", err)
         }
+    }
+
+    const handleGoogleSuccess = async (credentialResponse: CredentialResponse) => {
+        if (!credentialResponse.credential) {
+            console.error("Aucun token reçu de Google")
+            return
+        }
+
+        try {
+            await loginWithGoogle(credentialResponse.credential)
+            navigate("/")
+        } catch (err) {
+            console.error("Erreur lors de la connexion Google:", err)
+        }
+    }
+
+    const handleGoogleError = () => {
+        console.error("Erreur lors de la connexion Google")
     }
 
     return (
@@ -146,17 +165,21 @@ export default function Login() {
                         </div>
                     </div>
 
-                    <Button
-                        variant="outline"
-                        className="w-full h-12 text-lg border-2"
-                        onClick={() => {
-                            // TODO: Implémenter la connexion Google
-                            console.log("Connexion Google")
-                        }}
-                    >
-                        <img src="/icons/google.png" alt="Google" className="w-5 h-5 mr-2" />
-                        Google
-                    </Button>
+                    <div className="w-full flex justify-center">
+                        <GoogleLogin
+                            onSuccess={handleGoogleSuccess}
+                            onError={handleGoogleError}
+                            useOneTap={false}
+                            theme="outline"
+                            size="large"
+                            i18nIsDynamicList
+                            ux_mode="popup"
+                            width={window.innerWidth * 0.8}
+                            text="continue_with"
+                            shape="circle"
+                            logo_alignment="left"
+                        />
+                    </div>
                 </div>
 
                 {/* Lien vers l'inscription */}
