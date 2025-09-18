@@ -107,6 +107,7 @@ class ApiService {
 
       return response
     } catch (error) {
+      console.log("error", JSON.stringify(error, null, 2))
       console.error("Erreur lors de la connexion avec Google:", error)
       throw new Error("Échec de la connexion avec Google")
     }

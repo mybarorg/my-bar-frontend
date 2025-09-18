@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input"
 import { Separator } from "@/components/ui/separator"
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form"
 import { loginSchema, type LoginFormData } from "@/schemas/auth"
+import { GoogleLoginResponseOnline, SocialLogin } from "@capgo/capacitor-social-login"
 
 export default function Login() {
     const navigate = useNavigate()
@@ -50,6 +51,7 @@ export default function Login() {
         }
 
         try {
+            console.log('credentialResponse', credentialResponse)
             await loginWithGoogle(credentialResponse.credential)
             navigate("/")
         } catch (err) {
@@ -59,6 +61,25 @@ export default function Login() {
 
     const handleGoogleError = () => {
         console.error("Erreur lors de la connexion Google")
+    }
+
+    const logInNativeWithGoogle = async () => {
+        try {
+            const res = await SocialLogin.login({
+                provider: 'google',
+                options: {
+                    scopes: ['email', 'profile'],
+                },
+            });
+
+            console.log('res', JSON.stringify(res, null, 2))
+            await loginWithGoogle((res.result as GoogleLoginResponseOnline)?.idToken ?? '')
+            navigate("/")
+        } catch (err) {
+            console.error("Erreur lors de la connexion Google:", err)
+        }
+
+
     }
 
     return (
@@ -179,6 +200,8 @@ export default function Login() {
                             shape="circle"
                             logo_alignment="left"
                         />
+
+                        <button onClick={logInNativeWithGoogle}>Sign in with Google</button>
                     </div>
                 </div>
 

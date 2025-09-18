@@ -14,5 +14,14 @@ export default defineConfig(({ mode }) => {
         "@": path.resolve(__dirname, "./src"),
       },
     },
+    build: {
+      rollupOptions: {
+        output: {
+          manualChunks: {
+            "capacitor-google-auth": ["@codetrix-studio/capacitor-google-auth"],
+          },
+        },
+      },
+    },
   }
 })
