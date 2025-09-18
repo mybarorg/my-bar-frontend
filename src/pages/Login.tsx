@@ -10,6 +10,7 @@ import { Separator } from "@/components/ui/separator"
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form"
 import { loginSchema, type LoginFormData } from "@/schemas/auth"
 import { GoogleLoginResponseOnline, SocialLogin } from "@capgo/capacitor-social-login"
+import { Capacitor } from "@capacitor/core"
 
 export default function Login() {
     const navigate = useNavigate()
@@ -187,21 +188,32 @@ export default function Login() {
                     </div>
 
                     <div className="w-full flex justify-center">
-                        <GoogleLogin
-                            onSuccess={handleGoogleSuccess}
-                            onError={handleGoogleError}
-                            useOneTap={false}
-                            theme="outline"
-                            size="large"
-                            i18nIsDynamicList
-                            ux_mode="popup"
-                            width={window.innerWidth * 0.8}
-                            text="continue_with"
-                            shape="circle"
-                            logo_alignment="left"
-                        />
-
-                        <button onClick={logInNativeWithGoogle}>Sign in with Google</button>
+                        {
+                            Capacitor.isNativePlatform() ? (
+                                <Button
+                                    onClick={logInNativeWithGoogle}
+                                    variant="outline"
+                                    className="flex items-center gap-2 h-12 px-6 w-full"
+                                >
+                                    <img src="/icons/google.png" alt="Google" className="w-5 h-5" />
+                                    <span>Se connecter avec Google</span>
+                                </Button>
+                            ) : (
+                                <GoogleLogin
+                                    onSuccess={handleGoogleSuccess}
+                                    onError={handleGoogleError}
+                                    useOneTap={false}
+                                    theme="outline"
+                                    size="large"
+                                    i18nIsDynamicList
+                                    ux_mode="popup"
+                                    width={window.innerWidth * 0.8}
+                                    text="continue_with"
+                                    shape="circle"
+                                    logo_alignment="left"
+                                />
+                            )
+                        }
                     </div>
                 </div>
 
