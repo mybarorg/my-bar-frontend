@@ -32,8 +32,7 @@ export default function App() {
 
   const initializeStatusBar = async () => {
     if (Capacitor.isNativePlatform()) {
-      await StatusBar.setStyle({ style: Style.Dark })
-      await StatusBar.setBackgroundColor({ color: '#000000' })
+      await StatusBar.setStyle({ style: Style.Default })
     }
   }
 
