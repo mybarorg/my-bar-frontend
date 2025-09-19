@@ -9,6 +9,9 @@ import { Separator } from "@/components/ui/separator"
 import { Textarea } from "@/components/ui/textarea"
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form"
 import { registerSchema, type RegisterFormData } from "@/schemas/auth"
+import { Capacitor } from "@capacitor/core"
+import { GoogleNativeButton } from "@/components/ui/google-native-button"
+import { GoogleLoginResponseOnline, SocialLogin } from "@capgo/capacitor-social-login"
 
 export default function Register() {
     const navigate = useNavigate()
@@ -56,6 +59,24 @@ export default function Register() {
 
     const handleGoogleError = () => {
         console.error("Erreur lors de l'inscription Google")
+    }
+
+    const logInNativeWithGoogle = async () => {
+        try {
+            const res = await SocialLogin.login({
+                provider: 'google',
+                options: {
+                    scopes: ['email', 'profile'],
+                },
+            });
+
+            await loginWithGoogle((res.result as GoogleLoginResponseOnline)?.idToken ?? '')
+            navigate("/")
+        } catch (err) {
+            console.error("Erreur lors de la connexion Google:", err)
+        }
+
+
     }
 
     return (
@@ -183,7 +204,7 @@ export default function Register() {
                                         <Textarea
                                             placeholder="Parlez-nous de vous..."
                                             disabled={isLoading}
-                                            className="min-h-[100px]"
+                                            className="min-h-[50px]"
                                             {...field}
                                         />
                                     </FormControl>
@@ -216,19 +237,25 @@ export default function Register() {
                     </div>
 
                     <div className="w-full flex justify-center">
-                        <GoogleLogin
-                            onSuccess={handleGoogleSuccess}
-                            onError={handleGoogleError}
-                            useOneTap={false}
-                            theme="outline"
-                            size="large"
-                            i18nIsDynamicList
-                            ux_mode="popup"
-                            width={window.innerWidth * 0.8}
-                            text="signup_with"
-                            shape="circle"
-                            logo_alignment="left"
-                        />
+                        {
+                            Capacitor.isNativePlatform() ? (
+                                <GoogleNativeButton onClick={logInNativeWithGoogle} label="Se connecter avec Google" />
+                            ) : (
+                                <GoogleLogin
+                                    onSuccess={handleGoogleSuccess}
+                                    onError={handleGoogleError}
+                                    useOneTap={false}
+                                    theme="outline"
+                                    size="large"
+                                    i18nIsDynamicList
+                                    ux_mode="popup"
+                                    width={window.innerWidth * 0.8}
+                                    text="signup_with"
+                                    shape="circle"
+                                    logo_alignment="left"
+                                />
+                            )
+                        }
                     </div>
                 </div>
 

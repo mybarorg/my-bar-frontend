@@ -11,6 +11,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "
 import { loginSchema, type LoginFormData } from "@/schemas/auth"
 import { GoogleLoginResponseOnline, SocialLogin } from "@capgo/capacitor-social-login"
 import { Capacitor } from "@capacitor/core"
+import { GoogleNativeButton } from "@/components/ui/google-native-button"
 
 export default function Login() {
     const navigate = useNavigate()
@@ -73,7 +74,6 @@ export default function Login() {
                 },
             });
 
-            console.log('res', JSON.stringify(res, null, 2))
             await loginWithGoogle((res.result as GoogleLoginResponseOnline)?.idToken ?? '')
             navigate("/")
         } catch (err) {
@@ -190,14 +190,7 @@ export default function Login() {
                     <div className="w-full flex justify-center">
                         {
                             Capacitor.isNativePlatform() ? (
-                                <Button
-                                    onClick={logInNativeWithGoogle}
-                                    variant="outline"
-                                    className="flex items-center gap-2 h-12 px-6 w-full"
-                                >
-                                    <img src="/icons/google.png" alt="Google" className="w-5 h-5" />
-                                    <span>Se connecter avec Google</span>
-                                </Button>
+                                <GoogleNativeButton onClick={logInNativeWithGoogle} label="Se connecter avec Google" />
                             ) : (
                                 <GoogleLogin
                                     onSuccess={handleGoogleSuccess}
