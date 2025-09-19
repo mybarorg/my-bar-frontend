@@ -4,6 +4,8 @@ import { ThemeProvider } from "./contexts/ThemeContext"
 import Router from "./Router"
 import { SocialLogin } from "@capgo/capacitor-social-login"
 import { useEffect } from "react"
+import { StatusBar, Style } from "@capacitor/status-bar"
+import { Capacitor } from "@capacitor/core"
 
 const AppRouter =
   import.meta.env.VITE_USE_HASH_ROUTE === "true" ? HashRouter : BrowserRouter
@@ -28,8 +30,16 @@ export default function App() {
     });
   }
 
+  const initializeStatusBar = async () => {
+    if (Capacitor.isNativePlatform()) {
+      await StatusBar.setStyle({ style: Style.Dark })
+      await StatusBar.setBackgroundColor({ color: '#000000' })
+    }
+  }
+
   useEffect(() => {
     initialiseSocialLogin()
+    initializeStatusBar()
   }, [])
 
   return (

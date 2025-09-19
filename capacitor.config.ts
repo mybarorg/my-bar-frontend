@@ -15,6 +15,13 @@ const config: CapacitorConfig = {
     webContentsDebuggingEnabled: true,
     resolveServiceWorkerRequests: false,
   },
+  plugins: {
+    StatusBar: {
+      style: "DARK",
+      backgroundColor: "#000000",
+      overlaysWebView: false,
+    },
+  },
 }
 
 export default config
