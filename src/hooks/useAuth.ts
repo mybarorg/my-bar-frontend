@@ -3,6 +3,8 @@ import { AuthContext } from "@/contexts/AuthContext"
 import { apiService } from "@/services/api"
 import { LoginReqDto } from "@/api/models/LoginReqDto"
 import { RegisterReqDto } from "@/api/models/RegisterReqDto"
+import { SocialLogin } from "@capgo/capacitor-social-login"
+import { Capacitor } from "@capacitor/core"
 
 export function useAuth() {
   const context = useContext(AuthContext)
@@ -81,7 +83,21 @@ export function useAuth() {
   const handleLogout = async () => {
     setIsLoading(true)
     try {
+      // Déconnexion du serveur
       await apiService.logout()
+
+      // Déconnexion du provider Google si on est sur une plateforme native
+      if (Capacitor.isNativePlatform()) {
+        try {
+          await SocialLogin.logout({ provider: "google" })
+        } catch (googleLogoutError) {
+          console.warn(
+            "Erreur lors de la déconnexion Google:",
+            googleLogoutError
+          )
+          // On continue même si la déconnexion Google échoue
+        }
+      }
     } catch (err) {
       console.error("Erreur lors de la déconnexion:", err)
     } finally {
