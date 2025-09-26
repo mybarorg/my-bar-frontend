@@ -1,0 +1,35 @@
+import { useAuth } from "@/hooks/useAuth"
+import { PageHeader } from "@/components/page-header"
+import { Input } from "@/components/ui/input"
+import { Search } from "lucide-react"
+import { BarsCarousel } from "@/components/BarsCarousel"
+import bars from "@/mocks/bars_mocks"
+
+export default function Home() {
+    const { isLoading } = useAuth()
+
+    if (isLoading) {
+        return (
+            <div className="min-h-screen flex items-center justify-center bg-gray-50 dark:bg-gray-900">
+                <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-gray-900 dark:border-gray-100"></div>
+            </div>
+        )
+    }
+
+    return (
+        <>
+            <PageHeader>
+                <div className="flex w-full items-center space-x-2">
+                    <Input
+                        type="text"
+                        placeholder="Rechercher un bar, un événement..."
+                        className="relative h-10"
+                        endIcon={<Search className="h-4 w-4 absolute right-3 top-1/2 transform -translate-y-1/2 text-muted-foreground" />}
+                    />
+
+                </div>
+            </PageHeader>
+            <BarsCarousel bars={bars} />
+        </>
+    )
+}
