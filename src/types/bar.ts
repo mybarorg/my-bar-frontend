@@ -6,4 +6,8 @@ export interface Bar {
   image: string
   is_open: boolean
   specialties: string[]
+  coordinates: {
+    lat: number
+    lng: number
+  }
 }

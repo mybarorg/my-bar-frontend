@@ -4,6 +4,8 @@ import { Input } from "@/components/ui/input"
 import { Search } from "lucide-react"
 import { BarsCarousel } from "@/components/BarsCarousel"
 import bars from "@/mocks/bars_mocks"
+import { MapComponent } from "@/components/Map"
+import { EventsTabs } from "@/components/EventsTabs"
 
 export default function Home() {
     const { isLoading } = useAuth()
@@ -17,8 +19,8 @@ export default function Home() {
     }
 
     return (
-        <>
-            <PageHeader>
+        <div className="grid grid-cols-1 gap-4">
+            <PageHeader className="p-0 pt-4">
                 <div className="flex w-full items-center space-x-2">
                     <Input
                         type="text"
@@ -30,6 +32,10 @@ export default function Home() {
                 </div>
             </PageHeader>
             <BarsCarousel bars={bars} />
-        </>
+            <div className="h-[150px] w-full">
+                <MapComponent bars={bars} className="h-full" />
+            </div>
+            <EventsTabs />
+        </div>
     )
 }
