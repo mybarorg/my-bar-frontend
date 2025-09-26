@@ -95,6 +95,23 @@ class ApiService {
       throw new Error("Impossible de renouveler la session")
     }
   }
+
+  async loginWithGoogle(googleToken: string): Promise<LoginResDto> {
+    try {
+      const response = await this.authService.authControllerSignInWithGoogleV1({
+        requestBody: { googleToken },
+      })
+
+      // Sauvegarder les tokens
+      AuthTokenService.setTokens(response.accessToken, response.refreshToken)
+
+      return response
+    } catch (error) {
+      console.log("error", JSON.stringify(error, null, 2))
+      console.error("Erreur lors de la connexion avec Google:", error)
+      throw new Error("Échec de la connexion avec Google")
+    }
+  }
 }
 
 export const apiService = new ApiService()
