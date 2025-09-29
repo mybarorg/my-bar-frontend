@@ -6,6 +6,7 @@ import NotMatch from "./pages/NotMatch"
 import { AppLayout } from "./components/app-layout"
 import OnBoarding from "./pages/OnBoarding"
 import Home from "./pages/Home"
+import MapPage from "./pages/MapPage"
 
 export default function Router() {
   return (
@@ -15,6 +16,7 @@ export default function Router() {
       <Route path="/register" element={<Register />} />
       <Route path="/onboarding" element={<OnBoarding />} />
 
+      <Route path="/map" element={<MapPage />} />
       {/* Routes protégées */}
       <Route element={<AppLayout />}>
         <Route path="/" element={<Home />} />
