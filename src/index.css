@@ -1,6 +1,4 @@
 @import "tailwindcss";
-@import "leaflet/dist/leaflet.css";
-
 @plugin "tailwindcss-animate";
 
 @custom-variant dark (&:is(.dark *));
@@ -153,23 +151,10 @@
   }
 }
 
-/* Styles personnalisés pour Leaflet */
-.leaflet-popup-content-wrapper {
-  @apply rounded-lg shadow-lg;
+ion-content {
+  --background: transparent;
 }
 
-.leaflet-popup-content {
-  @apply p-0 m-0;
-}
-
-.leaflet-popup-tip {
-  @apply bg-white;
-}
-
-.dark .leaflet-popup-content-wrapper {
-  @apply bg-gray-800 text-gray-100;
-}
-
-.dark .leaflet-popup-tip {
-  @apply bg-gray-800;
+body {
+  background: transparent;
 }

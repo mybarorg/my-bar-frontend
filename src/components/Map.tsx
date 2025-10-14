@@ -1,10 +1,11 @@
 import { GoogleMap } from "@capacitor/google-maps"
+// import { Geolocation } from "@capacitor/geolocation"
 import { Bar } from "@/types/bar"
 import { useEffect, useRef, useCallback } from "react"
 
 interface MapProps {
     bars: Bar[]
-    className?: string
+    className: string
 }
 
 export function MapComponent({ bars, className = "" }: MapProps) {
@@ -15,13 +16,19 @@ export function MapComponent({ bars, className = "" }: MapProps) {
 
         try {
             const newMap = await GoogleMap.create({
-                id: 'my-cool-map',
+                id: 'my-map',
                 element: mapRef.current,
                 apiKey: import.meta.env.VITE_GOOGLE_MAPS_API_KEY || 'YOUR_API_KEY',
                 forceCreate: true,
                 language: 'fr',
                 region: 'FR',
                 config: {
+                    androidMapId: 'e939f1d1a7309d51f25003de',
+                    iOSMapId: 'e939f1d1a7309d513a7805ca',
+                    mapId: 'e939f1d1a7309d516cdf334c',
+                    cameraControl: false,
+                    fullscreenControl: false,
+                    mapTypeControl: false,
                     center: {
                         lat: 48.8566,
                         lng: 2.3522
@@ -30,8 +37,6 @@ export function MapComponent({ bars, className = "" }: MapProps) {
                 }
             })
 
-            // Attendre que la carte soit complètement chargée avant d'ajouter les marqueurs
-            await new Promise(resolve => setTimeout(resolve, 500))
 
             for (const bar of bars) {
                 try {

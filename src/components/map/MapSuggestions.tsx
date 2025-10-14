@@ -5,17 +5,19 @@ import { SheetRef } from 'react-modal-sheet';
 import { Badge } from '@/components/ui/badge';
 import { Star, MapPin, Beer } from 'lucide-react';
 
-export default function MapSuggestions({ bars, sheetRef }: { bars: Bar[], sheetRef: SheetRef }) {
-    const Results = styled(motion.div)`
+const Results = styled(motion.div)`
         padding: 0px 16px 16px 16px;
         display: flex;
         flex-direction: column;
     `;
-    const Suggestions = styled.div`
+const Suggestions = styled.div`
         display: flex;
         flex-direction: column;
         gap: 12px;
     `;
+
+export default function MapSuggestions({ bars, sheetRef }: { bars: Bar[], sheetRef: SheetRef }) {
+
 
     const mix = interpolate([100, 150], [0, 1]);
 
