@@ -1,19 +1,36 @@
 import { useAuth } from "@/hooks/useAuth"
 import { Input } from "@/components/ui/input"
-import { Search, ArrowLeft, Star, MapPin, Beer } from "lucide-react"
+import { Search, ArrowLeft } from "lucide-react"
 import { MapComponent } from "@/components/Map"
 import bars from "@/mocks/bars_mocks"
 import { useNavigate } from "react-router-dom"
 import { motion } from "motion/react"
-import { Sheet } from 'react-modal-sheet'
-import { useState } from "react"
-import { Badge } from "@/components/ui/badge"
-import { Bar } from "@/types/bar"
+import { Sheet, SheetRef } from 'react-modal-sheet'
+import { useRef, useState } from "react"
+import MapSuggestions from "@/components/map/MapSuggestions"
+import styled from "styled-components"
+
+const snapPoints = [0, 100, 0.5, 1];
+const initialSnap = 1;
+const lastSnap = snapPoints.length - 1;
 
 export default function MapPage() {
     const { isLoading } = useAuth()
     const navigate = useNavigate()
     const [isOpen, setIsOpen] = useState(true)
+    const scrollRef = useRef<HTMLDivElement>(null);
+    const [_snapPoint, setSnapPoint] = useState(initialSnap);
+    const [sheetRef, setSheetRef] = useState<SheetRef | null>(null);
+
+    const handleSheetRef = (ref: SheetRef | null) => {
+        if (!sheetRef && ref) {
+            setSheetRef(ref);
+        }
+    }
+
+    const onClose = () => {
+        setIsOpen(false);
+    }
 
     if (isLoading) {
         return (
@@ -25,16 +42,7 @@ export default function MapPage() {
 
     return (
         <>
-            <style >{`
-                .sheet-container {
-                    height: 20vh !important;
-                    max-height: 20vh !important;
-                }
-                .sheet-content {
-                    height: calc(20vh - 40px) !important;
-                    overflow-y: auto !important;
-                }
-            `}</style>
+
             <motion.div
                 className="relative h-screen w-full overflow-hidden"
                 style={{ position: 'relative' }}
@@ -104,49 +112,32 @@ export default function MapPage() {
 
                 {/* Bottom Sheet avec la liste des bars */}
                 <Sheet
+                    ref={handleSheetRef}
                     isOpen={isOpen}
-                    onClose={() => setIsOpen(false)}
-                    snapPoints={[0.05, 0.5, 1]}
-                    initialSnap={1}
-                    detent="default"
+                    snapPoints={snapPoints}
+                    initialSnap={initialSnap}
                     disableDismiss
+                    onClose={onClose}
+                    onSnap={setSnapPoint}
+                    avoidKeyboard
                 >
                     <Sheet.Container>
-                        <Sheet.Header />
-                        <Sheet.Content>
-                            <div className="space-y-2 p-4 pt-2 h-full overflow-y-auto">
-                                {bars.map((bar: Bar) => (
-                                    <motion.div
-                                        key={bar.id}
-                                        className="bg-white dark:bg-gray-800 rounded-lg p-4 shadow-sm border border-gray-200 dark:border-gray-700"
-                                        whileHover={{ scale: 1.02 }}
-                                        whileTap={{ scale: 0.98 }}
-                                        transition={{ duration: 0.2 }}
-                                    >
-                                        <div className="flex items-start justify-between mb-2">
-                                            <h3 className="font-semibold text-lg">{bar.name}</h3>
-                                            <Badge variant={bar.is_open ? "success" : "destructive"} className="text-xs">
-                                                {bar.is_open ? "Ouvert" : "Fermé"}
-                                            </Badge>
-                                        </div>
-
-                                        <div className="flex items-center gap-1 mb-2">
-                                            <Star className="h-4 w-4 fill-yellow-400 text-yellow-400" />
-                                            <span className="text-sm font-medium">{bar.rating}</span>
-                                        </div>
-
-                                        <div className="flex items-start gap-1 mb-2">
-                                            <MapPin className="h-4 w-4 text-muted-foreground mt-0.5 shrink-0" />
-                                            <span className="text-sm text-muted-foreground">{bar.address}</span>
-                                        </div>
-
-                                        <div className="flex items-start gap-1">
-                                            <Beer className="h-4 w-4 text-muted-foreground mt-0.5 shrink-0" />
-                                            <span className="text-sm text-muted-foreground">{bar.specialties.join(", ")}</span>
-                                        </div>
-                                    </motion.div>
-                                ))}
+                        <SheetHeader>
+                            <div className="flex flex-col items-center py-2">
+                                <Sheet.DragIndicator className="mb-2" />
+                                <div className="flex items-center gap-2">
+                                    <h2 className="font-semibold text-lg">
+                                        {bars.length} bar{bars.length > 1 ? 's' : ''} à proximité
+                                    </h2>
+                                </div>
                             </div>
+                        </SheetHeader>
+                        <Sheet.Content
+                            // Only scroll when at the upmost snap point
+                            disableScroll={(state) => state.currentSnap !== lastSnap}
+                            scrollRef={scrollRef}
+                        >
+                            {!!sheetRef && <MapSuggestions sheetRef={sheetRef} bars={bars} />}
                         </Sheet.Content>
                     </Sheet.Container>
                 </Sheet>
@@ -154,3 +145,21 @@ export default function MapPage() {
         </>
     )
 }
+
+const SheetHeader = styled(Sheet.Header)`
+  display: flex;
+  flex-direction: column;
+  padding: 16px;
+
+  &::before {
+    content: '';
+    position: absolute;
+    top: 4px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 32px;
+    height: 4px;
+    background-color: rgba(255, 255, 255, 0.2);
+    border-radius: 2px;
+  }
+`;

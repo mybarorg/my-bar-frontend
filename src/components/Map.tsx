@@ -51,7 +51,12 @@ export function MapComponent({ bars, className = "" }: MapProps) {
                 center={center}
                 zoom={13}
                 className="w-full h-full rounded-lg"
-                scrollWheelZoom={true}
+                scrollWheelZoom={false}
+                zoomControl={false}
+                doubleClickZoom={false}
+                touchZoom={false}
+                boxZoom={false}
+                keyboard={false}
             >
                 <TileLayer
                     attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
