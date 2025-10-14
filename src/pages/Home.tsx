@@ -4,10 +4,8 @@ import { Input } from "@/components/ui/input"
 import { Search } from "lucide-react"
 import { BarsCarousel } from "@/components/BarsCarousel"
 import bars from "@/mocks/bars_mocks"
-import { MapComponent } from "@/components/Map"
 import { EventsTabs } from "@/components/EventsTabs"
 import { useNavigate } from "react-router-dom"
-import { motion } from "motion/react"
 
 export default function Home() {
     const { isLoading } = useAuth()
@@ -39,15 +37,7 @@ export default function Home() {
                 </div>
             </PageHeader>
             <BarsCarousel bars={bars} />
-            <motion.div
-                className="h-[150px] w-full cursor-pointer"
-                onClick={handleMapClick}
-                whileHover={{ scale: 1.02, opacity: 0.9 }}
-                whileTap={{ scale: 0.98 }}
-                transition={{ duration: 0.2 }}
-            >
-                <MapComponent bars={bars} className="h-full" />
-            </motion.div>
+            <button className="bg-blue-500 text-white p-2 rounded-md" onClick={handleMapClick}>Map</button>
             <EventsTabs />
         </div>
     )
