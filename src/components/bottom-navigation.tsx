@@ -41,9 +41,8 @@ export function BottomNavigation({ className }: BottomNavigationProps) {
     return (
         <nav
             className={cn(
-                "fixed bottom-0 left-0 right-0 bg-background/95 backdrop-blur-sm ",
-                "flex items-center justify-around py-2 z-50",
-                "safe-area-pb bottom-nav-mobile",
+                "floating-nav",
+                "safe-area-pb",
                 className
             )}
         >
@@ -57,11 +56,12 @@ export function BottomNavigation({ className }: BottomNavigationProps) {
                         onClick={() => navigate(item.path)}
                         className={cn(
                             "flex flex-col items-center justify-center",
-                            "py-2 px-3 transition-colors",
-                            "min-w-0 flex-1",
+                            "py-2 px-4 transition-colors duration-200",
+                            "min-w-0 flex-1 rounded-xl",
+                            "relative",
                             active
-                                ? "text-primary bg-primary/10"
-                                : "text-muted-foreground hover:text-foreground hover:bg-muted/50"
+                                ? "text-primary bg-primary/10 shadow-sm"
+                                : "text-muted-foreground hover:text-foreground hover:bg-muted/30"
                         )}
                     >
                         <Icon
