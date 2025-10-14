@@ -5,7 +5,7 @@ import { EventsList } from "@/components/EventsList"
 
 export function EventsTabs() {
     return (
-        <Tabs defaultValue="calendar">
+        <Tabs defaultValue="calendar" className="px-4">
             <div className="flex items-center justify-between">
                 <h2 className="text-2xl font-semibold">Événements</h2>
                 <TabsList>

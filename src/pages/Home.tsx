@@ -25,7 +25,7 @@ export default function Home() {
 
     return (
         <div className="grid grid-cols-1 gap-4">
-            <PageHeader className="p-0 pt-4">
+            <PageHeader className="p-0 pt-4 px-4">
                 <div className="flex w-full items-center space-x-2">
                     <Input
                         type="text"
@@ -37,7 +37,9 @@ export default function Home() {
                 </div>
             </PageHeader>
             <BarsCarousel bars={bars} />
-            <button className="bg-blue-500 text-white p-2 rounded-md" onClick={handleMapClick}>Map</button>
+            <div className="flex justify-center px-4 w-full">
+                <button className="bg-blue-500 text-white p-2 rounded-md w-full" onClick={handleMapClick}>Map</button>
+            </div>
             <EventsTabs />
         </div>
     )

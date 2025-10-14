@@ -158,3 +158,22 @@ ion-content {
 body {
   background: transparent;
 }
+
+/* Bottom Navigation Styles */
+.safe-area-pb {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+/* Mobile-specific styles for bottom navigation */
+@media (max-width: 768px) {
+  .bottom-nav-mobile {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 50;
+    background: hsl(var(--background));
+    border-top: 1px solid hsl(var(--border));
+    backdrop-filter: blur(8px);
+  }
+}

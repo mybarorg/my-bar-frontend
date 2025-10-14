@@ -7,6 +7,7 @@ import { AppLayout } from "./components/app-layout"
 import OnBoarding from "./pages/OnBoarding"
 import Home from "./pages/Home"
 import MapPage from "./pages/MapPage"
+import Menu from "./pages/Menu"
 
 export default function Router() {
   return (
@@ -21,8 +22,8 @@ export default function Router() {
       <Route element={<AppLayout />}>
         <Route path="/" element={<Home />} />
       </Route>
-      <Route element={<ProtectedRoute><AppLayout /></ProtectedRoute>}>
-        <Route path="/test" element={<>Test</>} />
+      <Route element={<AppLayout />}>
+        <Route path="/menu" element={<ProtectedRoute><Menu /></ProtectedRoute>} />
       </Route>
       <Route path="*" element={<NotMatch />} />
     </Routes>
