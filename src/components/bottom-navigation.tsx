@@ -48,7 +48,7 @@ export function BottomNavigation({ className }: BottomNavigationProps) {
             const currentScrollY = window.scrollY
 
             // Seuil de scroll pour déclencher l'animation
-            const scrollThreshold = 10
+            const scrollThreshold = 200
 
             if (currentScrollY > lastScrollY && currentScrollY > scrollThreshold) {
                 // Scroll vers le bas - masquer la navigation
