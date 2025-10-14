@@ -41,6 +41,9 @@ export default function Home() {
                 <button className="bg-blue-500 text-white p-2 rounded-md w-full" onClick={handleMapClick}>Map</button>
             </div>
             <EventsTabs />
+            <EventsTabs />
+            <EventsTabs />
+            <EventsTabs />
         </div>
     )
 }
