@@ -189,6 +189,7 @@ body {
   align-items: center;
   justify-content: space-around;
   padding: 12px 16px;
+  will-change: transform, opacity;
 }
 
 .floating-nav:hover {
