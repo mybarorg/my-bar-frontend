@@ -1,9 +1,7 @@
 import { useAuth } from "@/hooks/useAuth"
 import { Search } from "@/components/Search"
-import { ArrowLeft } from "lucide-react"
 import { MapComponent } from "@/components/Map"
 import bars from "@/mocks/bars_mocks"
-import { useNavigate } from "react-router-dom"
 import { motion } from "motion/react"
 import { Sheet, SheetRef } from 'react-modal-sheet'
 import { useRef, useState } from "react"
@@ -16,7 +14,6 @@ const lastSnap = snapPoints.length - 1;
 
 export default function MapPage() {
     const { isLoading } = useAuth()
-    const navigate = useNavigate()
     const [isOpen, setIsOpen] = useState(true)
     const scrollRef = useRef<HTMLDivElement>(null);
     const [_snapPoint, setSnapPoint] = useState(initialSnap);
@@ -56,21 +53,6 @@ export default function MapPage() {
                     damping: 15
                 }}
             >
-                {/* Bouton retour avec animation */}
-                <motion.button
-                    onClick={() => navigate(-1)}
-                    className="absolute top-4 left-4 bg-white dark:bg-gray-800 rounded-full p-2 shadow-lg hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
-                    style={{
-                        zIndex: 9999,
-                        position: 'absolute'
-                    }}
-                    aria-label="Retour"
-                    initial={{ x: -50, opacity: 0 }}
-                    animate={{ x: 0, opacity: 1 }}
-                    transition={{ delay: 0.3, duration: 0.4 }}
-                >
-                    <ArrowLeft className="h-5 w-5" />
-                </motion.button>
 
                 {/* Search field en overlay avec animation */}
                 <motion.div
