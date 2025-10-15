@@ -364,21 +364,15 @@ body {
   background: rgba(255, 255, 255, 0.1);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  box-shadow:
-    0 4px 16px rgba(0, 0, 0, 0.1),
-    0 1px 4px rgba(0, 0, 0, 0.05),
-    inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  border-radius: 12px;
+  border: 1px solid rgba(128, 128, 128, 0.3);
   transition: all 0.3s ease;
   will-change: transform, opacity;
 }
 
 .floating-filter-button:hover {
   transform: translateY(-1px);
-  box-shadow:
-    0 6px 20px rgba(0, 0, 0, 0.15),
-    0 2px 6px rgba(0, 0, 0, 0.1),
-    inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  border: 1px solid rgba(128, 128, 128, 0.3);
 }
 
 /* Dark mode floating filter button */
@@ -386,17 +380,11 @@ body {
   .floating-filter-button {
     background: rgba(0, 0, 0, 0.3);
     border: 1px solid rgba(255, 255, 255, 0.1);
-    box-shadow:
-      0 4px 16px rgba(0, 0, 0, 0.3),
-      0 1px 4px rgba(0, 0, 0, 0.2),
-      inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(128, 128, 128, 0.3);
   }
 
   .floating-filter-button:hover {
-    box-shadow:
-      0 6px 20px rgba(0, 0, 0, 0.4),
-      0 2px 6px rgba(0, 0, 0, 0.3),
-      inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(128, 128, 128, 0.3);
   }
 }
 
@@ -450,10 +438,7 @@ body {
   -webkit-backdrop-filter: blur(20px);
   border: 1px solid rgba(255, 255, 255, 0.2);
   border-radius: 12px;
-  box-shadow:
-    0 4px 16px rgba(0, 0, 0, 0.1),
-    0 1px 4px rgba(0, 0, 0, 0.05),
-    inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(128, 128, 128, 0.3);
   transition: all 0.3s ease;
   will-change: transform, opacity;
   padding: 8px 16px;
@@ -465,10 +450,7 @@ body {
 .floating-suggestion-button:hover {
   transform: translateY(-1px);
   color: var(--text-primary);
-  box-shadow:
-    0 6px 20px rgba(0, 0, 0, 0.15),
-    0 2px 6px rgba(0, 0, 0, 0.1),
-    inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  border: 1px solid rgba(128, 128, 128, 0.3);
 }
 
 /* Dark mode floating suggestion button */
@@ -476,16 +458,10 @@ body {
   .floating-suggestion-button {
     background: rgba(0, 0, 0, 0.3);
     border: 1px solid rgba(255, 255, 255, 0.1);
-    box-shadow:
-      0 4px 16px rgba(0, 0, 0, 0.3),
-      0 1px 4px rgba(0, 0, 0, 0.2),
-      inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(128, 128, 128, 0.3);
   }
 
   .floating-suggestion-button:hover {
-    box-shadow:
-      0 6px 20px rgba(0, 0, 0, 0.4),
-      0 2px 6px rgba(0, 0, 0, 0.3),
-      inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(128, 128, 128, 0.3);
   }
 }
