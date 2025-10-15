@@ -1,6 +1,6 @@
 import { useAuth } from "@/hooks/useAuth"
-import { Input } from "@/components/ui/input"
-import { Search, ArrowLeft } from "lucide-react"
+import { Search } from "@/components/Search"
+import { ArrowLeft } from "lucide-react"
 import { MapComponent } from "@/components/Map"
 import bars from "@/mocks/bars_mocks"
 import { useNavigate } from "react-router-dom"
@@ -84,31 +84,16 @@ export default function MapPage() {
                     transition={{ delay: 0.2, duration: 0.4 }}
                 >
                     <div className="relative">
-                        <Input
-                            type="text"
-                            placeholder="Rechercher un bar, un événement..."
-                            className="relative h-10 bg-white/90 dark:bg-gray-800/90 backdrop-blur-sm border-white/20"
-                            endIcon={<Search className="h-4 w-4 absolute right-1 top-1/2 transform -translate-y-1/2 text-muted-foreground" />}
+                        <Search
+                            className="bg-white/90 dark:bg-gray-800/90 backdrop-blur-sm border-white/20"
                         />
                     </div>
                 </motion.div>
 
-                {/* Carte avec animation Motion */}
-                <motion.div
-                    className="w-full h-full"
-                    initial={{ scale: 0.3, opacity: 0 }}
-                    animate={{ scale: 1, opacity: 1 }}
-                    transition={{
-                        delay: 0.1,
-                        duration: 0.8,
-                        ease: [0.25, 0.46, 0.45, 0.94],
-                        type: "spring",
-                        stiffness: 80,
-                        damping: 20
-                    }}
-                >
+                {/* Carte */}
+                <div className="w-full h-full">
                     <MapComponent bars={bars} className="h-full w-full" />
-                </motion.div>
+                </div>
 
                 {/* Bottom Sheet avec la liste des bars */}
                 <Sheet
