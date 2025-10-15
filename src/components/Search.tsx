@@ -1,4 +1,4 @@
-import { Search as SearchIcon } from "lucide-react"
+import { Search as SearchIcon, X } from "lucide-react"
 import { cn } from "@/lib/utils"
 
 interface SearchProps {
@@ -43,7 +43,18 @@ export function Search({
                         "transition-all duration-200"
                     )}
                 />
-                <SearchIcon className="h-4 w-4 absolute right-4 top-1/2 transform -translate-y-1/2 text-muted-foreground pointer-events-none" />
+                {value && value.length > 0 ? (
+                    <button
+                        type="button"
+                        onClick={() => onChange?.("")}
+                        className="h-4 w-4 absolute right-4 top-1/2 transform -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
+                        aria-label="Effacer la recherche"
+                    >
+                        <X className="h-4 w-4" />
+                    </button>
+                ) : (
+                    <SearchIcon className="h-4 w-4 absolute right-4 top-1/2 transform -translate-y-1/2 text-muted-foreground pointer-events-none" />
+                )}
             </div>
         </div>
     )

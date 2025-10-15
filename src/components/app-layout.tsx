@@ -34,10 +34,12 @@ export function AppLayout() {
     }
   }, [location.pathname, navigate])
 
+  const displayBottomNavigation = isMobile || Capacitor.isNativePlatform()
+
   return (
     <div className="min-h-screen flex flex-col w-full ~bg-muted/50">
       {
-        (!isMobile || !Capacitor.isNativePlatform()) && (
+        (!displayBottomNavigation) && (
           <AppHeader />
         )
       }
@@ -47,7 +49,7 @@ export function AppLayout() {
         </div>
       </div>
       {
-        (isMobile || Capacitor.isNativePlatform()) && (
+        (displayBottomNavigation) && (
           <BottomNavigation />
         )
       }
