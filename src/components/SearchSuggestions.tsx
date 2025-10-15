@@ -1,5 +1,6 @@
 import { motion } from "framer-motion"
 import { Bar } from "@/types/bar"
+import { useNavigate } from "react-router-dom"
 
 interface SearchSuggestionsProps {
     onSuggestionClick: (suggestion: string) => void
@@ -14,6 +15,11 @@ const popularSuggestions = [
 ]
 
 export function SearchSuggestions({ onSuggestionClick, recentBars }: SearchSuggestionsProps) {
+    const navigate = useNavigate()
+
+    const handleBarClick = (barId: number) => {
+        navigate(`/bar/${barId}`)
+    }
     return (
         <motion.div
             initial={{ opacity: 0 }}
@@ -46,12 +52,13 @@ export function SearchSuggestions({ onSuggestionClick, recentBars }: SearchSugge
                 </h3>
                 <div className="space-y-3">
                     {recentBars.slice(0, 3).map((bar, index) => (
-                        <motion.div
+                        <motion.button
                             key={bar.id}
+                            onClick={() => handleBarClick(bar.id)}
                             initial={{ opacity: 0, x: -20 }}
                             animate={{ opacity: 1, x: 0 }}
                             transition={{ delay: index * 0.1 }}
-                            className="floating-card"
+                            className="floating-card w-full text-left hover:scale-[1.02] transition-transform duration-200"
                         >
                             <div className="flex items-center gap-4">
                                 <div className="w-12 h-12 rounded-lg overflow-hidden bg-gray-100 dark:bg-gray-800">
@@ -75,7 +82,7 @@ export function SearchSuggestions({ onSuggestionClick, recentBars }: SearchSugge
                                     <p className="text-sm text-muted-foreground">{bar.address}</p>
                                 </div>
                             </div>
-                        </motion.div>
+                        </motion.button>
                     ))}
                 </div>
             </div>

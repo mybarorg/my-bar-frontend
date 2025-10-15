@@ -9,6 +9,7 @@ import Home from "./pages/Home"
 import MapPage from "./pages/MapPage"
 import Menu from "./pages/Menu"
 import SearchPage from "./pages/SearchPage"
+import BarPage from "./pages/BarPage"
 
 export default function Router() {
   return (
@@ -19,6 +20,7 @@ export default function Router() {
       <Route path="/onboarding" element={<OnBoarding />} />
 
       <Route path="/map" element={<MapPage />} />
+      <Route path="/bar/:id" element={<BarPage />} />
       {/* Routes protégées */}
       <Route element={<AppLayout />}>
         <Route path="/" element={<Home />} />

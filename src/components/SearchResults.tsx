@@ -2,6 +2,7 @@ import { motion } from "framer-motion"
 import { Search as SearchIcon, MapPin, Star } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { Bar } from "@/types/bar"
+import { useNavigate } from "react-router-dom"
 
 interface SearchResultsProps {
     searchQuery: string
@@ -9,8 +10,14 @@ interface SearchResultsProps {
 }
 
 export function SearchResults({ searchQuery, results }: SearchResultsProps) {
+    const navigate = useNavigate()
+
     if (!searchQuery) {
         return null
+    }
+
+    const handleBarClick = (barId: number) => {
+        navigate(`/bar/${barId}`)
     }
 
     return (
@@ -26,12 +33,13 @@ export function SearchResults({ searchQuery, results }: SearchResultsProps) {
 
             {results.length > 0 ? (
                 results.map((bar, index) => (
-                    <motion.div
+                    <motion.button
                         key={bar.id}
+                        onClick={() => handleBarClick(bar.id)}
                         initial={{ opacity: 0, y: 20 }}
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ delay: index * 0.1 }}
-                        className="floating-card"
+                        className="floating-card w-full text-left hover:scale-[1.02] transition-transform duration-200"
                     >
                         <div className="flex items-center gap-4">
                             <div className="w-16 h-16 rounded-xl bg-gradient-to-br from-primary/20 to-primary/10 flex items-center justify-center">
@@ -60,7 +68,7 @@ export function SearchResults({ searchQuery, results }: SearchResultsProps) {
                                 </div>
                             </div>
                         </div>
-                    </motion.div>
+                    </motion.button>
                 ))
             ) : (
                 <div className="floating-card text-center py-8">
