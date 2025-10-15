@@ -3,6 +3,7 @@ import { useParams, useNavigate } from "react-router-dom"
 import { useAuth } from "@/hooks/useAuth"
 import { motion } from "framer-motion"
 import { Browser } from '@capacitor/browser'
+import { PhoneService } from "@/services/phone"
 import {
     MapPin,
     Star,
@@ -84,6 +85,20 @@ export default function BarPage() {
             console.error('Erreur lors de l\'ouverture du navigateur:', error)
             // Fallback vers window.open si Browser.open échoue
             window.open(websiteUrl, '_blank')
+        }
+    }
+
+    const handleCall = async () => {
+        if (!bar.phone) {
+            alert('Aucun numéro de téléphone disponible pour ce bar')
+            return
+        }
+
+        try {
+            await PhoneService.callNumber(bar.phone)
+        } catch (error) {
+            console.error('Erreur lors de l\'appel:', error)
+            alert('Impossible d\'ouvrir l\'application téléphonique')
         }
     }
 
@@ -204,7 +219,14 @@ export default function BarPage() {
                             <Navigation className="h-5 w-5" />
                             <span>Itinéraire</span>
                         </button>
-                        <button className="floating-filter-button flex items-center justify-center gap-2 py-3">
+                        <button
+                            onClick={handleCall}
+                            disabled={!bar.phone}
+                            className={cn(
+                                "floating-filter-button flex items-center justify-center gap-2 py-3",
+                                !bar.phone && "opacity-50 cursor-not-allowed"
+                            )}
+                        >
                             <Phone className="h-5 w-5" />
                             <span>Appeler</span>
                         </button>

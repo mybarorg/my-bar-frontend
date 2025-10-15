@@ -9,6 +9,7 @@ const bars: Bar[] = [
     image: "https://live.staticflickr.com/2487/3946892256_8e43377b91_b.jpg",
     is_open: true,
     specialties: ["Bière", "Rhum"],
+    phone: "01 23 45 67 89",
     coordinates: { lat: 48.8566, lng: 2.3522 },
   },
   {
@@ -19,6 +20,7 @@ const bars: Bar[] = [
     image: "https://live.staticflickr.com/2487/3946892256_8e43377b91_b.jpg",
     is_open: true,
     specialties: ["Bière", "Rhum"],
+    phone: "01 23 45 67 90",
     coordinates: { lat: 48.8566, lng: 2.3522 },
   },
   {
@@ -29,6 +31,7 @@ const bars: Bar[] = [
     image: "https://live.staticflickr.com/2487/3946892256_8e43377b91_b.jpg",
     is_open: true,
     specialties: ["Bière", "Rhum"],
+    phone: "01 23 45 67 91",
     coordinates: { lat: 48.8566, lng: 2.3522 },
   },
   {
@@ -39,6 +42,7 @@ const bars: Bar[] = [
     image: "https://live.staticflickr.com/2487/3946892256_8e43377b91_b.jpg",
     is_open: true,
     specialties: ["Pizza", "Pâtes", "Salades"],
+    phone: "01 42 36 78 90",
     coordinates: { lat: 48.8606, lng: 2.3376 },
   },
   {
@@ -59,6 +63,7 @@ const bars: Bar[] = [
     image: "https://live.staticflickr.com/2487/3946892256_8e43377b91_b.jpg",
     is_open: true,
     specialties: ["Vin", "Fromage", "Charcuterie"],
+    phone: "01 43 25 78 91",
     coordinates: { lat: 48.8575, lng: 2.3753 },
   },
   {
@@ -69,6 +74,7 @@ const bars: Bar[] = [
     image: "",
     is_open: true,
     specialties: ["Cocktails", "Gastronomie"],
+    phone: "01 42 56 78 90",
     coordinates: { lat: 48.8698, lng: 2.3073 },
   },
 ]
