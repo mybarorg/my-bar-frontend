@@ -37,7 +37,7 @@ export function AppLayout() {
   return (
     <div className="min-h-screen flex flex-col w-full ~bg-muted/50">
       {
-        (!isMobile || Capacitor.isNativePlatform()) && (
+        (!isMobile || !Capacitor.isNativePlatform()) && (
           <AppHeader />
         )
       }

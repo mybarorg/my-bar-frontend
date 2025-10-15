@@ -2,6 +2,7 @@ import { GoogleMap } from "@capacitor/google-maps"
 import { Bar } from "@/types/bar"
 import { useEffect, useRef, useCallback } from "react"
 import { useGeolocation } from "@/hooks/useGeolocation"
+import { CameraIdleCallbackData } from "@capacitor/google-maps/dist/typings/definitions"
 
 interface MapProps {
     bars: Bar[]
@@ -45,6 +46,10 @@ export function MapComponent({ bars }: MapProps) {
                     zoom: userPosition ? 15 : 13
                 }
             })
+
+            await newMap.setOnBoundsChangedListener((data: CameraIdleCallbackData) => {
+                console.log('Le zoom a changé , Nouveau :', data);
+            });
 
 
             // Ajouter un marqueur pour la position de l'utilisateur si disponible
