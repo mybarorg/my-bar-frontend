@@ -2,6 +2,7 @@ import { useState, useEffect } from "react"
 import { useParams, useNavigate } from "react-router-dom"
 import { useAuth } from "@/hooks/useAuth"
 import { motion } from "framer-motion"
+import { Browser } from '@capacitor/browser'
 import {
     MapPin,
     Star,
@@ -13,7 +14,6 @@ import {
     ArrowLeft,
     Navigation,
     Calendar,
-    Users
 } from "lucide-react"
 import { cn } from "@/lib/utils"
 import bars from "@/mocks/bars_mocks"
@@ -71,6 +71,19 @@ export default function BarPage() {
             })
         } else {
             navigator.clipboard.writeText(window.location.href)
+        }
+    }
+
+    const handleOpenWebsite = async () => {
+        // URL par défaut si pas de site web spécifique
+        const websiteUrl = `https://www.google.com/search?q=${encodeURIComponent(bar.name + ' ' + bar.address)}`
+
+        try {
+            await Browser.open({ url: websiteUrl })
+        } catch (error) {
+            console.error('Erreur lors de l\'ouverture du navigateur:', error)
+            // Fallback vers window.open si Browser.open échoue
+            window.open(websiteUrl, '_blank')
         }
     }
 
@@ -195,7 +208,10 @@ export default function BarPage() {
                             <Phone className="h-5 w-5" />
                             <span>Appeler</span>
                         </button>
-                        <button className="floating-filter-button flex items-center justify-center gap-2 py-3">
+                        <button
+                            onClick={handleOpenWebsite}
+                            className="floating-filter-button flex items-center justify-center gap-2 py-3"
+                        >
                             <Globe className="h-5 w-5" />
                             <span>Site web</span>
                         </button>
