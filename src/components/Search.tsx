@@ -1,4 +1,3 @@
-import { Input } from "@/components/ui/input"
 import { Search as SearchIcon } from "lucide-react"
 import { cn } from "@/lib/utils"
 
@@ -22,21 +21,30 @@ export function Search({
     disabled = false
 }: SearchProps) {
     return (
-        <Input
-            type="text"
-            placeholder={placeholder}
-            value={value}
-            onChange={(e) => onChange?.(e.target.value)}
-            onFocus={onFocus}
-            onBlur={onBlur}
-            disabled={disabled}
-            className={cn(
-                "relative h-10",
-                className
-            )}
-            endIcon={
-                <SearchIcon className="h-4 w-4 absolute right-3 top-1/2 transform -translate-y-1/2 text-muted-foreground" />
-            }
-        />
+        <div className={cn(
+            "floating-search",
+            "relative w-full max-w-md mx-auto",
+            className
+        )}>
+            <div className="relative">
+                <input
+                    type="text"
+                    placeholder={placeholder}
+                    value={value}
+                    onChange={(e) => onChange?.(e.target.value)}
+                    onFocus={onFocus}
+                    onBlur={onBlur}
+                    disabled={disabled}
+                    className={cn(
+                        "w-full h-12 px-4 pr-12",
+                        "bg-transparent border-0 outline-none",
+                        "text-foreground placeholder:text-muted-foreground",
+                        "disabled:opacity-50 disabled:cursor-not-allowed",
+                        "transition-all duration-200"
+                    )}
+                />
+                <SearchIcon className="h-4 w-4 absolute right-4 top-1/2 transform -translate-y-1/2 text-muted-foreground pointer-events-none" />
+            </div>
+        </div>
     )
 }
