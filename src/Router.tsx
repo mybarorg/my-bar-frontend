@@ -8,6 +8,7 @@ import OnBoarding from "./pages/OnBoarding"
 import Home from "./pages/Home"
 import MapPage from "./pages/MapPage"
 import Menu from "./pages/Menu"
+import SearchPage from "./pages/SearchPage"
 
 export default function Router() {
   return (
@@ -21,6 +22,7 @@ export default function Router() {
       {/* Routes protégées */}
       <Route element={<AppLayout />}>
         <Route path="/" element={<Home />} />
+        <Route path="/search" element={<SearchPage />} />
       </Route>
       <Route element={<AppLayout />}>
         <Route path="/menu" element={<ProtectedRoute><Menu /></ProtectedRoute>} />

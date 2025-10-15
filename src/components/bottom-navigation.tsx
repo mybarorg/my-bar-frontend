@@ -1,4 +1,4 @@
-import { Home, MapPin, Menu } from "lucide-react"
+import { Home, Menu, Search } from "lucide-react"
 import { useNavigate, useLocation } from "react-router-dom"
 import { cn } from "@/lib/utils"
 import { motion, AnimatePresence } from "framer-motion"
@@ -22,10 +22,10 @@ export function BottomNavigation({ className }: BottomNavigationProps) {
             path: "/",
         },
         {
-            id: "map",
-            label: "Carte",
-            icon: MapPin,
-            path: "/map",
+            id: "search",
+            label: "Recherche",
+            icon: Search,
+            path: "/search",
         },
         {
             id: "menu",
