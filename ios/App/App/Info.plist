@@ -54,5 +54,7 @@
 	</array>
 	</dict>
 	</array>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>Cette application utilise la localisation pour afficher les bars à proximité.</string>
 </dict>
 </plist>

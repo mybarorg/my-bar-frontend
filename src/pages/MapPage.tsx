@@ -1,0 +1,132 @@
+import { useAuth } from "@/hooks/useAuth"
+import { Search } from "@/components/Search"
+import { MapComponent } from "@/components/Map"
+import bars from "@/mocks/bars_mocks"
+import { motion } from "motion/react"
+import { Sheet, SheetRef } from 'react-modal-sheet'
+import { useRef, useState } from "react"
+import MapSuggestions from "@/components/map/MapSuggestions"
+import styled from "styled-components"
+
+const snapPoints = [0, 100, 0.5, 1];
+const initialSnap = 1;
+const lastSnap = snapPoints.length - 1;
+
+export default function MapPage() {
+    const { isLoading } = useAuth()
+    const [isOpen, setIsOpen] = useState(true)
+    const scrollRef = useRef<HTMLDivElement>(null);
+    const [_snapPoint, setSnapPoint] = useState(initialSnap);
+    const [sheetRef, setSheetRef] = useState<SheetRef | null>(null);
+
+    const handleSheetRef = (ref: SheetRef | null) => {
+        if (!sheetRef && ref) {
+            setSheetRef(ref);
+        }
+    }
+
+    const onClose = () => {
+        setIsOpen(false);
+    }
+
+    if (isLoading) {
+        return (
+            <div className="min-h-screen flex items-center justify-center bg-gray-50 dark:bg-gray-900">
+                <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-gray-900 dark:border-gray-100"></div>
+            </div>
+        )
+    }
+
+    return (
+        <>
+
+            <motion.div
+                className="relative h-screen w-full overflow-hidden"
+                style={{ position: 'relative' }}
+                initial={{ scale: 0.5, opacity: 0 }}
+                animate={{ scale: 1, opacity: 1 }}
+                transition={{
+                    duration: 0.6,
+                    ease: [0.25, 0.46, 0.45, 0.94],
+                    type: "spring",
+                    stiffness: 100,
+                    damping: 15
+                }}
+            >
+
+                {/* Search field en overlay avec animation */}
+                <motion.div
+                    className="absolute top-4 left-14 right-14"
+                    style={{
+                        zIndex: 9999,
+                        position: 'absolute'
+                    }}
+                    initial={{ y: -50, opacity: 0 }}
+                    animate={{ y: 0, opacity: 1 }}
+                    transition={{ delay: 0.2, duration: 0.4 }}
+                >
+                    <div className="relative">
+                        <Search
+                            className="bg-white/90 dark:bg-gray-800/90 backdrop-blur-sm border-white/20"
+                        />
+                    </div>
+                </motion.div>
+
+                {/* Carte */}
+                <div className="w-full h-full">
+                    <MapComponent bars={bars} className="h-full w-full" />
+                </div>
+
+                {/* Bottom Sheet avec la liste des bars */}
+                <Sheet
+                    ref={handleSheetRef}
+                    isOpen={isOpen}
+                    snapPoints={snapPoints}
+                    initialSnap={initialSnap}
+                    disableDismiss
+                    onClose={onClose}
+                    onSnap={setSnapPoint}
+                    avoidKeyboard
+                >
+                    <Sheet.Container>
+                        <SheetHeader>
+                            <div className="flex flex-col items-center py-2">
+                                <Sheet.DragIndicator className="mb-2" />
+                                <div className="flex items-center gap-2">
+                                    <h2 className="font-semibold text-lg">
+                                        {bars.length} bar{bars.length > 1 ? 's' : ''} à proximité
+                                    </h2>
+                                </div>
+                            </div>
+                        </SheetHeader>
+                        <Sheet.Content
+                            // Only scroll when at the upmost snap point
+                            disableScroll={(state) => state.currentSnap !== lastSnap}
+                            scrollRef={scrollRef}
+                        >
+                            {!!sheetRef && <MapSuggestions sheetRef={sheetRef} bars={bars} />}
+                        </Sheet.Content>
+                    </Sheet.Container>
+                </Sheet>
+            </motion.div>
+        </>
+    )
+}
+
+const SheetHeader = styled(Sheet.Header)`
+  display: flex;
+  flex-direction: column;
+  padding: 16px;
+
+  &::before {
+    content: '';
+    position: absolute;
+    top: 4px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 32px;
+    height: 4px;
+    background-color: rgba(255, 255, 255, 0.2);
+    border-radius: 2px;
+  }
+`;

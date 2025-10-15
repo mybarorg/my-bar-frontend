@@ -1,11 +1,15 @@
 import { Routes, Route } from "react-router-dom"
 import { ProtectedRoute } from "./components/ProtectedRoute"
-import Dashboard from "./pages/Dashboard"
 import Login from "./pages/Login"
 import Register from "./pages/Register"
 import NotMatch from "./pages/NotMatch"
 import { AppLayout } from "./components/app-layout"
 import OnBoarding from "./pages/OnBoarding"
+import Home from "./pages/Home"
+import MapPage from "./pages/MapPage"
+import Menu from "./pages/Menu"
+import SearchPage from "./pages/SearchPage"
+import BarPage from "./pages/BarPage"
 
 export default function Router() {
   return (
@@ -15,12 +19,15 @@ export default function Router() {
       <Route path="/register" element={<Register />} />
       <Route path="/onboarding" element={<OnBoarding />} />
 
+      <Route path="/map" element={<MapPage />} />
+      <Route path="/bar/:id" element={<BarPage />} />
       {/* Routes protégées */}
       <Route element={<AppLayout />}>
-        <Route path="/" element={<Dashboard />} />
+        <Route path="/" element={<Home />} />
+        <Route path="/search" element={<SearchPage />} />
       </Route>
-      <Route element={<ProtectedRoute><AppLayout /></ProtectedRoute>}>
-        <Route path="/test" element={<>Test</>} />
+      <Route element={<AppLayout />}>
+        <Route path="/menu" element={<ProtectedRoute><Menu /></ProtectedRoute>} />
       </Route>
       <Route path="*" element={<NotMatch />} />
     </Routes>

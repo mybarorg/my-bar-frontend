@@ -4,6 +4,7 @@ const config: CapacitorConfig = {
   appId: "com.mybar.app",
   appName: "My Bar",
   webDir: "dist",
+  zoomEnabled: false,
   server: {
     hostname: "localhost",
     androidScheme: "http",
