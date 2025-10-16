@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "246898147215",
+    "project_id": "mybar-4c26e",
+    "storage_bucket": "mybar-4c26e.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:246898147215:android:d2c540a98882659973d5fa",
+        "android_client_info": {
+          "package_name": "com.mybar.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyA-denpDhq1sTylQOkjS_4YiCHgtWjfObg"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
