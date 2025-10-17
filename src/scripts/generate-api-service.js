@@ -86,13 +86,14 @@ const getAPISchemaSource = accessToken => {
           __dirname,
           "..",
           "..",
-          "..",
           `.${openAPIfilename}.json`
         )
         writeFile(sourceTmpFile, result, err => {
           if (err) {
             reject(err)
+            console.log("err", err)
           } else {
+            console.log("sourceTmpFile", sourceTmpFile)
             resolve(sourceTmpFile)
           }
         })
