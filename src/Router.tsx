@@ -27,7 +27,7 @@ export default function Router() {
         <Route path="/search" element={<SearchPage />} />
       </Route>
       <Route element={<AppLayout />}>
-        <Route path="/menu" element={<ProtectedRoute><Menu /></ProtectedRoute>} />
+        <Route path="/profile" element={<ProtectedRoute><Menu /></ProtectedRoute>} />
       </Route>
       <Route path="*" element={<NotMatch />} />
     </Routes>

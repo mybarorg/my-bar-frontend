@@ -6,6 +6,7 @@ import { SocialLogin } from "@capgo/capacitor-social-login"
 import { useEffect } from "react"
 import { StatusBar, Style } from "@capacitor/status-bar"
 import { Capacitor } from "@capacitor/core"
+import { PushNotifications } from "@capacitor/push-notifications"
 
 const AppRouter =
   import.meta.env.VITE_USE_HASH_ROUTE === "true" ? HashRouter : BrowserRouter
@@ -36,9 +37,52 @@ export default function App() {
     }
   }
 
+  const initializePushNotifications = async () => {
+    if (Capacitor.isNativePlatform()) {
+      try {
+        // Demander les permissions
+        const permStatus = await PushNotifications.requestPermissions()
+        console.log('Permissions push notifications:', permStatus)
+
+        if (permStatus.receive === 'granted') {
+          // Enregistrer pour recevoir les notifications
+          await PushNotifications.register()
+          console.log('Push notifications enregistrées avec succès')
+
+          // Listener pour l'enregistrement
+          PushNotifications.addListener('registration', (token) => {
+            console.log('Token de notification push:', token.value)
+            // Ici vous pouvez envoyer le token à votre serveur
+            // await apiService.updatePushToken(token.value)
+          })
+
+          // Listener pour les erreurs d'enregistrement
+          PushNotifications.addListener('registrationError', (error) => {
+            console.error('Erreur lors de l\'enregistrement des notifications:', error)
+          })
+
+          // Listener pour les notifications reçues
+          PushNotifications.addListener('pushNotificationReceived', (notification) => {
+            console.log('Notification reçue:', notification)
+          })
+
+          // Listener pour les notifications cliquées
+          PushNotifications.addListener('pushNotificationActionPerformed', (notification) => {
+            console.log('Notification cliquée:', notification)
+          })
+        } else {
+          console.log('Permissions push notifications refusées')
+        }
+      } catch (error) {
+        console.error('Erreur lors de l\'initialisation des notifications push:', error)
+      }
+    }
+  }
+
   useEffect(() => {
     initialiseSocialLogin()
     initializeStatusBar()
+    initializePushNotifications()
   }, [])
 
   return (
