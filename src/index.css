@@ -130,10 +130,18 @@
       "Helvetica Neue",
       sans-serif;
     overflow-x: hidden; /* Empêche le scroll horizontal */
+    /* Fix pour le scroll sur mobile Chrome */
+    -webkit-overflow-scrolling: touch;
+    touch-action: pan-y;
+    overscroll-behavior: contain;
   }
 
   html {
     overflow-x: hidden; /* Empêche le scroll horizontal au niveau du document */
+    /* Fix pour le scroll sur mobile Chrome */
+    -webkit-overflow-scrolling: touch;
+    touch-action: pan-y;
+    overscroll-behavior: contain;
   }
 
   /* Safe area support for mobile devices */
@@ -148,6 +156,10 @@
   #root {
     min-height: 100vh;
     min-height: 100dvh; /* Dynamic viewport height for mobile */
+    /* Fix pour le scroll sur mobile Chrome */
+    -webkit-overflow-scrolling: touch;
+    touch-action: pan-y;
+    overscroll-behavior: contain;
   }
 }
 
@@ -157,6 +169,35 @@ ion-content {
 
 body {
   background: transparent;
+}
+
+/* Fix pour le scroll sur mobile Chrome */
+@media (max-width: 768px) {
+  html,
+  body {
+    height: 100%;
+    overflow-x: hidden;
+    -webkit-overflow-scrolling: touch;
+    touch-action: pan-y;
+    overscroll-behavior: contain;
+  }
+
+  #root {
+    height: 100%;
+    overflow-x: hidden;
+    -webkit-overflow-scrolling: touch;
+    touch-action: pan-y;
+    overscroll-behavior: contain;
+  }
+
+  /* Fix pour les conteneurs de scroll */
+  .overflow-auto,
+  .overflow-y-auto,
+  .overflow-scroll {
+    -webkit-overflow-scrolling: touch;
+    touch-action: pan-y;
+    overscroll-behavior: contain;
+  }
 }
 
 /* Bottom Navigation Styles */
