@@ -37,13 +37,13 @@ export function AppLayout() {
   const displayBottomNavigation = isMobile || Capacitor.isNativePlatform()
 
   return (
-    <div className="min-h-screen flex flex-col w-full ~bg-muted/50">
+    <div className="min-h-screen flex flex-col w-full ~bg-muted/50" style={{ touchAction: 'pan-y', WebkitOverflowScrolling: 'touch' }}>
       {
         (!displayBottomNavigation) && (
           <AppHeader />
         )
       }
-      <div className="w-full mx-auto md:px-8 flex flex-grow flex-col pb-24">
+      <div className="w-full mx-auto md:px-8 flex flex-grow flex-col pb-24" style={{ touchAction: 'pan-y', WebkitOverflowScrolling: 'touch' }}>
         <div className="flex flex-grow flex-col">
           <Outlet />
         </div>
