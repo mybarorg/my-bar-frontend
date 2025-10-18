@@ -36,6 +36,11 @@ jobs:
       - name: Setup gcloud SDK
         uses: google-github-actions/setup-gcloud@v2
 
-      - name: Upload to GCS bucket
-        run: |
-          gsutil -m rsync -r -d dist gs://${{ secrets.GCS_BUCKET_NAME }}
+      - name: Configure Docker for Artifact Registry
+        run: gcloud auth configure-docker europe-west1-docker.pkg.dev
+
+      - name: Build Docker image
+        run: docker build -t europe-west1-docker.pkg.dev/${{ secrets.GCP_PROJECT }}/my-bar-frontend-dev/my-bar-frontend-dev:latest .
+
+      - name: Push Docker image
+        run: docker push europe-west1-docker.pkg.dev/${{ secrets.GCP_PROJECT }}/my-bar-frontend-dev/my-bar-frontend-dev:latest
