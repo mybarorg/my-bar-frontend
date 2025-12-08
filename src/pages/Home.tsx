@@ -1,9 +1,6 @@
 import { useAuth } from "@/hooks/useAuth"
 import { PageHeader } from "@/components/page-header"
 import { Search } from "@/components/Search"
-import { BarsCarousel } from "@/components/BarsCarousel"
-import bars from "@/mocks/bars_mocks"
-import { EventsTabs } from "@/components/EventsTabs"
 import { useNavigate } from "react-router-dom"
 import { MapPin } from "lucide-react"
 import { cn } from "@/lib/utils"
@@ -45,14 +42,6 @@ export default function Home() {
                     </button>
                 </div>
             </PageHeader>
-            <BarsCarousel bars={bars} />
-            <div className="flex justify-center px-4 w-full">
-                <button className="bg-blue-500 text-white p-2 rounded-md w-full" onClick={handleMapClick}>Map</button>
-            </div>
-            <EventsTabs />
-            <EventsTabs />
-            <EventsTabs />
-            <EventsTabs />
         </div>
     )
 }
