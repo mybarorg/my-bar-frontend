@@ -1,11 +1,16 @@
+export type EventType = 'Concert' | 'Soirée' | 'Sport' | 'Culture' | 'Autre'
+
 export interface Event {
     id: number
     title: string
+    date: string // YYYY-MM-DD
+    startTime: string // HH:mm
+    endTime?: string // HH:mm
+    barId: number
+    type: EventType
+    subType?: string // e.g., "Rock", "Jazz", "Karaoké"
     image?: string
-    barName: string
-    date: string
-    time?: string
-    type?: string
-    description?: string
-    tag?: string // For "Prochainement", "Liké", etc.
+    description: string
+    location: string // City name
+    tags: string[]
 }
