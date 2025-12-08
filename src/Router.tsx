@@ -10,6 +10,8 @@ import MapPage from "./pages/MapPage"
 import Menu from "./pages/Menu"
 import SearchPage from "./pages/SearchPage"
 import BarPage from "./pages/BarPage"
+import ReviewsPage from "./pages/ReviewsPage"
+import ReviewFormPage from "./pages/ReviewFormPage"
 
 export default function Router() {
   return (
@@ -21,6 +23,8 @@ export default function Router() {
 
       <Route path="/map" element={<MapPage />} />
       <Route path="/bar/:id" element={<BarPage />} />
+      <Route path="/bar/:id/reviews" element={<ReviewsPage />} />
+      <Route path="/bar/:id/review/new" element={<ReviewFormPage />} />
       {/* Routes protégées */}
       <Route element={<AppLayout />}>
         <Route path="/" element={<Home />} />

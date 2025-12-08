@@ -243,7 +243,7 @@ export default function BarPage() {
                 <div className="space-y-4">
                     <div className="flex items-center justify-between">
                         <h3 className="font-bold text-lg">Avis</h3>
-                        <Button variant="ghost" size="sm" className="text-muted-foreground hover:text-primary">
+                        <Button variant="ghost" size="sm" className="text-muted-foreground hover:text-primary" onClick={() => navigate(`/bar/${bar.id}/reviews`)}>
                             Voir tout <ChevronRight className="ml-1 h-4 w-4" />
                         </Button>
                     </div>
@@ -293,7 +293,7 @@ export default function BarPage() {
                         <p className="text-muted-foreground text-sm">Aucun avis pour le moment.</p>
                     )}
 
-                    <Button className="w-full font-semibold" size="lg">
+                    <Button className="w-full font-semibold" size="lg" onClick={() => navigate(`/bar/${bar.id}/review/new`)}>
                         Laisser un avis
                     </Button>
                 </div>
