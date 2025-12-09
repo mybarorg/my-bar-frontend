@@ -53,7 +53,11 @@ const mockEvents: Event[] = [
         time: "20:00",
         image: "https://images.unsplash.com/photo-1514525253440-b393452e3383?q=80&w=2000&auto=format&fit=crop",
         tag: "Prochainement",
-        description: "Une soirée détente avec jazz live."
+        description: "Une soirée détente avec jazz live.",
+        startTime: "20:00",
+        barId: 2,
+        type: "Concert",
+        location: "Amiens"
     },
     {
         id: 2,
@@ -63,7 +67,11 @@ const mockEvents: Event[] = [
         time: "18:00",
         image: "https://images.unsplash.com/photo-1575444758702-4a6b9222336e?q=80&w=2070&auto=format&fit=crop",
         tag: "Liké",
-        description: "Prix réduits pour les étudiants."
+        description: "Prix réduits pour les étudiants.",
+        startTime: "18:00",
+        barId: 1,
+        type: "Soirée",
+        location: "Amiens"
     },
     {
         id: 3,
@@ -73,7 +81,11 @@ const mockEvents: Event[] = [
         time: "21:00",
         image: "https://images.unsplash.com/photo-1518091043644-c1d4457512c6?q=80&w=1931&auto=format&fit=crop",
         tag: "Sport",
-        description: "Diffusion du match sur écran géant."
+        description: "Diffusion du match sur écran géant.",
+        startTime: "21:00",
+        barId: 3,
+        type: "Sport",
+        location: "Amiens"
     }
 ]
 

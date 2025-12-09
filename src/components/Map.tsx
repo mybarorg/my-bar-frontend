@@ -1,31 +1,113 @@
 import { GoogleMap } from "@capacitor/google-maps"
 import { Bar } from "@/types/bar"
-import { useEffect, useRef, useCallback } from "react"
+import { useEffect, useRef, useCallback, useState } from "react"
 import { useGeolocation } from "@/hooks/useGeolocation"
-import { CameraIdleCallbackData } from "@capacitor/google-maps/dist/typings/definitions"
+import { MapBarCard } from "@/components/map/MapBarCard"
+import { Clock, Beer, DollarSign, Layers, Star } from "lucide-react"
+import { Button } from "@/components/ui/button"
 
 interface MapProps {
     bars: Bar[]
     className: string
 }
 
+type ViewMode = 'status' | 'price' | 'happyHour'
+
 export function MapComponent({ bars }: MapProps) {
     const mapRef = useRef<HTMLDivElement>(null)
+    const googleMapRef = useRef<GoogleMap | null>(null)
+    const markerIdsRef = useRef<string[]>([])
+    const markerBarMapRef = useRef<Map<string, Bar>>(new Map())
+
     const { position, loading, error, permissionStatus, getCurrentPosition } = useGeolocation()
 
-    const createMap = useCallback(async () => {
-        if (!mapRef.current) return
+    const [selectedBar, setSelectedBar] = useState<Bar | null>(null)
+    const [filters, setFilters] = useState({
+        onlyOpen: false,
+        onlyHappyHour: false
+    })
+    const [viewMode, setViewMode] = useState<ViewMode>('status')
+    const [isMapReady, setIsMapReady] = useState(false)
+
+    const getMarkerIcon = (bar: Bar, mode: ViewMode) => {
+        let color = '#9ca3af' // default gray
+
+        if (mode === 'status') {
+            color = bar.is_open ? '#10b981' : '#ef4444'
+        } else if (mode === 'price') {
+            if (bar.price_level === 1) color = '#10b981' // $
+            else if (bar.price_level === 2) color = '#f59e0b' // $$
+            else if (bar.price_level === 3) color = '#ef4444' // $$$
+            else color = '#9ca3af'
+        } else if (mode === 'happyHour') {
+            color = bar.happy_hour ? '#8b5cf6' : '#9ca3af'
+        }
+
+        return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(`
+            <svg width="30" height="46" viewBox="0 0 25 41" xmlns="http://www.w3.org/2000/svg">
+                <path d="M12.5 0C5.6 0 0 5.6 0 12.5c0 12.5 12.5 28.5 12.5 28.5s12.5-16 12.5-28.5C25 5.6 19.4 0 12.5 0z" fill="${color}"/>
+                <circle cx="12.5" cy="12.5" r="8" fill="white"/>
+                <circle cx="12.5" cy="12.5" r="4" fill="${color}"/>
+            </svg>
+        `)
+    }
+
+    const updateMarkers = useCallback(async () => {
+        const map = googleMapRef.current
+        if (!map) return
+
+        // Clear existing markers
+        if (markerIdsRef.current.length > 0) {
+            try {
+                await map.removeMarkers(markerIdsRef.current)
+            } catch (e) {
+                console.warn("Error removing markers", e)
+            }
+            markerIdsRef.current = []
+            markerBarMapRef.current.clear()
+        }
+
+        // Filter bars
+        const filteredBars = bars.filter(bar => {
+            if (filters.onlyOpen && !bar.is_open) return false
+            if (filters.onlyHappyHour && !bar.happy_hour) return false
+            return true
+        })
+
+        // Add new markers
+        const newIds: string[] = []
+        for (const bar of filteredBars) {
+            try {
+                const markerId = await map.addMarker({
+                    coordinate: {
+                        lat: bar.coordinates.lat,
+                        lng: bar.coordinates.lng
+                    },
+                    title: bar.name,
+                    snippet: bar.is_open ? "Ouvert" : "Fermé",
+                    iconUrl: getMarkerIcon(bar, viewMode)
+                })
+                newIds.push(markerId)
+                markerBarMapRef.current.set(markerId, bar)
+            } catch (e) {
+                console.warn(`Error adding marker for ${bar.name}`, e)
+            }
+        }
+        markerIdsRef.current = newIds
+    }, [bars, filters, viewMode])
+
+    const initMap = useCallback(async () => {
+        if (!mapRef.current || googleMapRef.current) return
 
         try {
-            // Obtenir la position de l'utilisateur
             let userPosition = position
             if (!userPosition) {
                 userPosition = await getCurrentPosition()
             }
 
             const center = {
-                lat: userPosition?.latitude || 0,
-                lng: userPosition?.longitude || 0
+                lat: userPosition?.latitude || 48.8566, // Default to Paris if no position
+                lng: userPosition?.longitude || 2.3522
             }
 
             const newMap = await GoogleMap.create({
@@ -33,127 +115,93 @@ export function MapComponent({ bars }: MapProps) {
                 element: mapRef.current,
                 apiKey: import.meta.env.VITE_GOOGLE_MAPS_API_KEY || 'YOUR_API_KEY',
                 forceCreate: true,
-                language: 'fr',
-                region: 'FR',
                 config: {
+                    center,
+                    zoom: 14,
                     androidMapId: 'e939f1d1a7309d51f25003de',
                     iOSMapId: 'e939f1d1a7309d513a7805ca',
                     mapId: 'e939f1d1a7309d516cdf334c',
                     cameraControl: false,
                     fullscreenControl: false,
                     mapTypeControl: false,
-                    center,
-                    zoom: userPosition ? 15 : 13
+                    streetViewControl: false,
+                    zoomControl: false, // We want custom or gesture only
                 }
             })
 
-            await newMap.setOnBoundsChangedListener((data: CameraIdleCallbackData) => {
-                console.log('Le zoom a changé , Nouveau :', data);
-            });
+            googleMapRef.current = newMap
 
+            await newMap.setOnMarkerClickListener((event) => {
+                const bar = markerBarMapRef.current.get(event.markerId)
+                if (bar) {
+                    setSelectedBar(bar)
+                }
+            })
 
-            // Ajouter un marqueur pour la position de l'utilisateur si disponible
+            await newMap.setOnMapClickListener(() => {
+                setSelectedBar(null)
+            })
+
+            // Add user location marker
             if (userPosition) {
-                try {
-                    await newMap.addMarker({
-                        coordinate: {
-                            lat: userPosition.latitude,
-                            lng: userPosition.longitude
-                        },
-                        title: "Votre position",
-                        snippet: "Vous êtes ici",
-                        iconUrl: "data:image/svg+xml;charset=utf-8," + encodeURIComponent(`
-                            <svg width="25" height="41" viewBox="0 0 25 41" xmlns="http://www.w3.org/2000/svg">
-                                <path d="M12.5 0C5.6 0 0 5.6 0 12.5c0 12.5 12.5 28.5 12.5 28.5s12.5-16 12.5-28.5C25 5.6 19.4 0 12.5 0z" fill="#3b82f6"/>
-                                <circle cx="12.5" cy="12.5" r="8" fill="white"/>
-                                <circle cx="12.5" cy="12.5" r="4" fill="#3b82f6"/>
-                            </svg>
-                        `)
-                    })
-                } catch (userMarkerError) {
-                    console.warn('Erreur lors de l\'ajout du marqueur utilisateur:', userMarkerError)
-                }
+                await newMap.addMarker({
+                    coordinate: {
+                        lat: userPosition.latitude,
+                        lng: userPosition.longitude
+                    },
+                    title: "Vous êtes ici",
+                    iconUrl: "data:image/svg+xml;charset=utf-8," + encodeURIComponent(`
+                        <svg width="25" height="41" viewBox="0 0 25 41" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M12.5 0C5.6 0 0 5.6 0 12.5c0 12.5 12.5 28.5 12.5 28.5s12.5-16 12.5-28.5C25 5.6 19.4 0 12.5 0z" fill="#3b82f6"/>
+                            <circle cx="12.5" cy="12.5" r="8" fill="white"/>
+                            <circle cx="12.5" cy="12.5" r="4" fill="#3b82f6"/>
+                        </svg>
+                    `)
+                })
             }
 
-            // Ajouter les marqueurs des bars
-            for (const bar of bars) {
-                try {
-                    await newMap.addMarker({
-                        coordinate: {
-                            lat: bar.coordinates.lat,
-                            lng: bar.coordinates.lng
-                        },
-                        title: bar.name,
-                        snippet: `${bar.address} - ${bar.is_open ? "Ouvert" : "Fermé"}`,
-                        iconUrl: bar.is_open
-                            ? "data:image/svg+xml;charset=utf-8," + encodeURIComponent(`
-                                <svg width="25" height="41" viewBox="0 0 25 41" xmlns="http://www.w3.org/2000/svg">
-                                    <path d="M12.5 0C5.6 0 0 5.6 0 12.5c0 12.5 12.5 28.5 12.5 28.5s12.5-16 12.5-28.5C25 5.6 19.4 0 12.5 0z" fill="#10b981"/>
-                                    <circle cx="12.5" cy="12.5" r="8" fill="white"/>
-                                    <circle cx="12.5" cy="10" r="3" fill="#10b981"/>
-                                    <rect x="10" y="12" width="5" height="3" rx="1" fill="#10b981"/>
-                                </svg>
-                            `)
-                            : "data:image/svg+xml;charset=utf-8," + encodeURIComponent(`
-                                <svg width="25" height="41" viewBox="0 0 25 41" xmlns="http://www.w3.org/2000/svg">
-                                    <path d="M12.5 0C5.6 0 0 5.6 0 12.5c0 12.5 12.5 28.5 12.5 28.5s12.5-16 12.5-28.5C25 5.6 19.4 0 12.5 0z" fill="#ef4444"/>
-                                    <circle cx="12.5" cy="12.5" r="8" fill="white"/>
-                                    <circle cx="12.5" cy="10" r="3" fill="#ef4444"/>
-                                    <rect x="10" y="12" width="5" height="3" rx="1" fill="#ef4444"/>
-                                </svg>
-                            `)
-                    })
-                } catch (markerError) {
-                    console.warn(`Erreur lors de l'ajout du marqueur pour ${bar.name}:`, markerError)
-                }
-            }
+            setIsMapReady(true)
         } catch (error) {
-            console.error('Erreur lors de l\'initialisation de la carte:', error)
+            console.error('Error initializing map:', error)
         }
     }, [position, getCurrentPosition])
 
     useEffect(() => {
-        createMap()
-    }, [createMap])
+        initMap()
+    }, [initMap])
 
-    // Afficher un message d'erreur si les permissions sont refusées ou en cas d'erreur
+    useEffect(() => {
+        if (isMapReady) {
+            updateMarkers()
+        }
+    }, [isMapReady, updateMarkers])
+
+    // Error state
     if (permissionStatus === 'denied' || error) {
         return (
-            <div className={`w-full h-full flex items-center justify-center bg-gray-100 rounded-lg`}>
+            <div className="w-full h-full flex items-center justify-center bg-gray-100 rounded-lg">
                 <div className="text-center p-6">
                     <div className="text-red-500 text-6xl mb-4">📍</div>
-                    <h3 className="text-lg font-semibold text-gray-800 mb-2">
-                        Géolocalisation indisponible
-                    </h3>
-                    <p className="text-gray-600 mb-4">
-                        {error || 'Les permissions de géolocalisation sont nécessaires pour afficher la carte.'}
-                    </p>
-                    <button
-                        onClick={() => getCurrentPosition()}
-                        className="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-lg transition-colors"
-                    >
-                        Réessayer
-                    </button>
+                    <h3 className="text-lg font-semibold text-gray-800 mb-2">Géolocalisation indisponible</h3>
+                    <p className="text-gray-600 mb-4">{error || 'Activez la géolocalisation pour voir la carte.'}</p>
+                    <button onClick={() => getCurrentPosition()} className="bg-blue-500 text-white px-4 py-2 rounded-lg">Réessayer</button>
                 </div>
             </div>
         )
     }
 
-    // Afficher un indicateur de chargement pendant la récupération de la position
-    if (loading) {
+    if (loading && !googleMapRef.current) {
         return (
-            <div className={`w-full h-full flex items-center justify-center bg-gray-100 rounded-lg`}>
-                <div className="text-center">
-                    <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-500 mx-auto mb-4"></div>
-                    <p className="text-gray-600">Récupération de votre position...</p>
-                </div>
+            <div className="w-full h-full flex items-center justify-center bg-gray-100 rounded-lg">
+                <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-500"></div>
             </div>
         )
     }
 
     return (
-        <div className={`w-full h-full`}>
-            {/* @ts-expect-error - capacitor-google-map is a custom element not recognized by TypeScript */}
+        <div className="relative w-full h-full">
+            {/* Map Container */}
+            {/* @ts-expect-error - capacitor-google-map is a custom element */}
             <capacitor-google-map
                 ref={mapRef}
                 style={{
@@ -162,6 +210,72 @@ export function MapComponent({ bars }: MapProps) {
                     height: '100%'
                 }}
             />
+
+            {/* Top Controls: Filters & Modes */}
+            <div className="absolute top-4 left-4 right-4 flex flex-col gap-2 z-10 pointer-events-none">
+                {/* Filters Row */}
+                <div className="flex gap-2 overflow-x-auto pb-1 pointer-events-auto no-scrollbar">
+                    <Button
+                        size="sm"
+                        variant={filters.onlyOpen ? "default" : "secondary"}
+                        className="rounded-full shadow-md text-xs h-8"
+                        onClick={() => setFilters(prev => ({ ...prev, onlyOpen: !prev.onlyOpen }))}
+                    >
+                        <Clock className="w-3 h-3 mr-1.5" />
+                        Ouvert
+                    </Button>
+                    <Button
+                        size="sm"
+                        variant={filters.onlyHappyHour ? "default" : "secondary"}
+                        className="rounded-full shadow-md text-xs h-8"
+                        onClick={() => setFilters(prev => ({ ...prev, onlyHappyHour: !prev.onlyHappyHour }))}
+                    >
+                        <Beer className="w-3 h-3 mr-1.5" />
+                        Happy Hour
+                    </Button>
+                </div>
+
+                {/* View Mode Row */}
+                <div className="flex justify-end pointer-events-auto">
+                    <div className="bg-background/90 backdrop-blur rounded-lg shadow-md p-1 flex gap-1">
+                        <Button
+                            size="icon"
+                            variant={viewMode === 'status' ? "default" : "ghost"}
+                            className="h-8 w-8 rounded-md"
+                            onClick={() => setViewMode('status')}
+                            title="Statut"
+                        >
+                            <Star className="w-4 h-4" />
+                        </Button>
+                        <Button
+                            size="icon"
+                            variant={viewMode === 'price' ? "default" : "ghost"}
+                            className="h-8 w-8 rounded-md"
+                            onClick={() => setViewMode('price')}
+                            title="Prix"
+                        >
+                            <DollarSign className="w-4 h-4" />
+                        </Button>
+                        <Button
+                            size="icon"
+                            variant={viewMode === 'happyHour' ? "default" : "ghost"}
+                            className="h-8 w-8 rounded-md"
+                            onClick={() => setViewMode('happyHour')}
+                            title="Happy Hour Mode"
+                        >
+                            <Beer className="w-4 h-4" />
+                        </Button>
+                    </div>
+                </div>
+            </div>
+
+            {/* Bottom Card Overlay */}
+            {selectedBar && (
+                <MapBarCard
+                    bar={selectedBar}
+                    onClose={() => setSelectedBar(null)}
+                />
+            )}
         </div>
     )
 }

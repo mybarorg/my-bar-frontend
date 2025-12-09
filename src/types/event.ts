@@ -12,5 +12,8 @@ export interface Event {
     image?: string
     description: string
     location: string // City name
-    tags: string[]
+    barName?: string
+    time?: string
+    tag?: string
+    tags?: string[]
 }

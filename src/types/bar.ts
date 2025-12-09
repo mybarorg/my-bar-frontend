@@ -13,6 +13,8 @@ export interface Bar {
   rating: number
   image: string
   is_open: boolean
+  price_level?: 1 | 2 | 3
+  happy_hour?: boolean
   specialties: string[]
   phone?: string
   email?: string

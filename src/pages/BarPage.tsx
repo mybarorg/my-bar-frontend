@@ -4,16 +4,14 @@ import { useAuth } from "@/hooks/useAuth"
 
 import { PhoneService } from "@/services/phone"
 import {
-    MapPin,
     Star,
-    Clock,
+    Share2,
     Phone,
     Globe,
-    Heart,
-    Share2,
-    ArrowLeft,
     Navigation,
-    Calendar,
+    ArrowLeft,
+    Heart,
+
     Mail,
     ChevronRight
 } from "lucide-react"

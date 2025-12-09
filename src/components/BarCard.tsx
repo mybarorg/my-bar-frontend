@@ -1,4 +1,4 @@
-import { Card, CardContent } from "@/components/ui/card"
+
 import { Star, Clock, Music, Beer } from "lucide-react"
 import { Bar } from "@/types/bar"
 

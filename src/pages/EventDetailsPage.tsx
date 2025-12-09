@@ -138,7 +138,7 @@ export default function EventDetailsPage() {
 
                 {/* Tags */}
                 <div className="flex flex-wrap gap-2 pt-2">
-                    {event.tags.map((tag) => (
+                    {event.tags?.map((tag) => (
                         <Badge key={tag} variant="outline" className="text-muted-foreground">
                             #{tag}
                         </Badge>
