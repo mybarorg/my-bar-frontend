@@ -1,7 +1,7 @@
 import { useAuth } from "@/hooks/useAuth"
 import { MapComponent } from "@/components/Map"
 import bars from "@/mocks/bars_mocks"
-import { motion } from "motion/react"
+
 
 
 export default function MapPage() {
