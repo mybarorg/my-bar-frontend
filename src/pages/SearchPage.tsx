@@ -5,7 +5,7 @@ import { ArrowLeft, MapPin, Clock, TrendingUp } from "lucide-react"
 import { motion } from "motion/react"
 import { Button } from "@/components/ui/button"
 import bars from "@/mocks/bars_mocks"
-import { BarCard } from "@/components/BarCard"
+import { CompactBarCard } from "@/components/CompactBarCard"
 
 export default function SearchPage() {
     const navigate = useNavigate()
@@ -101,38 +101,15 @@ export default function SearchPage() {
                                 ))}
                             </div>
                         </div>
-
-                        {/* Trending */}
-                        <div className="space-y-3">
-                            <h3 className="text-sm font-medium text-muted-foreground flex items-center gap-2">
-                                <TrendingUp className="h-4 w-4" />
-                                Tendances
-                            </h3>
-                            <div className="space-y-2">
-                                {bars.slice(0, 2).map(bar => (
-                                    <div
-                                        key={bar.id}
-                                        className="flex items-center gap-3 p-2 hover:bg-secondary/50 rounded-lg cursor-pointer transition-colors"
-                                        onClick={() => navigate(`/bar/${bar.id}`)}
-                                    >
-                                        <img src={bar.image} alt={bar.name} className="h-12 w-12 rounded-lg object-cover" />
-                                        <div>
-                                            <p className="font-medium">{bar.name}</p>
-                                            <p className="text-xs text-muted-foreground">{bar.specialties.join(", ")}</p>
-                                        </div>
-                                    </div>
-                                ))}
-                            </div>
-                        </div>
                     </div>
                 ) : (
                     <div className="space-y-4">
                         <h3 className="text-sm font-medium text-muted-foreground">
                             {filteredBars.length} résultat{filteredBars.length > 1 ? 's' : ''}
                         </h3>
-                        <div className="grid gap-4">
+                        <div className="grid gap-3">
                             {filteredBars.map(bar => (
-                                <BarCard key={bar.id} bar={bar} />
+                                <CompactBarCard key={bar.id} bar={bar} />
                             ))}
                             {filteredBars.length === 0 && (
                                 <div className="text-center py-10 text-muted-foreground">
