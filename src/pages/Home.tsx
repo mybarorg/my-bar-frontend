@@ -108,6 +108,8 @@ export default function Home() {
                 <Search
                     placeholder="Bar, ville, ambiance..."
                     className="shadow-sm"
+                    readOnly
+                    onClick={() => navigate('/search')}
                 />
             </div>
 
