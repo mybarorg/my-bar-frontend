@@ -85,7 +85,7 @@ export default function BarPage() {
     }
 
     return (
-        <div className="min-h-screen bg-background pb-24">
+        <div className="min-h-screen bg-background pb-24 safe-area-pb">
             {/* Header Image */}
             <div className="relative h-72 w-full">
                 <img
@@ -96,7 +96,7 @@ export default function BarPage() {
                 <div className="absolute inset-0 bg-gradient-to-b from-black/30 via-transparent to-transparent" />
 
                 {/* Top Navigation */}
-                <div className="absolute top-0 left-0 right-0 p-4 flex justify-between items-center z-10">
+                <div className="absolute top-0 left-0 right-0 p-4 flex justify-between items-center z-10 safe-area-pt">
                     <Button
                         variant="secondary"
                         size="icon"

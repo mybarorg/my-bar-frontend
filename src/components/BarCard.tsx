@@ -4,11 +4,12 @@ import { Bar } from "@/types/bar"
 
 interface BarCardProps {
     bar: Bar
+    onClick?: () => void
 }
 
-export function BarCard({ bar }: BarCardProps) {
+export function BarCard({ bar, onClick }: BarCardProps) {
     return (
-        <div className="group cursor-pointer space-y-2">
+        <div className="group cursor-pointer space-y-2" onClick={onClick}>
             {/* Image Container */}
             <div className="relative aspect-[4/3] overflow-hidden rounded-xl bg-muted">
                 {bar.image ? (

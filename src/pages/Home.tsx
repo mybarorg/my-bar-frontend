@@ -126,7 +126,7 @@ export default function Home() {
             >
                 {mockBars.map((bar) => (
                     <div key={bar.id} className="min-w-[280px] w-[280px] snap-center">
-                        <BarCard bar={bar} />
+                        <BarCard bar={bar} onClick={() => navigate(`/bar/${bar.id}`)} />
                     </div>
                 ))}
             </HorizontalList>
@@ -160,7 +160,7 @@ export default function Home() {
             <HorizontalList title="Recommandés pour vous">
                 {mockBars.slice().reverse().map((bar) => (
                     <div key={`rec-${bar.id}`} className="min-w-[280px] w-[280px] snap-center">
-                        <BarCard bar={bar} />
+                        <BarCard bar={bar} onClick={() => navigate(`/bar/${bar.id}`)} />
                     </div>
                 ))}
             </HorizontalList>
