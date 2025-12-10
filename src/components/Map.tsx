@@ -231,7 +231,7 @@ export function MapComponent({ bars }: MapProps) {
     }, [isMapReady, updateMarkers])
 
     return (
-        <div className="relative w-full h-full">
+        <div className="w-full h-full">
             {/* Map Container */}
             {/* @ts-expect-error - capacitor-google-map is a custom element */}
             <capacitor-google-map
