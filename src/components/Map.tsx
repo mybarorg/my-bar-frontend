@@ -124,11 +124,18 @@ export function MapComponent({ bars }: MapProps) {
         markerIdsRef.current = newIds
     }, [bars, filters, viewMode])
 
+    const isInitializingRef = useRef(false)
+
     const initMap = useCallback(async () => {
-        if (!mapRef.current || googleMapRef.current) return
+        if (!mapRef.current || googleMapRef.current || isInitializingRef.current) return
+
+        isInitializingRef.current = true
 
         try {
             let userPosition = position
+            // Only fetch if we don't have it yet. 
+            // NOTE: We don't want to block forever if getCurrentPosition fails or takes too long
+            // But for now let's hope the new memoized hook helps.
             if (!userPosition) {
                 userPosition = await getCurrentPosition()
             }
@@ -136,6 +143,12 @@ export function MapComponent({ bars }: MapProps) {
             const center = {
                 lat: userPosition?.latitude || 48.8566, // Default to Paris if no position
                 lng: userPosition?.longitude || 2.3522
+            }
+
+            // Double check before creating
+            if (googleMapRef.current) {
+                isInitializingRef.current = false
+                return
             }
 
             const newMap = await GoogleMap.create({
@@ -153,7 +166,7 @@ export function MapComponent({ bars }: MapProps) {
                     fullscreenControl: false,
                     mapTypeControl: false,
                     streetViewControl: false,
-                    zoomControl: false, // We want custom or gesture only
+                    zoomControl: false,
                 }
             })
 
@@ -191,12 +204,25 @@ export function MapComponent({ bars }: MapProps) {
             setIsMapReady(true)
         } catch (error) {
             console.error('Error initializing map:', error)
+        } finally {
+            isInitializingRef.current = false
         }
-    }, [position, getCurrentPosition])
+    }, [position, getCurrentPosition]) // Helper dep mostly just for closure freshness if needed, but ref guards logic
 
     useEffect(() => {
         initMap()
+
+        // Cleanup function for when component unmounts
+        return () => {
+            if (googleMapRef.current) {
+                googleMapRef.current.destroy()
+                googleMapRef.current = null
+                setIsMapReady(false)
+            }
+        }
     }, [initMap])
+
+
 
     useEffect(() => {
         if (isMapReady) {

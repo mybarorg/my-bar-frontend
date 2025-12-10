@@ -16,7 +16,7 @@ export default function MapPage() {
     }
 
     return (
-        <div className="w-full h-screen">
+        <div className="w-full h-full">
             <MapComponent bars={bars} className="h-full w-full" />
         </div>
     )
