@@ -126,6 +126,15 @@ export function MapComponent({ bars }: MapProps) {
 
     const isInitializingRef = useRef(false)
 
+    const isMountedRef = useRef(true)
+
+    useEffect(() => {
+        isMountedRef.current = true
+        return () => {
+            isMountedRef.current = false
+        }
+    }, [])
+
     const initMap = useCallback(async () => {
         if (!mapRef.current || googleMapRef.current || isInitializingRef.current) return
 
@@ -139,6 +148,8 @@ export function MapComponent({ bars }: MapProps) {
             if (!userPosition) {
                 userPosition = await getCurrentPosition()
             }
+
+            if (!isMountedRef.current) return
 
             const center = {
                 lat: userPosition?.latitude || 48.8566, // Default to Paris if no position
@@ -169,6 +180,12 @@ export function MapComponent({ bars }: MapProps) {
                     zoomControl: false,
                 }
             })
+
+            // If component unmounted during creation, destroy immediately
+            if (!isMountedRef.current) {
+                await newMap.destroy()
+                return
+            }
 
             googleMapRef.current = newMap
 
@@ -215,6 +232,7 @@ export function MapComponent({ bars }: MapProps) {
         // Cleanup function for when component unmounts
         return () => {
             if (googleMapRef.current) {
+                googleMapRef.current.removeAllMapListeners()
                 googleMapRef.current.destroy()
                 googleMapRef.current = null
                 setIsMapReady(false)
