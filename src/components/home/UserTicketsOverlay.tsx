@@ -2,9 +2,11 @@ import { useState } from "react"
 import { X, QrCode } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import QRCode from "react-qr-code"
+import { useNavigate } from "react-router-dom"
 
 interface UserTicket {
     id: number
+    eventId: number
     title: string
     date: string // e.g. "2024-10-28"
     time: string
@@ -15,6 +17,7 @@ interface UserTicket {
 const mockTickets: UserTicket[] = [
     {
         id: 1,
+        eventId: 1,
         title: "Soirée Halloween",
         date: "2024-10-28",
         time: "20h - 23h",
@@ -23,6 +26,7 @@ const mockTickets: UserTicket[] = [
     },
     {
         id: 2,
+        eventId: 2,
         title: "Concert Jazz",
         date: "2024-11-02",
         time: "19h - 22h",
@@ -38,6 +42,7 @@ interface UserTicketsOverlayProps {
 
 export function UserTicketsOverlay({ isOpen, onClose }: UserTicketsOverlayProps) {
     const [selectedTicket, setSelectedTicket] = useState<UserTicket | null>(null)
+    const navigate = useNavigate()
 
     if (!isOpen) return null
 
@@ -83,22 +88,26 @@ export function UserTicketsOverlay({ isOpen, onClose }: UserTicketsOverlayProps)
             {/* Footer area if needed, or just safe area spacing */}
             <div className="safe-area-pb" />
 
-            {/* QR Code Modal */}
+            {/* Ticket Detail Full Screen View */}
             {selectedTicket && (
-                <div
-                    className="fixed inset-0 z-[110] bg-background/80 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in duration-200"
-                    onClick={() => setSelectedTicket(null)}
-                >
-                    <div
-                        className="bg-card p-6 rounded-3xl shadow-2xl flex flex-col items-center gap-6 max-w-md w-[90%] border animate-in zoom-in-95 duration-200"
-                        onClick={e => e.stopPropagation()}
-                    >
-                        <div className="text-center space-y-1">
+                <div className="fixed inset-0 z-[110] bg-background flex flex-col animate-in slide-in-from-bottom duration-200 safe-area-pt">
+                    {/* Header */}
+                    <div className="flex items-center justify-between p-4 border-b">
+                        <h2 className="text-xl font-bold">Mon Billet</h2>
+                        <Button variant="ghost" size="icon" onClick={() => setSelectedTicket(null)}>
+                            <X className="h-6 w-6" />
+                        </Button>
+                    </div>
+
+                    <div className="flex-1 overflow-y-auto p-6 flex flex-col items-center gap-8">
+                        {/* Event Info */}
+                        <div className="text-center space-y-2">
                             <h3 className="font-bold text-2xl">{selectedTicket.title}</h3>
-                            <p className="text-muted-foreground">{selectedTicket.date} • {selectedTicket.time}</p>
+                            <p className="text-muted-foreground text-lg">{selectedTicket.date} • {selectedTicket.time}</p>
                         </div>
 
-                        <div className="bg-white p-2 rounded-2xl shadow-inner w-full aspect-square flex items-center justify-center">
+                        {/* QR Code Card */}
+                        <div className="bg-white p-4 rounded-3xl shadow-lg border w-full max-w-sm aspect-square flex items-center justify-center">
                             <QRCode
                                 value={selectedTicket.title}
                                 size={300}
@@ -107,10 +116,38 @@ export function UserTicketsOverlay({ isOpen, onClose }: UserTicketsOverlayProps)
                             />
                         </div>
 
-                        <Button className="w-full text-lg h-12 rounded-xl" onClick={() => setSelectedTicket(null)}>
-                            Fermer
-                        </Button>
+                        <p className="text-sm text-center text-muted-foreground">
+                            Présentez ce QR code à l'entrée de l'événement.
+                        </p>
+
+                        {/* Actions */}
+                        <div className="w-full max-w-sm space-y-3 mt-auto mb-4">
+                            <Button
+                                variant="outline"
+                                className="w-full h-12 text-lg border-primary/20 hover:bg-primary/5"
+                                onClick={() => {
+                                    // Assuming navigating to event details
+                                    navigate(`/events/${selectedTicket.eventId}`) // Using navigate hook
+                                    onClose() // Close the tickets overlay
+                                }}
+                            >
+                                Voir description et règles
+                            </Button>
+
+                            <Button
+                                variant="destructive"
+                                className="w-full h-12 text-lg"
+                                onClick={() => {
+                                    alert("Désinscription effectuée")
+                                    setSelectedTicket(null)
+                                }}
+                            >
+                                Se désinscrire
+                            </Button>
+                        </div>
                     </div>
+
+                    <div className="safe-area-pb" />
                 </div>
             )}
         </div>
