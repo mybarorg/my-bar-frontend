@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react"
 import { useNavigate } from "react-router-dom"
 import { Search } from "@/components/Search"
-import { ArrowLeft, MapPin, Clock, TrendingUp } from "lucide-react"
+import { ArrowLeft, MapPin, Clock } from "lucide-react"
 import { motion } from "motion/react"
 import { Button } from "@/components/ui/button"
 import bars from "@/mocks/bars_mocks"

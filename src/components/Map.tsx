@@ -19,7 +19,7 @@ export function MapComponent({ bars }: MapProps) {
     const markerIdsRef = useRef<string[]>([])
     const markerBarMapRef = useRef<Map<string, Bar>>(new Map())
 
-    const { position, loading, error, permissionStatus, getCurrentPosition } = useGeolocation()
+    const { position, getCurrentPosition } = useGeolocation()
 
     const [selectedBar, setSelectedBar] = useState<Bar | null>(null)
     const [filters, setFilters] = useState({
@@ -203,28 +203,6 @@ export function MapComponent({ bars }: MapProps) {
             updateMarkers()
         }
     }, [isMapReady, updateMarkers])
-
-    // Error state
-    if (permissionStatus === 'denied' || error) {
-        return (
-            <div className="w-full h-full flex items-center justify-center bg-gray-100 rounded-lg">
-                <div className="text-center p-6">
-                    <div className="text-red-500 text-6xl mb-4">📍</div>
-                    <h3 className="text-lg font-semibold text-gray-800 mb-2">Géolocalisation indisponible</h3>
-                    <p className="text-gray-600 mb-4">{error || 'Activez la géolocalisation pour voir la carte.'}</p>
-                    <button onClick={() => getCurrentPosition()} className="bg-blue-500 text-white px-4 py-2 rounded-lg">Réessayer</button>
-                </div>
-            </div>
-        )
-    }
-
-    if (loading && !googleMapRef.current) {
-        return (
-            <div className="w-full h-full flex items-center justify-center bg-gray-100 rounded-lg">
-                <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-500"></div>
-            </div>
-        )
-    }
 
     return (
         <div className="relative w-full h-full">

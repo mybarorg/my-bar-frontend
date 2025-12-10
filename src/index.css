@@ -163,13 +163,9 @@
   }
 }
 
-/* ion-content {
-  --background: transparent;
-}
-
 body {
   background: transparent;
-} */
+}
 
 /* Fix pour le scroll sur mobile Chrome */
 @media (max-width: 768px) {
