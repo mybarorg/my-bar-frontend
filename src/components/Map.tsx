@@ -244,7 +244,7 @@ export function MapComponent({ bars }: MapProps) {
             />
 
             {/* Top Controls: Filters & Modes */}
-            <div className="absolute top-4 left-4 right-4 flex flex-col gap-2 z-10 pointer-events-none">
+            <div className="absolute left-4 right-4 top-[calc(1rem+env(safe-area-inset-top))] flex flex-col gap-2 z-10 pointer-events-none">
                 {/* Filters Row */}
                 <div className="flex gap-2 overflow-x-auto pb-1 pointer-events-auto no-scrollbar">
                     <Button

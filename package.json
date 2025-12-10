@@ -16,6 +16,7 @@
     "openapi:local": "rm -rf src/api/ && npx openapi-typescript-codegen -i .openapi.json -o src/api/ -c axios --name ApiClient --useOptions && eslint --fix ./src/api"
   },
   "dependencies": {
+    "@capacitor-community/safe-area": "^7.0.0-beta.6",
     "@capacitor/android": "^7.4.3",
     "@capacitor/app": "^7.1.0",
     "@capacitor/app-launcher": "^7.0.2",

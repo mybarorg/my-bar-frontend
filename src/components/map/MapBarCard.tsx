@@ -22,7 +22,7 @@ export function MapBarCard({ bar, onClose }: MapBarCardProps) {
     }
 
     return (
-        <div className="absolute bottom-4 left-4 right-4 bg-background/95 backdrop-blur-md border border-border/50 rounded-xl shadow-lg overflow-hidden animate-in slide-in-from-bottom-10 fade-in duration-300 z-50">
+        <div className="absolute left-4 right-4 bottom-[calc(1rem+env(safe-area-inset-bottom))] bg-background/95 backdrop-blur-md border border-border/50 rounded-xl shadow-lg overflow-hidden animate-in slide-in-from-bottom-10 fade-in duration-300 z-50">
             <div className="flex flex-col">
                 {/* Header with Image and Basic Info */}
                 <div className="relative h-32 w-full">
