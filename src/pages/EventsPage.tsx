@@ -2,24 +2,16 @@ import { useState } from "react"
 import { Search, SlidersHorizontal, MapPin } from "lucide-react"
 import { Input } from "@/components/ui/input"
 import { Button } from "@/components/ui/button"
-import { Badge } from "@/components/ui/badge"
-import {
-    Sheet,
-    SheetContent,
-    SheetDescription,
-    SheetHeader,
-    SheetTitle,
-    SheetTrigger,
-} from "@/components/ui/sheet"
-import { Label } from "@/components/ui/label"
 import { EventCard } from "@/components/EventCard"
 import events from "@/mocks/events_mocks"
 import { EventType } from "@/types/event"
+import { EventFilters } from "@/components/events/EventFilters"
 
 export default function EventsPage() {
     const [searchQuery, setSearchQuery] = useState("")
     const [selectedType, setSelectedType] = useState<EventType | "All">("All")
     const [selectedCity, setSelectedCity] = useState<string | "All">("All")
+    const [showFilters, setShowFilters] = useState(false)
 
     const filteredEvents = events.filter(event => {
         const matchesSearch = event.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -31,6 +23,12 @@ export default function EventsPage() {
 
     const upcomingEvents = filteredEvents.sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime())
     const nearEvents = filteredEvents.filter(e => e.location === "Amiens") // Mock location logic
+
+    const handleApplyFilters = (filters: { type: EventType | "All", city: string | "All" }) => {
+        setSelectedType(filters.type)
+        setSelectedCity(filters.city)
+        setShowFilters(false)
+    }
 
     return (
         <div className="min-h-screen bg-background pb-24">
@@ -54,55 +52,21 @@ export default function EventsPage() {
                             onChange={(e) => setSearchQuery(e.target.value)}
                         />
                     </div>
-                    <Sheet>
-                        <SheetTrigger asChild>
-                            <Button variant="outline" size="icon" className="shrink-0">
-                                <SlidersHorizontal className="h-4 w-4" />
-                            </Button>
-                        </SheetTrigger>
-                        <SheetContent>
-                            <SheetHeader>
-                                <SheetTitle>Filtres</SheetTitle>
-                                <SheetDescription>
-                                    Affinez votre recherche d'événements
-                                </SheetDescription>
-                            </SheetHeader>
-                            <div className="py-6 space-y-6">
-                                <div className="space-y-2">
-                                    <Label>Type d'événement</Label>
-                                    <div className="flex flex-wrap gap-2">
-                                        {["All", "Concert", "Soirée", "Sport", "Culture", "Autre"].map((type) => (
-                                            <Badge
-                                                key={type}
-                                                variant={selectedType === type ? "default" : "outline"}
-                                                className="cursor-pointer"
-                                                onClick={() => setSelectedType(type as any)}
-                                            >
-                                                {type === "All" ? "Tout" : type}
-                                            </Badge>
-                                        ))}
-                                    </div>
-                                </div>
-                                <div className="space-y-2">
-                                    <Label>Ville</Label>
-                                    <div className="flex flex-wrap gap-2">
-                                        {["All", "Amiens", "Paris", "Lille"].map((city) => (
-                                            <Badge
-                                                key={city}
-                                                variant={selectedCity === city ? "default" : "outline"}
-                                                className="cursor-pointer"
-                                                onClick={() => setSelectedCity(city)}
-                                            >
-                                                {city === "All" ? "Toutes" : city}
-                                            </Badge>
-                                        ))}
-                                    </div>
-                                </div>
-                            </div>
-                        </SheetContent>
-                    </Sheet>
+                    <Button variant="outline" size="icon" className="shrink-0" onClick={() => setShowFilters(true)}>
+                        <SlidersHorizontal className="h-4 w-4" />
+                    </Button>
                 </div>
             </div>
+
+            {/* Filters Full Screen Overlay */}
+            {showFilters && (
+                <EventFilters
+                    isOpen={showFilters}
+                    onClose={() => setShowFilters(false)}
+                    initialFilters={{ type: selectedType, city: selectedCity }}
+                    onApply={handleApplyFilters}
+                />
+            )}
 
             <div className="p-5 space-y-8">
                 {/* Upcoming Section */}
