@@ -1,8 +1,9 @@
-import { Home, User, Calendar } from "lucide-react"
+import { Home, User, Calendar, Store } from "lucide-react"
 import { useNavigate, useLocation } from "react-router-dom"
 import { cn } from "@/lib/utils"
 import { motion, AnimatePresence } from "framer-motion"
 import { useState, useEffect } from "react"
+import { useAuth } from "@/hooks/useAuth"
 
 interface BottomNavigationProps {
     className?: string
@@ -11,6 +12,7 @@ interface BottomNavigationProps {
 export function BottomNavigation({ className }: BottomNavigationProps) {
     const navigate = useNavigate()
     const location = useLocation()
+    const { user } = useAuth()
     const [isVisible, setIsVisible] = useState(true)
     const [lastScrollY, setLastScrollY] = useState(0)
 
@@ -35,6 +37,15 @@ export function BottomNavigation({ className }: BottomNavigationProps) {
             path: "/profile",
         },
     ]
+
+    if (user?.barMembers && user.barMembers.length > 0) {
+        navItems.splice(2, 0, {
+            id: "my-bar",
+            label: "Mon Bar",
+            icon: Store,
+            path: `/bar/${user.barMembers[0].barId}`,
+        })
+    }
 
     const isActive = (path: string) => {
         if (path === "/") {
