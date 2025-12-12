@@ -6,6 +6,7 @@ import type { RoleResDto } from './RoleResDto';
 export type LightBarMemberResDto = {
     id: string;
     barId: string;
+    barName?: string;
     role: RoleResDto;
 };
 

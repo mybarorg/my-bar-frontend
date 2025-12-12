@@ -40,10 +40,10 @@ export function BottomNavigation({ className }: BottomNavigationProps) {
 
     if (user?.barMembers && user.barMembers.length > 0) {
         navItems.splice(2, 0, {
-            id: "my-bar",
+            id: "my-bars",
             label: "Mon Bar",
             icon: Store,
-            path: `/bar/${user.barMembers[0].barId}`,
+            path: "/my-bars",
         })
     }
 
