@@ -9,6 +9,8 @@ interface SearchProps {
     onFocus?: () => void
     onBlur?: () => void
     disabled?: boolean
+    onClick?: () => void
+    readOnly?: boolean
 }
 
 export function Search({
@@ -18,14 +20,19 @@ export function Search({
     onChange,
     onFocus,
     onBlur,
-    disabled = false
+    disabled = false,
+    onClick,
+    readOnly = false
 }: SearchProps) {
     return (
-        <div className={cn(
-            "floating-search",
-            "relative w-full max-w-md mx-auto",
-            className
-        )}>
+        <div
+            className={cn(
+                "floating-search",
+                "relative w-full max-w-md mx-auto",
+                className
+            )}
+            onClick={onClick}
+        >
             <div className="relative">
                 <input
                     type="text"
@@ -35,12 +42,14 @@ export function Search({
                     onFocus={onFocus}
                     onBlur={onBlur}
                     disabled={disabled}
+                    readOnly={readOnly}
                     className={cn(
                         "w-full h-12 px-4 pr-12",
                         "bg-transparent border-0 outline-none",
                         "text-foreground placeholder:text-muted-foreground",
                         "disabled:opacity-50 disabled:cursor-not-allowed",
-                        "transition-all duration-200"
+                        "transition-all duration-200",
+                        readOnly && "cursor-pointer"
                     )}
                 />
                 {value && value.length > 0 ? (

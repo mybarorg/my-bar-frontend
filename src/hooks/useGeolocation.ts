@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react"
+import { useState, useEffect, useCallback } from "react"
 import { Geolocation } from "@capacitor/geolocation"
 import { Capacitor } from "@capacitor/core"
 
@@ -24,7 +24,7 @@ export function useGeolocation() {
     permissionStatus: "unknown",
   })
 
-  const checkPermissions = async () => {
+  const checkPermissions = useCallback(async () => {
     try {
       const permissions = await Geolocation.checkPermissions()
       setState(prev => ({
@@ -42,9 +42,9 @@ export function useGeolocation() {
       }))
       return false
     }
-  }
+  }, [])
 
-  const requestPermissions = async () => {
+  const requestPermissions = useCallback(async () => {
     try {
       if (Capacitor.isNativePlatform()) {
         const permissions = await Geolocation.requestPermissions()
@@ -65,23 +65,34 @@ export function useGeolocation() {
       }))
       return false
     }
-  }
+  }, [])
 
-  const getCurrentPosition = async (): Promise<Position | null> => {
+  const getCurrentPosition = useCallback(async (): Promise<Position | null> => {
     setState(prev => ({ ...prev, loading: true, error: null }))
 
     try {
-      // Vérifier les permissions d'abord
-      const hasPermission = await checkPermissions()
+      // Vérifier les permissions d'abord (without calling the state-setting version if we can help it, but here we reuse the stable one)
+      // Note: we can't easily access the latest checkPermissions from here if it's memoized without adding it to deps
+      // But checkPermissions has no deps, so it's fine.
+      
+      // However, to avoid circular deps if we had any, we could just call Geolocation directly, but let's trust the logic.
+      // Since checkPermissions is [] dep, we can include it.
+      
+      const permissions = await Geolocation.checkPermissions()
+      const hasPermission = permissions.location === "granted"
+
       if (!hasPermission) {
-        const granted = await requestPermissions()
-        if (!granted) {
-          setState(prev => ({
-            ...prev,
-            loading: false,
-            error: "Permissions de géolocalisation refusées",
-          }))
-          return null
+        if (Capacitor.isNativePlatform()) {
+             const req = await Geolocation.requestPermissions()
+             if (req.location !== 'granted') {
+                 setState(prev => ({
+                    ...prev,
+                    loading: false,
+                    error: "Permissions de géolocalisation refusées",
+                    permissionStatus: 'denied'
+                  }))
+                  return null
+             }
         }
       }
 
@@ -103,6 +114,7 @@ export function useGeolocation() {
         position: newPosition,
         loading: false,
         error: null,
+        permissionStatus: 'granted'
       }))
 
       return newPosition
@@ -128,9 +140,9 @@ export function useGeolocation() {
 
       return null
     }
-  }
+  }, [])
 
-  const watchPosition = (callback: (position: Position) => void) => {
+  const watchPosition = useCallback((callback: (position: Position) => void) => {
     return Geolocation.watchPosition(
       {
         enableHighAccuracy: true,
@@ -155,7 +167,7 @@ export function useGeolocation() {
         }
       }
     )
-  }
+  }, [])
 
   const clearWatch = (watchId: string) => {
     Geolocation.clearWatch({ id: watchId })

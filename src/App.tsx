@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { BrowserRouter, HashRouter } from "react-router"
 import { GoogleOAuthProvider } from "@react-oauth/google"
 import { ThemeProvider } from "./contexts/ThemeContext"
@@ -83,6 +84,20 @@ export default function App() {
     initialiseSocialLogin()
     initializeStatusBar()
     initializePushNotifications()
+
+    // Initialize Safe Area
+    if (Capacitor.isNativePlatform()) {
+      import('@capacitor-community/safe-area').then(({ SafeArea }) => {
+        (SafeArea as any).enable({
+          config: {
+            customColorsForSystemBars: true,
+            statusBarColor: '#00000000',
+            navigationBarColor: '#00000000',
+            offsetView: false,
+          },
+        }).catch((err: any) => console.error('Error initializing Safe Area:', err))
+      })
+    }
   }, [])
 
   return (

@@ -16,6 +16,7 @@
     "openapi:local": "rm -rf src/api/ && npx openapi-typescript-codegen -i .openapi.json -o src/api/ -c axios --name ApiClient --useOptions && eslint --fix ./src/api"
   },
   "dependencies": {
+    "@capacitor-community/safe-area": "^7.0.0-beta.6",
     "@capacitor/android": "^7.4.3",
     "@capacitor/app": "^7.1.0",
     "@capacitor/app-launcher": "^7.0.2",
@@ -41,6 +42,7 @@
     "@radix-ui/react-tooltip": "^1.1.8",
     "@react-oauth/google": "^0.12.2",
     "@tailwindcss/vite": "^4.0.14",
+    "@vis.gl/react-google-maps": "^1.7.1",
     "axios": "^1.12.2",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
@@ -59,6 +61,7 @@
     "react-hook-form": "^7.62.0",
     "react-i18next": "^15.7.3",
     "react-modal-sheet": "^5.1.2",
+    "react-qr-code": "^2.0.18",
     "react-router-dom": "^7.3.0",
     "styled-components": "^6.1.19",
     "tailwind-merge": "^3.0.2",
