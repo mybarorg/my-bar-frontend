@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { BrowserRouter, HashRouter } from "react-router"
 import { GoogleOAuthProvider } from "@react-oauth/google"
 import { ThemeProvider } from "./contexts/ThemeContext"

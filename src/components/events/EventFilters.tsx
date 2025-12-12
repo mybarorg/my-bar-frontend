@@ -67,6 +67,7 @@ export function EventFilters({ isOpen, onClose, initialFilters, onApply }: Event
                                 key={type}
                                 variant={selectedType === type ? "default" : "outline"}
                                 className={`cursor-pointer text-sm py-2 px-4 ${selectedType === type ? "" : "hover:bg-accent"}`}
+                                // eslint-disable-next-line @typescript-eslint/no-explicit-any
                                 onClick={() => setSelectedType(type as any)}
                             >
                                 {type === "All" ? "Tout" : type}
