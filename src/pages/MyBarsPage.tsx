@@ -2,9 +2,11 @@ import { PageHeader, PageHeaderHeading, PageHeaderDescription } from "@/componen
 import { Card, CardContent } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { useAuth } from "@/hooks/useAuth"
+import { useNavigate } from "react-router-dom"
 
 export default function MyBarsPage() {
     const { user } = useAuth()
+    const navigate = useNavigate()
     const bars = user?.barMembers || []
 
     return (
@@ -19,7 +21,11 @@ export default function MyBarsPage() {
             <div className="space-y-3 mt-6">
                 {bars.length > 0 ? (
                     bars.map((member) => (
-                        <Card key={member.id} className="cursor-default hover:bg-muted/50 transition-colors">
+                        <Card
+                            key={member.id}
+                            className="cursor-pointer hover:bg-muted/50 transition-colors hover:shadow-md"
+                            onClick={() => navigate(`/my-bars/${member.barId}/manage`)}
+                        >
                             <CardContent className="flex items-center justify-between p-4">
                                 <span className="font-semibold">{member.barName}</span>
                                 <Badge variant="secondary">{member.role.name}</Badge>
