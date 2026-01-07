@@ -59,4 +59,42 @@ export class UserEventsService {
             },
         });
     }
+    /**
+     * Count my upcoming events
+     * @returns number OK
+     * @throws ApiError
+     */
+    public userEventControllerCountUpcomingV1(): CancelablePromise<number> {
+        return this.httpRequest.request({
+            method: 'GET',
+            url: '/api/v1/user-events/me/upcoming/count',
+            errors: {
+                400: `Bad Request`,
+                401: `Unauthorized`,
+                403: `Forbidden`,
+                404: `Not Found`,
+                422: `Unprocessable Entity`,
+                500: `Internal Server Error`,
+            },
+        });
+    }
+    /**
+     * Get my events
+     * @returns UserEventResDto OK
+     * @throws ApiError
+     */
+    public userEventControllerGetMyEventsV1(): CancelablePromise<UserEventResDto> {
+        return this.httpRequest.request({
+            method: 'GET',
+            url: '/api/v1/user-events/me',
+            errors: {
+                400: `Bad Request`,
+                401: `Unauthorized`,
+                403: `Forbidden`,
+                404: `Not Found`,
+                422: `Unprocessable Entity`,
+                500: `Internal Server Error`,
+            },
+        });
+    }
 }
