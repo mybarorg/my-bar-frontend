@@ -7,17 +7,21 @@ import { LoginResDto } from "@/api/models/LoginResDto"
 import { RefreshResDto } from "@/api/models/RefreshResDto"
 import { RegisterReqDto } from "@/api/models/RegisterReqDto"
 import { UserResDto } from "@/api/models/UserResDto"
+import { UserEventsService } from "@/api/services/UserEventsService"
+import { UserEventResDto } from "@/api/models/UserEventResDto"
 import { AuthTokenService } from "./auth-token"
 import { AxiosInterceptor } from "./axios-interceptor"
 
 class ApiService {
   private authService: AuthService
   private usersService: UsersService
+  private userEventsService: UserEventsService
 
   constructor() {
     const httpRequest = new AxiosHttpRequest(OpenAPI)
     this.authService = new AuthService(httpRequest)
     this.usersService = new UsersService(httpRequest)
+    this.userEventsService = new UserEventsService(httpRequest)
 
     // Initialiser le token au démarrage
     AuthTokenService.initializeToken()
@@ -110,6 +114,24 @@ class ApiService {
       console.log("error", JSON.stringify(error, null, 2))
       console.error("Erreur lors de la connexion avec Google:", error)
       throw new Error("Échec de la connexion avec Google")
+    }
+  }
+
+  async getMyEvents(): Promise<UserEventResDto[]> {
+    try {
+      return await this.userEventsService.userEventControllerGetMyEventsV1()
+    } catch (error) {
+      console.error("Erreur lors de la récupération des événements:", error)
+      throw error // Let the caller handle UI feedback or rethrow
+    }
+  }
+
+  async countMyUpcomingEvents(): Promise<number> {
+    try {
+      return await this.userEventsService.userEventControllerCountUpcomingV1()
+    } catch (error) {
+      console.error("Erreur lors du comptage des événements:", error)
+      return 0
     }
   }
 }

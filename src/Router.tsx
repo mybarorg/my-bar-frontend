@@ -14,6 +14,10 @@ import ReviewsPage from "./pages/ReviewsPage"
 import ReviewFormPage from "./pages/ReviewFormPage"
 import EventsPage from "./pages/EventsPage"
 import EventDetailsPage from "./pages/EventDetailsPage"
+import MyBarsPage from "./pages/MyBarsPage"
+import BarManagementPage from "./pages/BarManagementPage"
+import MyEventsPage from "./pages/MyEventsPage"
+
 
 export default function Router() {
   return (
@@ -33,6 +37,9 @@ export default function Router() {
         <Route path="/events" element={<EventsPage />} />
         <Route path="/" element={<Home />} />
         <Route path="/search" element={<SearchPage />} />
+        <Route path="/my-bars" element={<ProtectedRoute><MyBarsPage /></ProtectedRoute>} />
+        <Route path="/my-events" element={<ProtectedRoute><MyEventsPage /></ProtectedRoute>} />
+        <Route path="/my-bars/:barId/manage" element={<ProtectedRoute><BarManagementPage /></ProtectedRoute>} />
       </Route>
       <Route element={<AppLayout />}>
         <Route path="/profile" element={<ProtectedRoute><Menu /></ProtectedRoute>} />
