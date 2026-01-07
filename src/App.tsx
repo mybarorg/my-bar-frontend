@@ -1,13 +1,14 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { BrowserRouter, HashRouter } from "react-router"
 import { GoogleOAuthProvider } from "@react-oauth/google"
-import { ThemeProvider } from "./contexts/ThemeContext"
-import Router from "./Router"
+import { ThemeProvider } from "@/contexts/ThemeContext"
+import Router from "@/Router"
 import { SocialLogin } from "@capgo/capacitor-social-login"
 import { useEffect } from "react"
 import { StatusBar, Style } from "@capacitor/status-bar"
 import { Capacitor } from "@capacitor/core"
 import { PushNotifications } from "@capacitor/push-notifications"
+import { apiUrl } from "@/config/app"
 
 const AppRouter =
   import.meta.env.VITE_USE_HASH_ROUTE === "true" ? HashRouter : BrowserRouter
@@ -19,7 +20,6 @@ export default function App() {
     console.warn("VITE_GOOGLE_CLIENT_ID n'est pas défini dans les variables d'environnement")
   }
 
-
   const initialiseSocialLogin = async () => {
     await SocialLogin.initialize({
       google: {
@@ -27,7 +27,7 @@ export default function App() {
         iOSClientId: '479729038685-0d4jeqdev463rj76k0ljv6al6qfchmak.apps.googleusercontent.com',        // Required for iOS
         iOSServerClientId: '479729038685-1vabc27ugk365ec5fsmls2n3odua59ii.apps.googleusercontent.com',  // Required for iOS offline mode and server authorization (same as webClientId)
         mode: 'online',  // 'online' or 'offline'
-        redirectUrl: "http://localhost:3000/api/v1/auth/google/callback",
+        redirectUrl: `${apiUrl}/api/v1/auth/google/callback`,
       }
     });
   }

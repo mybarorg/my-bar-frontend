@@ -12,4 +12,4 @@ export const appConfig: AppConfigType = {
   },
 }
 
-export const baseUrl = import.meta.env.VITE_BASE_URL ?? ""
+export const apiUrl = import.meta.env.VITE_API_URL || "http://localhost:3000"
