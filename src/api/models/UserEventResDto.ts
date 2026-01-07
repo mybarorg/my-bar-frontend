@@ -2,11 +2,11 @@
 /* istanbul ignore file */
 /* tslint:disable */
  
-import type { BarResDto } from './BarResDto';
+import type { EventResDto } from './EventResDto';
 import type { UserResDto } from './UserResDto';
 export type UserEventResDto = {
     id: string;
     user: UserResDto;
-    bar: BarResDto;
+    event: EventResDto;
 };
 

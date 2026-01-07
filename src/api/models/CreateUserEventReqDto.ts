@@ -4,6 +4,6 @@
  
 export type CreateUserEventReqDto = {
     userId: string;
-    barId: string;
+    eventId: string;
 };
 
