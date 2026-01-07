@@ -125,6 +125,15 @@ class ApiService {
       throw error // Let the caller handle UI feedback or rethrow
     }
   }
+
+  async countMyUpcomingEvents(): Promise<number> {
+    try {
+      return await this.userEventsService.userEventControllerCountUpcomingV1()
+    } catch (error) {
+      console.error("Erreur lors du comptage des événements:", error)
+      return 0
+    }
+  }
 }
 
 export const apiService = new ApiService()

@@ -93,8 +93,13 @@ export default function MyEventsPage() {
                                 </div>
 
                                 {/* QR Icon */}
-                                <Button variant="ghost" size="icon" className="shrink-0 text-primary">
-                                    <QrCode className="h-6 w-6" />
+                                <Button
+                                    variant="outline"
+                                    size="icon"
+                                    className="h-12 w-12 rounded-xl shrink-0 border-primary/20 bg-primary/5 hover:bg-primary/10"
+                                    onClick={() => setSelectedTicket(userEvent)}
+                                >
+                                    <QrCode className="h-6 w-6 text-primary" />
                                 </Button>
                             </div>
                         )
@@ -142,7 +147,6 @@ export default function MyEventsPage() {
                                 value={JSON.stringify({
                                     ticketId: selectedTicket.id,
                                     eventId: selectedTicket.event.id,
-                                    userId: selectedTicket.user.id
                                 })}
                                 size={300}
                                 style={{ height: "auto", maxWidth: "100%", width: "100%" }}

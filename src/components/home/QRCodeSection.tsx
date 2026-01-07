@@ -3,7 +3,11 @@ import { Card, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { useNavigate } from "react-router-dom"
 
-export function QRCodeSection() {
+interface QRCodeSectionProps {
+    count: number
+}
+
+export function QRCodeSection({ count }: QRCodeSectionProps) {
     const navigate = useNavigate()
 
     return (
@@ -18,7 +22,7 @@ export function QRCodeSection() {
                     </div>
                     <div>
                         <h3 className="font-semibold text-foreground">Mes billets</h3>
-                        <p className="text-sm text-muted-foreground">2 événements à venir</p>
+                        <p className="text-sm text-muted-foreground">{count} événements à venir</p>
                     </div>
                 </div>
                 <Button
