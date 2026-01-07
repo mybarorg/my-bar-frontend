@@ -83,7 +83,7 @@ export class UserEventsService {
      * @returns UserEventResDto OK
      * @throws ApiError
      */
-    public userEventControllerGetMyEventsV1(): CancelablePromise<UserEventResDto> {
+    public userEventControllerGetMyEventsV1(): CancelablePromise<Array<UserEventResDto>> {
         return this.httpRequest.request({
             method: 'GET',
             url: '/api/v1/user-events/me',
