@@ -1,7 +1,7 @@
+import { apiUrl } from "@/config/app"
 import { AuthService } from "@/api/services/AuthService"
 import { UsersService } from "@/api/services/UsersService"
 import { AxiosHttpRequest } from "@/api/core/AxiosHttpRequest"
-import { OpenAPI } from "@/api/core/OpenAPI"
 import { LoginReqDto } from "@/api/models/LoginReqDto"
 import { LoginResDto } from "@/api/models/LoginResDto"
 import { RefreshResDto } from "@/api/models/RefreshResDto"
@@ -11,6 +11,7 @@ import { UserEventsService } from "@/api/services/UserEventsService"
 import { UserEventResDto } from "@/api/models/UserEventResDto"
 import { AuthTokenService } from "./auth-token"
 import { AxiosInterceptor } from "./axios-interceptor"
+import { OpenAPI } from "@/api"
 
 class ApiService {
   private authService: AuthService
@@ -18,7 +19,11 @@ class ApiService {
   private userEventsService: UserEventsService
 
   constructor() {
-    const httpRequest = new AxiosHttpRequest(OpenAPI)
+    const config = {
+      ...OpenAPI,
+      BASE: apiUrl,
+    }
+    const httpRequest = new AxiosHttpRequest(config)
     this.authService = new AuthService(httpRequest)
     this.usersService = new UsersService(httpRequest)
     this.userEventsService = new UserEventsService(httpRequest)
