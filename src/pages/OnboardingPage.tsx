@@ -17,7 +17,7 @@ type Step = "WELCOME" | "NOTIFICATIONS" | "GEOLOCATION" | "DRINKS" | "STYLES"
 
 export default function OnboardingPage() {
     const navigate = useNavigate()
-    const { isAuthenticated, user } = useAuth()
+    const { isAuthenticated, user, refreshProfile } = useAuth()
     const [step, setStep] = useState<Step>("WELCOME")
     const [isGuest, setIsGuest] = useState(false)
 
@@ -73,7 +73,7 @@ export default function OnboardingPage() {
         try {
             if (isAuthenticated && !isGuest) {
                 await apiService.updateOnboardingStatus(true)
-                // Ideally refresh user context here, but navigation might trigger re-fetch or we rely on backend next time.
+                await refreshProfile()
             } else {
                 await Preferences.set({ key: "isOnboarded", value: "true" })
             }

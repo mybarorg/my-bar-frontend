@@ -53,12 +53,23 @@ export function AuthProvider({ children }: AuthProviderProps) {
         AuthTokenService.clearTokens()
     }
 
+    const refreshProfile = async () => {
+        try {
+            const userData = await apiService.getCurrentUser()
+            setUser(userData)
+            localStorage.setItem("user", JSON.stringify(userData))
+        } catch (error) {
+            console.error("Failed to refresh profile", error)
+        }
+    }
+
     const value: AuthContextType = {
         user,
         isAuthenticated: !!user,
         isLoading,
         login,
         logout,
+        refreshProfile,
     }
 
     return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
