@@ -51,3 +51,6 @@ Derived from project history and configuration analysis.
 ## 5. Workflow Reminders
 *   **Refactoring**: When moving logic from Overlay to Page, ensure Router is updated and old components are cleaned up.
 *   **New Features**: Check if a backend migration is needed (e.g., new columns like `isOnboarded`). If so, coordinate backend changes first.
+
+
+CHECK IF THE CODE REQUESTED ALREADY EXISTE BEFORE DEVELOP
