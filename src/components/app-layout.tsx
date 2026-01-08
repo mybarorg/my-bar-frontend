@@ -20,6 +20,12 @@ export function AppLayout() {
       // Wait for auth to initialize
       if (isAuthLoading) return
 
+      // Whitelist routes that don't require onboarding
+      if (["/onboarding", "/login", "/register"].includes(location.pathname)) {
+        setIsCheckingOnboarding(false)
+        return
+      }
+
       let onboarded = false
 
       if (isAuthenticated) {
