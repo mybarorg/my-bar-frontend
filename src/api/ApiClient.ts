@@ -5,6 +5,7 @@
 import type { BaseHttpRequest } from './core/BaseHttpRequest';
 import type { OpenAPIConfig } from './core/OpenAPI';
 import { AxiosHttpRequest } from './core/AxiosHttpRequest';
+import { AttachmentsService } from './services/AttachmentsService';
 import { AuthService } from './services/AuthService';
 import { BarMembersService } from './services/BarMembersService';
 import { BarMenuItemsService } from './services/BarMenuItemsService';
@@ -21,6 +22,7 @@ import { UserFavoritesService } from './services/UserFavoritesService';
 import { UsersService } from './services/UsersService';
 type HttpRequestConstructor = new (config: OpenAPIConfig) => BaseHttpRequest;
 export class ApiClient {
+    public readonly attachments: AttachmentsService;
     public readonly auth: AuthService;
     public readonly barMembers: BarMembersService;
     public readonly barMenuItems: BarMenuItemsService;
@@ -48,6 +50,7 @@ export class ApiClient {
             HEADERS: config?.HEADERS,
             ENCODE_PATH: config?.ENCODE_PATH,
         });
+        this.attachments = new AttachmentsService(this.request);
         this.auth = new AuthService(this.request);
         this.barMembers = new BarMembersService(this.request);
         this.barMenuItems = new BarMenuItemsService(this.request);
