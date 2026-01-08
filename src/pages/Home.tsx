@@ -5,7 +5,7 @@ import { Search } from "@/components/Search"
 import { CategorySection } from "@/components/home/CategorySection"
 import { QuickFilters } from "@/components/home/QuickFilters"
 import { HorizontalList } from "@/components/home/HorizontalList"
-import { BarCard } from "@/components/BarCard"
+import { BarsHorizontalList } from "@/components/home/BarsHorizontalList"
 import { EventCard } from "@/components/home/EventCard"
 import { QRCodeSection } from "@/components/home/QRCodeSection"
 import { Bar } from "@/types/bar"
@@ -143,16 +143,12 @@ export default function Home() {
             <QuickFilters onFilterClick={(id) => console.log("Filter clicked:", id)} />
 
             {/* 4. Horizontal Lists - Bars */}
-            <HorizontalList
+            {/* 4. Horizontal Lists - Bars */}
+            <BarsHorizontalList
                 title="Bars à proximité"
+                bars={mockBars}
                 onViewAll={() => navigate('/map')}
-            >
-                {mockBars.map((bar) => (
-                    <div key={bar.id} className="min-w-[280px] w-[280px] snap-center">
-                        <BarCard bar={bar} onClick={() => navigate(`/bar/${bar.id}`)} />
-                    </div>
-                ))}
-            </HorizontalList>
+            />
 
             {/* 4. QR Code Section - Only show if there are upcoming events */}
             {upcomingCount > 0 && <QRCodeSection count={upcomingCount} />}
@@ -180,13 +176,11 @@ export default function Home() {
             </div>
 
             {/* 6. Another Bar List (e.g., Recently Viewed or Suggestions) */}
-            <HorizontalList title="Recommandés pour vous">
-                {mockBars.slice().reverse().map((bar) => (
-                    <div key={`rec-${bar.id}`} className="min-w-[280px] w-[280px] snap-center">
-                        <BarCard bar={bar} onClick={() => navigate(`/bar/${bar.id}`)} />
-                    </div>
-                ))}
-            </HorizontalList>
+            {/* 6. Another Bar List (e.g., Recently Viewed or Suggestions) */}
+            <BarsHorizontalList
+                title="Recommandés pour vous"
+                bars={mockBars.slice().reverse()}
+            />
         </div>
     )
 }

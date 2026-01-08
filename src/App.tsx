@@ -9,6 +9,7 @@ import { StatusBar, Style } from "@capacitor/status-bar"
 import { Capacitor } from "@capacitor/core"
 import { PushNotifications } from "@capacitor/push-notifications"
 import { apiUrl } from "@/config/app"
+import ScrollToTop from "@/components/ScrollToTop"
 
 const AppRouter =
   import.meta.env.VITE_USE_HASH_ROUTE === "true" ? HashRouter : BrowserRouter
@@ -104,6 +105,7 @@ export default function App() {
     <GoogleOAuthProvider clientId={googleClientId || ""}>
       <ThemeProvider>
         <AppRouter>
+          <ScrollToTop />
           <Router />
         </AppRouter>
       </ThemeProvider>
