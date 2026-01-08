@@ -139,6 +139,17 @@ class ApiService {
       return 0
     }
   }
+
+  async updateOnboardingStatus(isOnboarded: boolean): Promise<void> {
+    try {
+      await this.usersService.userControllerUpdateOnboardingStatusV1({
+        requestBody: { isOnboarded },
+      })
+    } catch (error) {
+      console.error("Erreur lors de la mise à jour du statut d'onboarding:", error)
+      throw error
+    }
+  }
 }
 
 export const apiService = new ApiService()

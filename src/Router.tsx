@@ -4,7 +4,7 @@ import Login from "./pages/Login"
 import Register from "./pages/Register"
 import NotMatch from "./pages/NotMatch"
 import { AppLayout } from "./components/app-layout"
-import OnBoarding from "./pages/OnBoarding"
+import OnboardingPage from "./pages/OnboardingPage"
 import Home from "./pages/Home"
 import MapPage from "./pages/MapPage"
 import Menu from "./pages/Menu"
@@ -25,7 +25,7 @@ export default function Router() {
       {/* Routes publiques */}
       <Route path="/login" element={<Login />} />
       <Route path="/register" element={<Register />} />
-      <Route path="/onboarding" element={<OnBoarding />} />
+      <Route path="/onboarding" element={<OnboardingPage />} />
 
       <Route path="/map" element={<MapPage />} />
       <Route path="/bar/:id" element={<BarPage />} />
