@@ -142,7 +142,13 @@ export default function Home() {
             {/* 3. Quick Filters */}
             <QuickFilters onFilterClick={(id) => console.log("Filter clicked:", id)} />
 
-            {/* 4. Horizontal Lists - Bars */}
+            <BarsHorizontalList
+                title="Liste des bars"
+                onViewAll={() => navigate('/map')}
+            />
+
+
+
             {/* 4. Horizontal Lists - Bars */}
             <BarsHorizontalList
                 title="Bars à proximité"

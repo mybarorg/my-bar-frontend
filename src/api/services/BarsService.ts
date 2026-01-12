@@ -74,7 +74,7 @@ export class BarsService {
     }
     /**
      * List bars
-     * @returns any OK
+     * @returns any Paginated list of BarResDto
      * @throws ApiError
      */
     public barControllerFindAllBarsV1({
@@ -97,19 +97,11 @@ export class BarsService {
                 'q': q,
                 'order': order,
             },
-            errors: {
-                400: `Bad Request`,
-                401: `Unauthorized`,
-                403: `Forbidden`,
-                404: `Not Found`,
-                422: `Unprocessable Entity`,
-                500: `Internal Server Error`,
-            },
         });
     }
     /**
-     * Load more users
-     * @returns any OK
+     * Load more bars
+     * @returns any Paginated list of BarResDto
      * @throws ApiError
      */
     public barControllerLoadMoreBarV1({
@@ -132,19 +124,11 @@ export class BarsService {
                 'limit': limit,
                 'q': q,
             },
-            errors: {
-                400: `Bad Request`,
-                401: `Unauthorized`,
-                403: `Forbidden`,
-                404: `Not Found`,
-                422: `Unprocessable Entity`,
-                500: `Internal Server Error`,
-            },
         });
     }
     /**
      * Find bars within geographic bounds
-     * @returns BarResDto OK
+     * @returns BarResDto
      * @throws ApiError
      */
     public barControllerFindBarsInBoundsV1({
@@ -169,7 +153,7 @@ export class BarsService {
          * Longitude du coin inférieur droit (est)
          */
         eastLng: number,
-    }): CancelablePromise<BarResDto> {
+    }): CancelablePromise<Array<BarResDto>> {
         return this.httpRequest.request({
             method: 'GET',
             url: '/api/v1/bars/bounds',
@@ -179,19 +163,11 @@ export class BarsService {
                 'southLat': southLat,
                 'eastLng': eastLng,
             },
-            errors: {
-                400: `Bad Request`,
-                401: `Unauthorized`,
-                403: `Forbidden`,
-                404: `Not Found`,
-                422: `Unprocessable Entity`,
-                500: `Internal Server Error`,
-            },
         });
     }
     /**
      * Find bar by id
-     * @returns BarResDto OK
+     * @returns BarResDto
      * @throws ApiError
      */
     public barControllerFindBarV1({
@@ -204,14 +180,6 @@ export class BarsService {
             url: '/api/v1/bars/{id}',
             path: {
                 'id': id,
-            },
-            errors: {
-                400: `Bad Request`,
-                401: `Unauthorized`,
-                403: `Forbidden`,
-                404: `Not Found`,
-                422: `Unprocessable Entity`,
-                500: `Internal Server Error`,
             },
         });
     }

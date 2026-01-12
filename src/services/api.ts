@@ -9,6 +9,8 @@ import { RegisterReqDto } from "@/api/models/RegisterReqDto"
 import { UserResDto } from "@/api/models/UserResDto"
 import { UserEventsService } from "@/api/services/UserEventsService"
 import { UserEventResDto } from "@/api/models/UserEventResDto"
+import { BarsService } from "@/api/services/BarsService"
+import { OffsetPaginatedDto } from "@/api/models/OffsetPaginatedDto"
 import { AuthTokenService } from "./auth-token"
 import { AxiosInterceptor } from "./axios-interceptor"
 import { OpenAPI } from "@/api"
@@ -17,6 +19,7 @@ class ApiService {
   private authService: AuthService
   private usersService: UsersService
   private userEventsService: UserEventsService
+  private barsService: BarsService
 
   constructor() {
     const config = {
@@ -26,7 +29,9 @@ class ApiService {
     const httpRequest = new AxiosHttpRequest(config)
     this.authService = new AuthService(httpRequest)
     this.usersService = new UsersService(httpRequest)
+    this.usersService = new UsersService(httpRequest)
     this.userEventsService = new UserEventsService(httpRequest)
+    this.barsService = new BarsService(httpRequest)
 
     // Initialiser le token au démarrage
     AuthTokenService.initializeToken()
@@ -149,6 +154,18 @@ class ApiService {
       console.error("Erreur lors de la mise à jour du statut d'onboarding:", error)
       throw error
     }
+  }
+
+  async getBars(page: number = 1, limit: number = 10): Promise<OffsetPaginatedDto> {
+      try {
+          return await this.barsService.barControllerFindAllBarsV1({
+              page,
+              limit
+          })
+      } catch (error) {
+          console.error("Erreur lors de la récupération des bars:", error)
+          throw error
+      }
   }
 }
 

@@ -7,7 +7,7 @@ export interface Review {
 }
 
 export interface Bar {
-  id: number
+  id: number | string
   name: string
   address: string
   rating: number

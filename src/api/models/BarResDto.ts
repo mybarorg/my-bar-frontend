@@ -18,6 +18,7 @@ export type BarResDto = {
     owner: UserResDto;
     createdAt: string;
     updatedAt: string;
+    favoritePicture?: string;
     members: Array<BarMemberResDto>;
 };
 

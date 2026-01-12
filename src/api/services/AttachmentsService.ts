@@ -82,13 +82,18 @@ export class AttachmentsService {
      * @throws ApiError
      */
     public attachmentControllerUpdate({
+        id,
         requestBody,
     }: {
+        id: string,
         requestBody: UpdateAttachmentReqDto,
     }): CancelablePromise<any> {
         return this.httpRequest.request({
             method: 'PATCH',
             url: '/api/attachments/{id}',
+            path: {
+                'id': id,
+            },
             body: requestBody,
             mediaType: 'application/json',
             errors: {
@@ -106,10 +111,17 @@ export class AttachmentsService {
      * @returns any OK
      * @throws ApiError
      */
-    public attachmentControllerDelete(): CancelablePromise<any> {
+    public attachmentControllerDelete({
+        id,
+    }: {
+        id: string,
+    }): CancelablePromise<any> {
         return this.httpRequest.request({
             method: 'DELETE',
             url: '/api/attachments/{id}',
+            path: {
+                'id': id,
+            },
             errors: {
                 400: `Bad Request`,
                 401: `Unauthorized`,
@@ -125,10 +137,17 @@ export class AttachmentsService {
      * @returns any OK
      * @throws ApiError
      */
-    public attachmentControllerSetAsFavorite(): CancelablePromise<any> {
+    public attachmentControllerSetAsFavorite({
+        id,
+    }: {
+        id: string,
+    }): CancelablePromise<any> {
         return this.httpRequest.request({
             method: 'PATCH',
             url: '/api/attachments/{id}/favorite',
+            path: {
+                'id': id,
+            },
             errors: {
                 400: `Bad Request`,
                 401: `Unauthorized`,
