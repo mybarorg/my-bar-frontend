@@ -267,7 +267,7 @@ function BarMarker({
 
   // Safety checks for properties
   const rating = bar.rating ?? 0 // use later bar.rating
-  const priceLevel = 1 ?? 1
+  const priceLevel = 1
   const isOpen = bar.is_open ?? true // Default to true or check hours if needed
   const id = bar.id
 

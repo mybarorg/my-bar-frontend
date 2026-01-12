@@ -46,7 +46,7 @@ export function BarCard({ bar, onClick }: BarCardProps) {
         {/* Footer: Status/Time */}
         <div className="flex items-center gap-2 text-sm text-muted-foreground">
           <Clock className="h-3.5 w-3.5" />
-          <span>{false ? "Ouvert" : "Fermé"} • Ferme à 23h00</span>
+          <span>Fermé • Ferme à 23h00</span>
         </div>
       </div>
     </div>
