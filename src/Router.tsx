@@ -7,7 +7,7 @@ import { AppLayout } from "./components/app-layout"
 import OnboardingPage from "./pages/OnboardingPage"
 import Home from "./pages/Home"
 import MapPage from "./pages/MapPage"
-import Menu from "./pages/Menu"
+import ProfilePage from "./pages/ProfilePage"
 import SearchPage from "./pages/SearchPage"
 import BarPage from "./pages/BarPage"
 import ReviewsPage from "./pages/ReviewsPage"
@@ -66,7 +66,7 @@ export default function Router() {
           path="/profile"
           element={
             <ProtectedRoute>
-              <Menu />
+              <ProfilePage />
             </ProtectedRoute>
           }
         />

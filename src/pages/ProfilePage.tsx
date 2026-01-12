@@ -1,13 +1,4 @@
-import {
-  Settings,
-  LogOut,
-  Bell,
-  HelpCircle,
-  Edit,
-  Mail,
-  Calendar,
-  MapPin,
-} from "lucide-react"
+import { LogOut, Edit, Mail, Calendar, MapPin } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import {
   Card,
@@ -21,29 +12,18 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Badge } from "@/components/ui/badge"
 import { useAuth } from "@/hooks/useAuth"
 
+export type profileItemType = {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  icon: any
+  title: string
+  description: string
+  href: string
+}
+
 export default function ProfilePage() {
   const { user, logout } = useAuth()
 
-  const profileItems = [
-    {
-      icon: Bell,
-      title: "Notifications",
-      description: "Paramètres de notifications",
-      href: "/notifications",
-    },
-    {
-      icon: Settings,
-      title: "Paramètres",
-      description: "Configuration de l'application",
-      href: "/settings",
-    },
-    {
-      icon: HelpCircle,
-      title: "Aide",
-      description: "Centre d'aide et support",
-      href: "/help",
-    },
-  ]
+  const profileItems: profileItemType[] = []
 
   const formatDate = (dateString: string) => {
     return new Date(dateString).toLocaleDateString("fr-FR", {
