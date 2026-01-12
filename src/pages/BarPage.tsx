@@ -130,7 +130,7 @@ export default function BarPage() {
 
   // Mocks/Defaults for missing fields in BarResDto
   const bgImage = bar.favoritePicture
-  const isOpen = true // Mocked
+  const isOpen = bar.is_open
   const hours: { [key: string]: string } = { Lundi: "18h - 00h" } // Mocked
   const gallery = [bar.favoritePicture].filter(Boolean) as string[] // Mocked gallery from favorite
 
