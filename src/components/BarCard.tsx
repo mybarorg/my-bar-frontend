@@ -40,7 +40,7 @@ export function BarCard({ bar, onClick }: BarCardProps) {
         {/* Subtitle: Type/Specialties */}
         <div className="flex items-center gap-2 text-sm text-muted-foreground">
           <Music className="h-3.5 w-3.5" />
-          <span className="truncate">MOCK SPECILITE</span>
+          <span className="truncate">{bar.favorites.join(", ")}</span>
         </div>
 
         {/* Footer: Status/Time */}

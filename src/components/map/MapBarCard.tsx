@@ -1,4 +1,12 @@
-import { Star, Clock, MapPin, Navigation, ArrowRight, Beer } from "lucide-react"
+import {
+  Star,
+  Clock,
+  MapPin,
+  Navigation,
+  ArrowRight,
+  Beer,
+  Tag,
+} from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { useNavigate } from "react-router-dom"
 import { BarResDto } from "@/api"
@@ -68,8 +76,9 @@ export function MapBarCard({ bar, onClose }: MapBarCardProps) {
                   <Star className="w-4 h-4 fill-yellow-400 text-yellow-400" />
                   <span className="font-medium">{bar.rating}</span>
                   <span>•</span>
-                  {/* <span className="truncate max-w-[150px]">{bar.specialties[0]}</span> */}{" "}
-                  //TODO: Replace later
+                  <span className="truncate max-w-[150px]">
+                    {bar.favorites.join(", ")}
+                  </span>{" "}
                 </div>
               </div>
               {bar.is_happy_hour && (
@@ -104,21 +113,24 @@ export function MapBarCard({ bar, onClose }: MapBarCardProps) {
               <MapPin className="w-4 h-4 mt-0.5 shrink-0" />
               <span>{bar.address}</span>
             </div>
-            //TODO: Replace later
-            {/* Tags
-                        <div className="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar">
-                            <Tag className="w-4 h-4 shrink-0 text-muted-foreground" />
-                            <div className="flex gap-1.5">
-                                {bar.tags?.map((tag, i) => (
-                                    <span key={i} className="px-2 py-0.5 bg-secondary text-secondary-foreground rounded-full text-xs whitespace-nowrap">
-                                        {tag}
-                                    </span>
-                                ))}
-                                {(!bar.tags || bar.tags.length === 0) && (
-                                    <span className="text-xs text-muted-foreground italic">Aucun tag</span>
-                                )}
-                            </div>
-                        </div> */}
+            <div className="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar">
+              <Tag className="w-4 h-4 shrink-0 text-muted-foreground" />
+              <div className="flex gap-1.5">
+                {bar.favorites?.map((tag, i) => (
+                  <span
+                    key={i}
+                    className="px-2 py-0.5 bg-secondary text-secondary-foreground rounded-full text-xs whitespace-nowrap"
+                  >
+                    {tag}
+                  </span>
+                ))}
+                {(!bar.favorites || bar.favorites.length === 0) && (
+                  <span className="text-xs text-muted-foreground italic">
+                    Aucun tag
+                  </span>
+                )}
+              </div>
+            </div>
           </div>
 
           {/* Actions */}
