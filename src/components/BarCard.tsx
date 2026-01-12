@@ -32,7 +32,7 @@ export function BarCard({ bar, onClick }: BarCardProps) {
             {bar.name}
           </h3>
           <div className="flex items-center gap-1 bg-secondary/50 px-1.5 py-0.5 rounded-md">
-            <span className="text-xs font-semibold">"MOCK"</span>
+            <span className="text-xs font-semibold">{bar.rating ?? "N/A"}</span>
             <Star className="h-3 w-3 fill-primary text-primary" />
           </div>
         </div>

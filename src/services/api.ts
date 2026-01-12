@@ -11,13 +11,22 @@ import { UserEventsService } from "@/api/services/UserEventsService"
 import { UserEventResDto } from "@/api/models/UserEventResDto"
 import { BarsService } from "@/api/services/BarsService"
 import { OffsetPaginatedDto } from "@/api/models/OffsetPaginatedDto"
+import { OpenAPI } from "@/api"
 import { RatingsService } from "@/api/services/RatingsService"
 import { BarResDto } from "@/api/models/BarResDto"
 import { CreateRatingReqDto } from "@/api/models/CreateRatingReqDto"
 import { RatingResDto } from "@/api/models/RatingResDto"
+import { AttachmentsService } from "@/api/services/AttachmentsService"
 import { AuthTokenService } from "./auth-token"
 import { AxiosInterceptor } from "./axios-interceptor"
-import { OpenAPI } from "@/api"
+
+export interface Attachment {
+  id: string
+  publicUrl: string
+  isFavorite: boolean
+  objectTypeName: string
+  objectId: string
+}
 
 class ApiService {
   private authService: AuthService
@@ -25,6 +34,7 @@ class ApiService {
   private userEventsService: UserEventsService
   private barsService: BarsService
   private ratingsService: RatingsService
+  private attachmentsService: AttachmentsService
 
   constructor() {
     const config = {
@@ -38,7 +48,9 @@ class ApiService {
     this.userEventsService = new UserEventsService(httpRequest)
     this.userEventsService = new UserEventsService(httpRequest)
     this.barsService = new BarsService(httpRequest)
+    this.barsService = new BarsService(httpRequest)
     this.ratingsService = new RatingsService(httpRequest)
+    this.attachmentsService = new AttachmentsService(httpRequest)
 
     // Initialiser le token au démarrage
     AuthTokenService.initializeToken()
@@ -233,6 +245,21 @@ class ApiService {
       })
     } catch (error) {
       console.error("Erreur lors de la récupération des bars par zone:", error)
+      throw error
+    }
+  }
+
+  async getAttachments(
+    objectType: string,
+    objectId: string
+  ): Promise<Attachment[]> {
+    try {
+      return await this.attachmentsService.attachmentControllerFindByObject({
+        objectTypeName: objectType,
+        objectId,
+      })
+    } catch (error) {
+      console.error("Erreur lors de la récupération des pièces jointes:", error)
       throw error
     }
   }

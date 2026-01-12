@@ -37,6 +37,7 @@ export default function BarPage() {
   const [bar, setBar] = useState<BarResDto | null>(null)
   const [ratings, setRatings] = useState<RatingResDto[]>([])
   const [averageRating, setAverageRating] = useState<number>(0)
+  const [gallery, setGallery] = useState<string[]>([])
   const [isLoading, setIsLoading] = useState(true)
   const [isFavorite, setIsFavorite] = useState(false)
 
@@ -54,18 +55,23 @@ export default function BarPage() {
         const ratingsResponse: OffsetPaginatedDto =
           await apiService.getBarRatings(id, 1, 5)
 
-        // Use type assertion to handle the generated type which might be loose
-        // In generated/core/AxiosHttRequest, result usually matches schema.
-        // However, user specifically asked to use types from /api and NO ANY.
-        // Assuming ratingsResponse.data matches RatingResDto[] based on typical usage
-
-        // Need to carefully check OffsetPaginatedDto structure.
-        // It is { data: Array<Record<string, any>>; pagination: ... }
-        // So strictly speaking, it IS Record<string,any>[].
-        // We must cast it to RatingResDto[] to use it safely in TS without errors, but user said "no any".
-        // We can use 'unknown' as intermediate cast.
         const fetchedRatings = ratingsResponse.data as unknown as RatingResDto[]
         setRatings(fetchedRatings)
+
+        // Fetch Gallery
+        try {
+          const attachments = await apiService.getAttachments("bar", id)
+          if (Array.isArray(attachments)) {
+            const images = attachments.map(a => a.publicUrl).filter(Boolean)
+            setGallery(images)
+          }
+        } catch (err) {
+          console.error("Failed to load gallery", err)
+          // Fallback to favorite picture if gallery fetch fails
+          if (barData.favoritePicture) {
+            setGallery([barData.favoritePicture])
+          }
+        }
 
         if (fetchedRatings.length > 0) {
           const avg =
@@ -132,7 +138,7 @@ export default function BarPage() {
   const bgImage = bar.favoritePicture
   const isOpen = bar.is_open
   const hours: { [key: string]: string } = { Lundi: "18h - 00h" } // Mocked
-  const gallery = [bar.favoritePicture].filter(Boolean) as string[] // Mocked gallery from favorite
+  // Gallery is now managed by state
 
   // Tags are missing in DTO, using static fallback
   const tags = ["Cocktails", "Ambiance"]

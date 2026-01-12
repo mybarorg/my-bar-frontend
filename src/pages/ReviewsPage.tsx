@@ -3,21 +3,46 @@ import { ArrowLeft, Star } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { cn } from "@/lib/utils"
-import bars from "@/mocks/bars_mocks"
 import { useEffect, useState } from "react"
-import { Bar } from "@/types/bar"
+import { BarResDto } from "@/api/models/BarResDto"
+import { RatingResDto } from "@/api/models/RatingResDto"
+import { apiService } from "@/services/api"
+import { Loader2 } from "lucide-react"
 
 export default function ReviewsPage() {
   const { id } = useParams<{ id: string }>()
   const navigate = useNavigate()
-  const [bar, setBar] = useState<Bar | null>(null)
+  const [bar, setBar] = useState<BarResDto | null>(null)
+  const [ratings, setRatings] = useState<RatingResDto[]>([])
+  const [isLoading, setIsLoading] = useState(true)
 
   useEffect(() => {
-    if (id) {
-      const foundBar = bars.find(b => b.id === parseInt(id))
-      setBar(foundBar || null)
+    const fetchData = async () => {
+      if (!id) return
+      setIsLoading(true)
+      try {
+        const [barData, ratingsData] = await Promise.all([
+          apiService.getBar(id),
+          apiService.getBarRatings(id, 1, 50), // Fetch more reviews for this page
+        ])
+        setBar(barData)
+        setRatings(ratingsData.data as unknown as RatingResDto[])
+      } catch (error) {
+        console.error("Failed to load reviews data", error)
+      } finally {
+        setIsLoading(false)
+      }
     }
+    fetchData()
   }, [id])
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-background">
+        <Loader2 className="h-10 w-10 animate-spin text-primary" />
+      </div>
+    )
+  }
 
   if (!bar) {
     return (
@@ -61,7 +86,7 @@ export default function ReviewsPage() {
                   key={i}
                   className={cn(
                     "h-3 w-3",
-                    i < Math.round(bar.rating)
+                    i < Math.round(bar.rating || 0)
                       ? "fill-yellow-400 text-yellow-400"
                       : "fill-muted text-muted"
                   )}
@@ -69,7 +94,7 @@ export default function ReviewsPage() {
               ))}
             </div>
             <span className="text-xs text-muted-foreground mt-1 block">
-              {bar.reviews?.length || 0} avis
+              {ratings.length} avis
             </span>
           </div>
           <div className="flex-1 space-y-1">
@@ -82,21 +107,21 @@ export default function ReviewsPage() {
 
         {/* Reviews List */}
         <div className="space-y-4">
-          {bar.reviews && bar.reviews.length > 0 ? (
-            bar.reviews.map(review => (
+          {ratings.length > 0 ? (
+            ratings.map(review => (
               <Card key={review.id} className="border-none shadow-sm bg-card">
                 <CardContent className="p-4 space-y-3">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
                       <div className="h-8 w-8 rounded-full bg-primary/10 flex items-center justify-center text-primary font-bold text-xs">
-                        {review.author.charAt(0)}
+                        {(review.user?.username || "A").charAt(0).toUpperCase()}
                       </div>
                       <span className="font-semibold text-sm">
-                        {review.author}
+                        {review.user?.username || "Anonyme"}
                       </span>
                     </div>
                     <span className="text-xs text-muted-foreground">
-                      {review.date}
+                      {new Date(review.createdAt).toLocaleDateString()}
                     </span>
                   </div>
 
