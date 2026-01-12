@@ -178,14 +178,29 @@ class ApiService {
     }
   }
 
-  async getBars(
-    page: number = 1,
-    limit: number = 10
-  ): Promise<OffsetPaginatedDto> {
+  async getBars({
+    page = 1,
+    limit = 10,
+    isNearToMe = false,
+    recommended = false,
+    userPositionLat,
+    userPositionLong,
+  }: {
+    page?: number
+    limit?: number
+    isNearToMe?: boolean
+    recommended?: boolean
+    userPositionLat?: number
+    userPositionLong?: number
+  } = {}): Promise<OffsetPaginatedDto> {
     try {
       return await this.barsService.barControllerFindAllBarsV1({
         page,
         limit,
+        isNearToMe,
+        recommended,
+        userPositionLat,
+        userPositionLong,
       })
     } catch (error) {
       console.error("Erreur lors de la récupération des bars:", error)

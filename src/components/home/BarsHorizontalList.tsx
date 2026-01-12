@@ -21,7 +21,10 @@ export function BarsHorizontalList({
   useEffect(() => {
     const fetchBars = async () => {
       try {
-        const response = await apiService.getBars(1, 10)
+        const response = await apiService.getBars({
+          page: 1,
+          limit: 10,
+        })
 
         // Adapter to match frontend Bar type
         // Backend response.data is technically Array<Record<string, any>> in generated types

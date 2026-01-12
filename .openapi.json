@@ -1445,6 +1445,30 @@
             "required": false,
             "in": "query",
             "schema": { "type": "string" }
+          },
+          {
+            "name": "is_near_to_me",
+            "required": true,
+            "in": "query",
+            "schema": { "type": "boolean" }
+          },
+          {
+            "name": "user_position_lat",
+            "required": false,
+            "in": "query",
+            "schema": { "type": "number" }
+          },
+          {
+            "name": "user_position_long",
+            "required": false,
+            "in": "query",
+            "schema": { "type": "number" }
+          },
+          {
+            "name": "recommended",
+            "required": true,
+            "in": "query",
+            "schema": { "type": "boolean" }
           }
         ],
         "responses": {
@@ -1628,6 +1652,30 @@
             "required": false,
             "in": "query",
             "schema": { "$ref": "#/components/schemas/Order" }
+          },
+          {
+            "name": "is_near_to_me",
+            "required": true,
+            "in": "query",
+            "schema": { "type": "boolean" }
+          },
+          {
+            "name": "user_position_lat",
+            "required": false,
+            "in": "query",
+            "schema": { "type": "number" }
+          },
+          {
+            "name": "user_position_long",
+            "required": false,
+            "in": "query",
+            "schema": { "type": "number" }
+          },
+          {
+            "name": "recommended",
+            "required": true,
+            "in": "query",
+            "schema": { "type": "boolean" }
           }
         ],
         "responses": {
@@ -1686,6 +1734,30 @@
             "required": false,
             "in": "query",
             "schema": { "type": "string" }
+          },
+          {
+            "name": "is_near_to_me",
+            "required": true,
+            "in": "query",
+            "schema": { "type": "boolean" }
+          },
+          {
+            "name": "user_position_lat",
+            "required": false,
+            "in": "query",
+            "schema": { "type": "number" }
+          },
+          {
+            "name": "user_position_long",
+            "required": false,
+            "in": "query",
+            "schema": { "type": "number" }
+          },
+          {
+            "name": "recommended",
+            "required": true,
+            "in": "query",
+            "schema": { "type": "boolean" }
           }
         ],
         "responses": {
@@ -1925,6 +1997,34 @@
         },
         "security": [{ "bearer": [] }],
         "summary": "Delete bar",
+        "tags": ["bars"]
+      }
+    },
+    "/api/v1/bars/{id}/schedules": {
+      "get": {
+        "operationId": "BarController_getWeeklySchedules_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": { "$ref": "#/components/schemas/ScheduleResDto" }
+                }
+              }
+            }
+          }
+        },
+        "summary": "Get weekly opening hours for a bar",
         "tags": ["bars"]
       }
     },
@@ -6320,7 +6420,19 @@
             "schema": { "format": "uuid", "type": "string" }
           }
         ],
-        "responses": { "200": { "description": "" } },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": { "$ref": "#/components/schemas/AttachmentResDto" }
+                }
+              }
+            }
+          }
+        },
         "summary": "Get all attachments for an object",
         "tags": ["attachments"]
       }
@@ -6336,7 +6448,16 @@
             "schema": { "format": "uuid", "type": "string" }
           }
         ],
-        "responses": { "200": { "description": "" } },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/AttachmentResDto" }
+              }
+            }
+          }
+        },
         "summary": "Get a single attachment by id",
         "tags": ["attachments"]
       },
@@ -7256,7 +7377,13 @@
           "favoritePicture": { "type": "string" },
           "rating": { "type": "number" },
           "is_open": { "type": "boolean" },
-          "is_happy_hour": { "type": "boolean" }
+          "is_happy_hour": { "type": "boolean" },
+          "favorites": {
+            "each": true,
+            "type": "array",
+            "items": { "type": "string" }
+          },
+          "price_level": { "type": "number" }
         },
         "required": [
           "id",
@@ -7267,7 +7394,8 @@
           "createdAt",
           "updatedAt",
           "is_open",
-          "is_happy_hour"
+          "is_happy_hour",
+          "favorites"
         ]
       },
       "CreateBarReqDto": {
@@ -7286,6 +7414,31 @@
           "ownerId": { "type": "string", "format": "uuid" }
         },
         "required": ["name", "address", "phone", "ownerId"]
+      },
+      "ScheduleResDto": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string" },
+          "name": { "type": "string" },
+          "description": { "type": "string" },
+          "start_hour": { "type": "string" },
+          "end_hour": { "type": "string" },
+          "day": { "type": "number" },
+          "bar_id": { "type": "string" },
+          "bar": { "$ref": "#/components/schemas/BarResDto" },
+          "createdAt": { "format": "date-time", "type": "string" },
+          "updatedAt": { "format": "date-time", "type": "string" }
+        },
+        "required": [
+          "id",
+          "start_hour",
+          "end_hour",
+          "day",
+          "bar_id",
+          "bar",
+          "createdAt",
+          "updatedAt"
+        ]
       },
       "UpdateBarReqDto": {
         "type": "object",
@@ -7340,31 +7493,6 @@
           "rating": { "type": "number" },
           "comment": { "type": "string" }
         }
-      },
-      "ScheduleResDto": {
-        "type": "object",
-        "properties": {
-          "id": { "type": "string" },
-          "name": { "type": "string" },
-          "description": { "type": "string" },
-          "start_hour": { "type": "string" },
-          "end_hour": { "type": "string" },
-          "day": { "type": "number" },
-          "bar_id": { "type": "string" },
-          "bar": { "$ref": "#/components/schemas/BarResDto" },
-          "createdAt": { "format": "date-time", "type": "string" },
-          "updatedAt": { "format": "date-time", "type": "string" }
-        },
-        "required": [
-          "id",
-          "start_hour",
-          "end_hour",
-          "day",
-          "bar_id",
-          "bar",
-          "createdAt",
-          "updatedAt"
-        ]
       },
       "CreateScheduleReqDto": {
         "type": "object",
@@ -7670,6 +7798,33 @@
           "favorite": { "$ref": "#/components/schemas/UserFavoriteResDto" }
         },
         "required": ["favorited"]
+      },
+      "AttachmentResDto": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "objectId": { "type": "string", "format": "uuid" },
+          "objectTypeName": { "type": "string" },
+          "fileName": { "type": "string" },
+          "publicUrl": { "type": "string" },
+          "mimeType": { "type": "string" },
+          "fileSize": { "type": "number" },
+          "isFavorite": { "type": "boolean" },
+          "createdAt": { "format": "date-time", "type": "string" },
+          "updatedAt": { "format": "date-time", "type": "string" }
+        },
+        "required": [
+          "id",
+          "objectId",
+          "objectTypeName",
+          "fileName",
+          "publicUrl",
+          "mimeType",
+          "fileSize",
+          "isFavorite",
+          "createdAt",
+          "updatedAt"
+        ]
       },
       "UpdateAttachmentReqDto": {
         "type": "object",

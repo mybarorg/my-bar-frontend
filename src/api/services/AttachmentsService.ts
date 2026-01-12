@@ -2,6 +2,7 @@
 /* istanbul ignore file */
 /* tslint:disable */
 /* eslint-disable */
+import type { AttachmentResDto } from '../models/AttachmentResDto';
 import type { UpdateAttachmentReqDto } from '../models/UpdateAttachmentReqDto';
 import type { CancelablePromise } from '../core/CancelablePromise';
 import type { BaseHttpRequest } from '../core/BaseHttpRequest';
@@ -39,7 +40,7 @@ export class AttachmentsService {
     }
     /**
      * Get all attachments for an object
-     * @returns any
+     * @returns AttachmentResDto
      * @throws ApiError
      */
     public attachmentControllerFindByObject({
@@ -48,7 +49,7 @@ export class AttachmentsService {
     }: {
         objectTypeName: string,
         objectId: string,
-    }): CancelablePromise<any> {
+    }): CancelablePromise<Array<AttachmentResDto>> {
         return this.httpRequest.request({
             method: 'GET',
             url: '/api/attachments/{objectTypeName}/{objectId}',
@@ -60,14 +61,14 @@ export class AttachmentsService {
     }
     /**
      * Get a single attachment by id
-     * @returns any
+     * @returns AttachmentResDto
      * @throws ApiError
      */
     public attachmentControllerFindOne({
         id,
     }: {
         id: string,
-    }): CancelablePromise<any> {
+    }): CancelablePromise<AttachmentResDto> {
         return this.httpRequest.request({
             method: 'GET',
             url: '/api/attachments/{id}',

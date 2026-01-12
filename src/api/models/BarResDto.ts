@@ -21,5 +21,7 @@ export type BarResDto = {
     rating?: number;
     is_open: boolean;
     is_happy_hour: boolean;
+    favorites: Array<string>;
+    price_level?: number;
 };
 
