@@ -11,6 +11,10 @@ import { UserEventsService } from "@/api/services/UserEventsService"
 import { UserEventResDto } from "@/api/models/UserEventResDto"
 import { BarsService } from "@/api/services/BarsService"
 import { OffsetPaginatedDto } from "@/api/models/OffsetPaginatedDto"
+import { RatingsService } from "@/api/services/RatingsService"
+import { BarResDto } from "@/api/models/BarResDto"
+import { CreateRatingReqDto } from "@/api/models/CreateRatingReqDto"
+import { RatingResDto } from "@/api/models/RatingResDto"
 import { AuthTokenService } from "./auth-token"
 import { AxiosInterceptor } from "./axios-interceptor"
 import { OpenAPI } from "@/api"
@@ -20,6 +24,7 @@ class ApiService {
   private usersService: UsersService
   private userEventsService: UserEventsService
   private barsService: BarsService
+  private ratingsService: RatingsService
 
   constructor() {
     const config = {
@@ -31,7 +36,9 @@ class ApiService {
     this.usersService = new UsersService(httpRequest)
     this.usersService = new UsersService(httpRequest)
     this.userEventsService = new UserEventsService(httpRequest)
+    this.userEventsService = new UserEventsService(httpRequest)
     this.barsService = new BarsService(httpRequest)
+    this.ratingsService = new RatingsService(httpRequest)
 
     // Initialiser le token au démarrage
     AuthTokenService.initializeToken()
@@ -164,6 +171,39 @@ class ApiService {
           })
       } catch (error) {
           console.error("Erreur lors de la récupération des bars:", error)
+          throw error
+      }
+  }
+
+  async getBar(id: string): Promise<BarResDto> {
+      try {
+          return await this.barsService.barControllerFindBarV1({ id })
+      } catch (error) {
+          console.error("Erreur lors de la récupération du bar:", error)
+          throw error
+      }
+  }
+
+  async getBarRatings(barId: string, page: number = 1, limit: number = 10): Promise<OffsetPaginatedDto> {
+      try {
+          return await this.ratingsService.ratingControllerFindBarRatingsV1({
+              barId,
+              page,
+              limit
+          })
+      } catch (error) {
+          console.error("Erreur lors de la récupération des avis:", error)
+          throw error
+      }
+  }
+
+  async createRating(data: CreateRatingReqDto): Promise<RatingResDto> {
+      try {
+          return await this.ratingsService.ratingControllerCreateV1({
+              requestBody: data
+          })
+      } catch (error) {
+          console.error("Erreur lors de la création de l'avis:", error)
           throw error
       }
   }

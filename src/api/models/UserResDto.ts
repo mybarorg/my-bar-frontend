@@ -14,5 +14,6 @@ export type UserResDto = {
     createdAt: string;
     updatedAt: string;
     barMembers: Array<LightBarMemberResDto>;
+    isOnboarded?: boolean;
 };
 

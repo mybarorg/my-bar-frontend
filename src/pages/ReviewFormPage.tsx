@@ -1,44 +1,65 @@
 import { useState, useEffect } from "react"
 import { useNavigate, useParams } from "react-router-dom"
-import { ArrowLeft, Star } from "lucide-react"
+import { ArrowLeft, Star, Loader2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Textarea } from "@/components/ui/textarea"
 import { Label } from "@/components/ui/label"
 import { cn } from "@/lib/utils"
-import bars from "@/mocks/bars_mocks"
-import { Bar } from "@/types/bar"
+// import bars from "@/mocks/bars_mocks" // Removed mock
+// import { Bar } from "@/types/bar" // Removed mock type
+import { apiService } from "@/services/api"
+import { BarResDto } from "@/api/models/BarResDto"
+
 
 export default function ReviewFormPage() {
     const { id } = useParams<{ id: string }>()
     const navigate = useNavigate()
-    const [bar, setBar] = useState<Bar | null>(null)
+    const [bar, setBar] = useState<BarResDto | null>(null)
     const [rating, setRating] = useState(0)
     const [comment, setComment] = useState("")
     const [hoveredRating, setHoveredRating] = useState(0)
+    const [isSubmitting, setIsSubmitting] = useState(false)
+    const [isLoadingBar, setIsLoadingBar] = useState(false)
 
     useEffect(() => {
-        if (id) {
-            const foundBar = bars.find(b => b.id === parseInt(id))
-            setBar(foundBar || null)
+        const fetchBar = async () => {
+            if (id) {
+                setIsLoadingBar(true)
+                try {
+                    const data = await apiService.getBar(id)
+                    setBar(data)
+                } catch (error) {
+                    console.error("Failed to fetch bar", error)
+                    // We don't block the UI, just don't show the name
+                } finally {
+                    setIsLoadingBar(false)
+                }
+            }
         }
+        fetchBar()
     }, [id])
 
-    if (!bar) {
-        return (
-            <div className="min-h-screen flex items-center justify-center bg-background">
-                <div className="text-center p-8">
-                    <h2 className="text-xl font-semibold mb-2">Bar introuvable</h2>
-                    <Button onClick={() => navigate(-1)}>Retour</Button>
-                </div>
-            </div>
-        )
-    }
+    // Removed the blocking if (!bar) return ... check
 
-    const handleSubmit = () => {
-        if (rating === 0) return
-        console.log("Review submitted:", { barId: bar.id, rating, comment })
-        // Here we would typically send to API
-        navigate(-1)
+    const handleSubmit = async () => {
+        if (rating === 0 || !id) return
+
+        setIsSubmitting(true)
+        try {
+            await apiService.createRating({
+                barId: id,
+                rating,
+                comment,
+            })
+            // console.log("Review submitted:", { barId: id, rating, comment })
+            navigate(-1)
+        } catch (error) {
+            console.error("Failed to submit review", error)
+
+            // Handle error (alert or toast)
+        } finally {
+            setIsSubmitting(false)
+        }
     }
 
     return (
@@ -56,7 +77,9 @@ export default function ReviewFormPage() {
                     </Button>
                     <div>
                         <h1 className="font-bold text-lg">Laisser un avis</h1>
-                        <p className="text-xs text-muted-foreground">{bar.name}</p>
+                        <p className="text-xs text-muted-foreground">
+                            {isLoadingBar ? "Chargement..." : (bar?.name || "Bar")}
+                        </p>
                     </div>
                 </div>
             </div>
@@ -112,9 +135,16 @@ export default function ReviewFormPage() {
                     className="w-full"
                     size="lg"
                     onClick={handleSubmit}
-                    disabled={rating === 0}
+                    disabled={rating === 0 || isSubmitting}
                 >
-                    Publier l'avis
+                    {isSubmitting ? (
+                        <>
+                            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                            Publication...
+                        </>
+                    ) : (
+                        "Publier l'avis"
+                    )}
                 </Button>
             </div>
         </div>

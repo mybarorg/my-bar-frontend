@@ -8,43 +8,12 @@ import { HorizontalList } from "@/components/home/HorizontalList"
 import { BarsHorizontalList } from "@/components/home/BarsHorizontalList"
 import { EventCard } from "@/components/home/EventCard"
 import { QRCodeSection } from "@/components/home/QRCodeSection"
-import { Bar } from "@/types/bar"
+
 import { Event } from "@/types/event"
 import { useNavigate } from "react-router-dom"
 
 // Mock Data
-const mockBars: Bar[] = [
-    {
-        id: 1,
-        name: "Le Baobar",
-        address: "1 rue de la Paix, Amiens",
-        rating: 4.5,
-        image: "https://images.unsplash.com/photo-1514933651103-005eec06c04b?q=80&w=1974&auto=format&fit=crop",
-        is_open: true,
-        specialties: ["Bières", "Cocktails"],
-        coordinates: { lat: 49.894, lng: 2.295 }
-    },
-    {
-        id: 2,
-        name: "L'Adress",
-        address: "15 rue des Jacobins, Amiens",
-        rating: 4.2,
-        image: "https://images.unsplash.com/photo-1470337458703-46ad1756a187?q=80&w=2069&auto=format&fit=crop",
-        is_open: true,
-        specialties: ["Vins", "Planches"],
-        coordinates: { lat: 49.892, lng: 2.299 }
-    },
-    {
-        id: 3,
-        name: "My Pub",
-        address: "5 rue de la République, Amiens",
-        rating: 4.8,
-        image: "https://images.unsplash.com/photo-1572116469696-31de0f17cc34?q=80&w=1974&auto=format&fit=crop",
-        is_open: false,
-        specialties: ["Pub", "Sport"],
-        coordinates: { lat: 49.891, lng: 2.293 }
-    }
-]
+
 
 const mockEvents: Event[] = [
     {
@@ -152,7 +121,6 @@ export default function Home() {
             {/* 4. Horizontal Lists - Bars */}
             <BarsHorizontalList
                 title="Bars à proximité"
-                bars={mockBars}
                 onViewAll={() => navigate('/map')}
             />
 
@@ -183,9 +151,9 @@ export default function Home() {
 
             {/* 6. Another Bar List (e.g., Recently Viewed or Suggestions) */}
             {/* 6. Another Bar List (e.g., Recently Viewed or Suggestions) */}
+            {/* 6. Another Bar List (e.g., Recently Viewed or Suggestions) */}
             <BarsHorizontalList
                 title="Recommandés pour vous"
-                bars={mockBars.slice().reverse()}
             />
         </div>
     )

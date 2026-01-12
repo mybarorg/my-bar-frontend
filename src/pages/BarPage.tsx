@@ -11,13 +11,11 @@ import {
     Navigation,
     ArrowLeft,
     Heart,
-
     Mail,
-    ChevronRight
+    ChevronRight,
+    Loader2
 } from "lucide-react"
 import { cn } from "@/lib/utils"
-import bars from "@/mocks/bars_mocks"
-import { Bar } from "@/types/bar"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { Card, CardContent } from "@/components/ui/card"
@@ -26,25 +24,68 @@ import {
     CarouselContent,
     CarouselItem,
 } from "@/components/ui/carousel"
+import { apiService } from "@/services/api"
+import { BarResDto } from "@/api/models/BarResDto"
+import { RatingResDto } from "@/api/models/RatingResDto"
+import { OffsetPaginatedDto } from "@/api/models/OffsetPaginatedDto"
 
 export default function BarPage() {
     const { id } = useParams<{ id: string }>()
     const navigate = useNavigate()
-    const { isLoading } = useAuth()
-    const [bar, setBar] = useState<Bar | null>(null)
+    const { isLoading: isAuthLoading } = useAuth()
+    const [bar, setBar] = useState<BarResDto | null>(null)
+    const [ratings, setRatings] = useState<RatingResDto[]>([])
+    const [averageRating, setAverageRating] = useState<number>(0)
+    const [isLoading, setIsLoading] = useState(true)
     const [isFavorite, setIsFavorite] = useState(false)
 
     useEffect(() => {
-        if (id) {
-            const foundBar = bars.find(b => b.id === parseInt(id))
-            setBar(foundBar || null)
+        const fetchBarData = async () => {
+            if (!id) return
+
+            setIsLoading(true)
+            try {
+                // Fetch Bar Details
+                const barData = await apiService.getBar(id)
+                setBar(barData)
+
+                // Fetch Ratings
+                const ratingsResponse: OffsetPaginatedDto = await apiService.getBarRatings(id, 1, 5)
+
+                // Use type assertion to handle the generated type which might be loose
+                // In generated/core/AxiosHttRequest, result usually matches schema. 
+                // However, user specifically asked to use types from /api and NO ANY.
+                // Assuming ratingsResponse.data matches RatingResDto[] based on typical usage
+
+                // Need to carefully check OffsetPaginatedDto structure.
+                // It is { data: Array<Record<string, any>>; pagination: ... }
+                // So strictly speaking, it IS Record<string,any>[]. 
+                // We must cast it to RatingResDto[] to use it safely in TS without errors, but user said "no any".
+                // We can use 'unknown' as intermediate cast.
+                const fetchedRatings = ratingsResponse.data as unknown as RatingResDto[]
+                setRatings(fetchedRatings)
+
+                if (fetchedRatings.length > 0) {
+                    const avg = fetchedRatings.reduce((acc, curr) => acc + curr.rating, 0) / fetchedRatings.length
+                    setAverageRating(Number(avg.toFixed(1)))
+                } else {
+                    setAverageRating(0)
+                }
+
+            } catch (error) {
+                console.error("Failed to load bar data", error)
+            } finally {
+                setIsLoading(false)
+            }
         }
+
+        fetchBarData()
     }, [id])
 
-    if (isLoading) {
+    if (isAuthLoading || isLoading) {
         return (
             <div className="min-h-screen flex items-center justify-center bg-background">
-                <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-primary"></div>
+                <Loader2 className="h-10 w-10 animate-spin text-primary" />
             </div>
         )
     }
@@ -84,12 +125,21 @@ export default function BarPage() {
         }
     }
 
+    // Mocks/Defaults for missing fields in BarResDto
+    const bgImage = bar.favoritePicture || "https://images.unsplash.com/photo-1514933651103-005eec06c04b?q=80&w=1974&auto=format&fit=crop"
+    const isOpen = true // Mocked
+    const hours: { [key: string]: string } = { "Lundi": "18h - 00h" } // Mocked
+    const gallery = [bar.favoritePicture].filter(Boolean) as string[] // Mocked gallery from favorite
+
+    // Tags are missing in DTO, using static fallback
+    const tags = ["Cocktails", "Ambiance"]
+
     return (
         <div className="min-h-screen bg-background pb-24 safe-area-pb">
             {/* Header Image */}
             <div className="relative h-72 w-full">
                 <img
-                    src={bar.image}
+                    src={bgImage}
                     alt={bar.name}
                     className="w-full h-full object-cover"
                 />
@@ -122,13 +172,13 @@ export default function BarPage() {
                     <h1 className="text-3xl font-bold mb-2">{bar.name}</h1>
                     <div className="flex items-center gap-2 text-sm text-muted-foreground mb-3">
                         <Star className="h-4 w-4 fill-yellow-400 text-yellow-400" />
-                        <span className="font-medium text-foreground">{bar.rating}</span>
-                        <span>({bar.reviews?.length || 0} avis)</span>
+                        <span className="font-medium text-foreground">{averageRating || 'N/A'}</span>
+                        <span>({ratings.length} avis)</span>
                         <span>•</span>
                         <span className="truncate">{bar.address}</span>
                     </div>
                     <div className="flex flex-wrap gap-2">
-                        {bar.tags?.map((tag) => (
+                        {tags.map((tag) => (
                             <Badge key={tag} variant="secondary" className="bg-secondary/50">
                                 {tag}
                             </Badge>
@@ -140,7 +190,7 @@ export default function BarPage() {
                 <div className="flex justify-between gap-4 overflow-x-auto pb-2 scrollbar-hide">
                     {[
                         { icon: Navigation, label: "S'y rendre", onClick: () => { } },
-                        { icon: Globe, label: "Carte", onClick: () => { } }, // Using Globe as placeholder for Menu/Map
+                        { icon: Globe, label: "Carte", onClick: () => { } }, // Using Globe as placeholder
                         { icon: Phone, label: "Appeler", onClick: handleCall, disabled: !bar.phone },
                         { icon: Share2, label: "Partager", onClick: handleShare },
                     ].map((action, idx) => (
@@ -170,14 +220,14 @@ export default function BarPage() {
                             <h3 className="font-semibold">Horaires</h3>
                             <span className={cn(
                                 "text-sm font-medium",
-                                bar.is_open ? "text-green-500" : "text-red-500"
+                                isOpen ? "text-green-500" : "text-red-500"
                             )}>
-                                {bar.is_open ? "Ouvert" : "Fermé"}
+                                {isOpen ? "Ouvert" : "Fermé"}
                             </span>
                         </div>
                         <div className="space-y-2 text-sm">
-                            {bar.hours ? (
-                                Object.entries(bar.hours).map(([days, hours]) => (
+                            {hours ? (
+                                Object.entries(hours).map(([days, hours]) => (
                                     <div key={days} className="flex justify-between text-muted-foreground">
                                         <span>{days}</span>
                                         <span>{hours}</span>
@@ -190,15 +240,15 @@ export default function BarPage() {
                     </CardContent>
                 </Card>
 
-                {/* About */}
+                {/* About - missing in DTO */}
                 <div className="space-y-2">
                     <h3 className="font-bold text-lg">À propos</h3>
                     <p className="text-muted-foreground leading-relaxed">
-                        {bar.description || "Aucune description disponible."}
+                        {"Aucune description disponible."}
                     </p>
                 </div>
 
-                {/* Events */}
+                {/* Events - placeholder */}
                 <div className="space-y-3">
                     <h3 className="font-bold text-lg">Événements</h3>
                     <Card className="overflow-hidden border-none shadow-sm bg-secondary/20">
@@ -221,11 +271,11 @@ export default function BarPage() {
                 </div>
 
                 {/* Gallery */}
-                {bar.gallery && bar.gallery.length > 0 && (
+                {gallery.length > 0 && (
                     <div className="space-y-3">
                         <h3 className="font-bold text-lg">Galerie</h3>
                         <div className="flex gap-3 overflow-x-auto pb-4 -mx-5 px-5 scrollbar-hide">
-                            {bar.gallery.map((img, idx) => (
+                            {gallery.map((img, idx) => (
                                 <img
                                     key={idx}
                                     src={img}
@@ -246,7 +296,7 @@ export default function BarPage() {
                         </Button>
                     </div>
 
-                    {bar.reviews && bar.reviews.length > 0 ? (
+                    {ratings.length > 0 ? (
                         <Carousel
                             opts={{
                                 align: "start",
@@ -255,12 +305,13 @@ export default function BarPage() {
                             className="w-full"
                         >
                             <CarouselContent className="-ml-4">
-                                {bar.reviews.slice(0, 3).map((review) => (
+                                {ratings.map((review) => (
                                     <CarouselItem key={review.id} className="pl-4 basis-[85%] sm:basis-[70%]">
                                         <Card className="border border-border shadow-sm bg-card h-full">
                                             <CardContent className="p-4 space-y-2">
                                                 <div className="flex items-center justify-between">
-                                                    <span className="font-bold text-foreground">{review.author}</span>
+                                                    {/* review.user is UserResDto */}
+                                                    <span className="font-bold text-foreground">{review.user?.username || "Utilisateur"}</span>
                                                     <div className="flex items-center gap-1">
                                                         <span className="text-sm text-muted-foreground">{review.rating}/5</span>
                                                         <div className="flex">
@@ -310,12 +361,6 @@ export default function BarPage() {
                             <div className="flex items-center gap-3 text-muted-foreground">
                                 <Mail className="h-5 w-5" />
                                 <span>{bar.email}</span>
-                            </div>
-                        )}
-                        {bar.website && (
-                            <div className="flex items-center gap-3 text-muted-foreground">
-                                <Globe className="h-5 w-5" />
-                                <span>{bar.website.replace(/^https?:\/\//, '')}</span>
                             </div>
                         )}
                     </div>
