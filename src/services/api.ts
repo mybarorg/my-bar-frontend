@@ -158,68 +158,83 @@ class ApiService {
         requestBody: { isOnboarded },
       })
     } catch (error) {
-      console.error("Erreur lors de la mise à jour du statut d'onboarding:", error)
+      console.error(
+        "Erreur lors de la mise à jour du statut d'onboarding:",
+        error
+      )
       throw error
     }
   }
 
-  async getBars(page: number = 1, limit: number = 10): Promise<OffsetPaginatedDto> {
-      try {
-          return await this.barsService.barControllerFindAllBarsV1({
-              page,
-              limit
-          })
-      } catch (error) {
-          console.error("Erreur lors de la récupération des bars:", error)
-          throw error
-      }
+  async getBars(
+    page: number = 1,
+    limit: number = 10
+  ): Promise<OffsetPaginatedDto> {
+    try {
+      return await this.barsService.barControllerFindAllBarsV1({
+        page,
+        limit,
+      })
+    } catch (error) {
+      console.error("Erreur lors de la récupération des bars:", error)
+      throw error
+    }
   }
 
   async getBar(id: string): Promise<BarResDto> {
-      try {
-          return await this.barsService.barControllerFindBarV1({ id })
-      } catch (error) {
-          console.error("Erreur lors de la récupération du bar:", error)
-          throw error
-      }
+    try {
+      return await this.barsService.barControllerFindBarV1({ id })
+    } catch (error) {
+      console.error("Erreur lors de la récupération du bar:", error)
+      throw error
+    }
   }
 
-  async getBarRatings(barId: string, page: number = 1, limit: number = 10): Promise<OffsetPaginatedDto> {
-      try {
-          return await this.ratingsService.ratingControllerFindBarRatingsV1({
-              barId,
-              page,
-              limit
-          })
-      } catch (error) {
-          console.error("Erreur lors de la récupération des avis:", error)
-          throw error
-      }
+  async getBarRatings(
+    barId: string,
+    page: number = 1,
+    limit: number = 10
+  ): Promise<OffsetPaginatedDto> {
+    try {
+      return await this.ratingsService.ratingControllerFindBarRatingsV1({
+        barId,
+        page,
+        limit,
+      })
+    } catch (error) {
+      console.error("Erreur lors de la récupération des avis:", error)
+      throw error
+    }
   }
 
   async createRating(data: CreateRatingReqDto): Promise<RatingResDto> {
-      try {
-          return await this.ratingsService.ratingControllerCreateV1({
-              requestBody: data
-          })
-      } catch (error) {
-          console.error("Erreur lors de la création de l'avis:", error)
-          throw error
-      }
+    try {
+      return await this.ratingsService.ratingControllerCreateV1({
+        requestBody: data,
+      })
+    } catch (error) {
+      console.error("Erreur lors de la création de l'avis:", error)
+      throw error
+    }
   }
 
-  async getBarsInBounds(north: number, west: number, south: number, east: number): Promise<BarResDto[]> {
-      try {
-          return await this.barsService.barControllerFindBarsInBoundsV1({
-              northLat: north,
-              westLng: west,
-              southLat: south,
-              eastLng: east
-          })
-      } catch (error) {
-          console.error("Erreur lors de la récupération des bars par zone:", error)
-          throw error
-      }
+  async getBarsInBounds(
+    north: number,
+    west: number,
+    south: number,
+    east: number
+  ): Promise<BarResDto[]> {
+    try {
+      return await this.barsService.barControllerFindBarsInBoundsV1({
+        northLat: north,
+        westLng: west,
+        southLat: south,
+        eastLng: east,
+      })
+    } catch (error) {
+      console.error("Erreur lors de la récupération des bars par zone:", error)
+      throw error
+    }
   }
 }
 

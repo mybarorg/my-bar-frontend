@@ -48,7 +48,7 @@ export function AppLayout() {
   useEffect(() => {
     const setupBackButton = async () => {
       if (Capacitor.isNativePlatform()) {
-        await CapacitorApp.addListener("backButton", (event) => {
+        await CapacitorApp.addListener("backButton", event => {
           console.log("Back button pressed: ", event)
 
           if (location.pathname !== "/") {
@@ -80,22 +80,20 @@ export function AppLayout() {
   const displayBottomNavigation = isMobile || Capacitor.isNativePlatform()
 
   return (
-    <div className="min-h-screen flex flex-col w-full bg-muted/50 safe-area-pt" style={{ touchAction: "pan-y", WebkitOverflowScrolling: "touch" }}>
-      {
-        (!displayBottomNavigation) && (
-          <AppHeader />
-        )
-      }
-      <div className="w-full mx-auto md:px-8 flex flex-grow flex-col pb-24" style={{ touchAction: "pan-y", WebkitOverflowScrolling: "touch" }}>
+    <div
+      className="min-h-screen flex flex-col w-full bg-muted/50 safe-area-pt"
+      style={{ touchAction: "pan-y", WebkitOverflowScrolling: "touch" }}
+    >
+      {!displayBottomNavigation && <AppHeader />}
+      <div
+        className="w-full mx-auto md:px-8 flex flex-grow flex-col pb-24"
+        style={{ touchAction: "pan-y", WebkitOverflowScrolling: "touch" }}
+      >
         <div className="flex flex-grow flex-col">
           <Outlet />
         </div>
       </div>
-      {
-        (displayBottomNavigation) && (
-          <BottomNavigation />
-        )
-      }
+      {displayBottomNavigation && <BottomNavigation />}
     </div>
   )
 }
