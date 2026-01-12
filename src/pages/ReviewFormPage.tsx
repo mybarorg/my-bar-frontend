@@ -1,16 +1,15 @@
 import { useState, useEffect } from "react"
 import { useNavigate, useParams } from "react-router-dom"
 import { toast } from "sonner"
-import { AxiosError } from "axios"
+import { ApiError } from "@/api/core/ApiError"
 import { ArrowLeft, Star, Loader2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Textarea } from "@/components/ui/textarea"
 import { Label } from "@/components/ui/label"
 import { cn } from "@/lib/utils"
-// import bars from "@/mocks/bars_mocks" // Removed mock
-// import { Bar } from "@/types/bar" // Removed mock type
 import { apiService } from "@/services/api"
 import { BarResDto } from "@/api/models/BarResDto"
+import { ApiErrorBody } from "@/types/error"
 
 export default function ReviewFormPage() {
   const { id } = useParams<{ id: string }>()
@@ -55,13 +54,10 @@ export default function ReviewFormPage() {
       // console.log("Review submitted:", { barId: id, rating, comment })
       navigate(-1)
     } catch (error) {
-      if (
-        error instanceof AxiosError &&
-        error.response?.data?.message === "User has already rated this bar"
-      ) {
-        toast.error("Vous avez déjà noté ce bar.")
-      } else {
-        toast.error("Une erreur est survenue lors de l'envoi de l'avis.")
+      console.error("Failed to submit review", error)
+      if (error instanceof ApiError) {
+        const body = error.body as ApiErrorBody
+        toast.error(body?.message)
       }
     } finally {
       setIsSubmitting(false)
