@@ -1,4 +1,4 @@
-import { LogOut, Edit, Mail, Calendar, MapPin } from "lucide-react"
+import { LogOut, Mail, Calendar } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import {
   Card,
@@ -79,14 +79,6 @@ export default function ProfilePage() {
                 </div>
               </div>
             </div>
-            <Button
-              variant="outline"
-              size="sm"
-              className="w-full sm:w-auto flex-shrink-0"
-            >
-              <Edit className="h-4 w-4 mr-2" />
-              Modifier
-            </Button>
           </div>
         </CardHeader>
         <CardContent className="space-y-3">
@@ -104,13 +96,6 @@ export default function ProfilePage() {
                 <p className="font-medium">
                   {user?.createdAt ? formatDate(user.createdAt) : "N/A"}
                 </p>
-              </div>
-            </div>
-            <div className="flex items-center space-x-2">
-              <MapPin className="h-4 w-4 text-muted-foreground" />
-              <div>
-                <p className="text-muted-foreground">Localisation</p>
-                <p className="font-medium">Non renseignée</p>
               </div>
             </div>
           </div>

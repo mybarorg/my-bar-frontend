@@ -14,6 +14,7 @@ import {
   Mail,
   ChevronRight,
   Loader2,
+  Beer,
 } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
@@ -128,9 +129,7 @@ export default function BarPage() {
   }
 
   // Mocks/Defaults for missing fields in BarResDto
-  const bgImage =
-    bar.favoritePicture ||
-    "https://images.unsplash.com/photo-1514933651103-005eec06c04b?q=80&w=1974&auto=format&fit=crop"
+  const bgImage = bar.favoritePicture
   const isOpen = true // Mocked
   const hours: { [key: string]: string } = { Lundi: "18h - 00h" } // Mocked
   const gallery = [bar.favoritePicture].filter(Boolean) as string[] // Mocked gallery from favorite
@@ -142,11 +141,17 @@ export default function BarPage() {
     <div className="min-h-screen bg-background pb-24 safe-area-pb">
       {/* Header Image */}
       <div className="relative h-72 w-full">
-        <img
-          src={bgImage}
-          alt={bar.name}
-          className="w-full h-full object-cover"
-        />
+        {bgImage ? (
+          <img
+            src={bgImage}
+            alt={bar.name}
+            className="w-full h-full object-cover"
+          />
+        ) : (
+          <div className="flex h-full w-full items-center justify-center bg-muted">
+            <Beer className="h-10 w-10 text-muted-foreground/20" />
+          </div>
+        )}
         <div className="absolute inset-0 bg-gradient-to-b from-black/30 via-transparent to-transparent" />
 
         {/* Top Navigation */}
