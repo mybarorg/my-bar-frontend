@@ -1,5 +1,7 @@
 import { useState, useEffect } from "react"
 import { useNavigate, useParams } from "react-router-dom"
+import { toast } from "sonner"
+import { AxiosError } from "axios"
 import { ArrowLeft, Star, Loader2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Textarea } from "@/components/ui/textarea"
@@ -53,9 +55,14 @@ export default function ReviewFormPage() {
       // console.log("Review submitted:", { barId: id, rating, comment })
       navigate(-1)
     } catch (error) {
-      console.error("Failed to submit review", error)
-
-      // Handle error (alert or toast)
+      if (
+        error instanceof AxiosError &&
+        error.response?.data?.message === "User has already rated this bar"
+      ) {
+        toast.error("Vous avez déjà noté ce bar.")
+      } else {
+        toast.error("Une erreur est survenue lors de l'envoi de l'avis.")
+      }
     } finally {
       setIsSubmitting(false)
     }
