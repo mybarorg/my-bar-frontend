@@ -1,10 +1,10 @@
-import { Bar } from "@/types/bar"
-import { Star, Clock, MapPin, Navigation, ArrowRight, Tag } from "lucide-react"
+import { Star, Clock, MapPin, Navigation, ArrowRight, Beer } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { useNavigate } from "react-router-dom"
+import { BarResDto } from "@/api"
 
 interface MapBarCardProps {
-    bar: Bar
+    bar: BarResDto
     onClose: () => void
 }
 
@@ -13,7 +13,7 @@ export function MapBarCard({ bar, onClose }: MapBarCardProps) {
 
     const handleNavigation = () => {
         // Open native maps app
-        const url = `https://www.google.com/maps/dir/?api=1&destination=${bar.coordinates.lat},${bar.coordinates.lng}`
+        const url = `https://www.google.com/maps/dir/?api=1&destination=${bar.latitude},${bar.longitude}`
         window.open(url, '_blank')
     }
 
@@ -26,11 +26,14 @@ export function MapBarCard({ bar, onClose }: MapBarCardProps) {
             <div className="flex flex-col">
                 {/* Header with Image and Basic Info */}
                 <div className="relative h-32 w-full">
-                    <img
-                        src={bar.image}
+                    {bar.favoritePicture ? (<img
+                        src={bar.favoritePicture}
                         alt={bar.name}
                         className="w-full h-full object-cover"
-                    />
+                    />) : <div className="flex h-full w-full items-center justify-center bg-muted">
+                        <Beer className="h-10 w-10 text-muted-foreground/20" />
+                    </div>}
+
                     <div className="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent" />
                     <button
                         onClick={onClose}
@@ -46,10 +49,10 @@ export function MapBarCard({ bar, onClose }: MapBarCardProps) {
                                     <Star className="w-4 h-4 fill-yellow-400 text-yellow-400" />
                                     <span className="font-medium">{bar.rating}</span>
                                     <span>•</span>
-                                    <span className="truncate max-w-[150px]">{bar.specialties[0]}</span>
+                                    {/* <span className="truncate max-w-[150px]">{bar.specialties[0]}</span> */} //TODO: Replace later
                                 </div>
                             </div>
-                            {bar.happy_hour && (
+                            {bar.is_happy_hour && (
                                 <div className="bg-primary/90 text-primary-foreground px-2 py-0.5 rounded text-xs font-bold">
                                     Happy Hour
                                 </div>
@@ -77,7 +80,8 @@ export function MapBarCard({ bar, onClose }: MapBarCardProps) {
                             <span>{bar.address}</span>
                         </div>
 
-                        {/* Tags */}
+                        //TODO: Replace later
+                        {/* Tags
                         <div className="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar">
                             <Tag className="w-4 h-4 shrink-0 text-muted-foreground" />
                             <div className="flex gap-1.5">
@@ -90,7 +94,7 @@ export function MapBarCard({ bar, onClose }: MapBarCardProps) {
                                     <span className="text-xs text-muted-foreground italic">Aucun tag</span>
                                 )}
                             </div>
-                        </div>
+                        </div> */}
                     </div>
 
                     {/* Actions */}

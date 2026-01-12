@@ -12,10 +12,13 @@ export type { OpenAPIConfig } from './core/OpenAPI';
 
 export type { AdminLoginReqDto } from './models/AdminLoginReqDto';
 export type { AverageBarRatingResDto } from './models/AverageBarRatingResDto';
+export type { BarFavoriteResDto } from './models/BarFavoriteResDto';
+export type { BarFavoriteToggleResDto } from './models/BarFavoriteToggleResDto';
 export type { BarMemberResDto } from './models/BarMemberResDto';
 export type { BarMenuItemPriceResDto } from './models/BarMenuItemPriceResDto';
 export type { BarMenuItemResDto } from './models/BarMenuItemResDto';
 export type { BarResDto } from './models/BarResDto';
+export type { CreateBarFavoriteReqDto } from './models/CreateBarFavoriteReqDto';
 export type { CreateBarMemberReqDto } from './models/CreateBarMemberReqDto';
 export type { CreateBarMenuItemReqDto } from './models/CreateBarMenuItemReqDto';
 export type { CreateBarReqDto } from './models/CreateBarReqDto';
@@ -68,6 +71,7 @@ export type { UserResDto } from './models/UserResDto';
 
 export { AttachmentsService } from './services/AttachmentsService';
 export { AuthService } from './services/AuthService';
+export { BarFavoritesService } from './services/BarFavoritesService';
 export { BarMembersService } from './services/BarMembersService';
 export { BarMenuItemsService } from './services/BarMenuItemsService';
 export { BarsService } from './services/BarsService';

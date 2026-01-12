@@ -1,6 +1,5 @@
 import { useAuth } from "@/hooks/useAuth"
 import { MapComponent } from "@/components/Map"
-import bars from "@/mocks/bars_mocks"
 
 
 
@@ -17,7 +16,7 @@ export default function MapPage() {
 
     return (
         <div className="w-full h-full">
-            <MapComponent bars={bars} className="h-full w-full" />
+            <MapComponent className="h-full w-full" />
         </div>
     )
 }

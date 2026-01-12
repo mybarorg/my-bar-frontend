@@ -2,7 +2,6 @@
 /* istanbul ignore file */
 /* tslint:disable */
  
-import type { BarMemberResDto } from './BarMemberResDto';
 import type { UserResDto } from './UserResDto';
 export type BarResDto = {
     id: string;
@@ -19,6 +18,8 @@ export type BarResDto = {
     createdAt: string;
     updatedAt: string;
     favoritePicture?: string;
-    members: Array<BarMemberResDto>;
+    rating?: number;
+    is_open: boolean;
+    is_happy_hour: boolean;
 };
 

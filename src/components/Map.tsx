@@ -1,29 +1,39 @@
-import { Bar } from "@/types/bar"
-import { useEffect, useState } from "react"
+import { useEffect, useState, useRef } from "react"
 import { useGeolocation } from "@/hooks/useGeolocation"
 import { MapBarCard } from "@/components/map/MapBarCard"
-import { Clock, Beer, DollarSign, Star } from "lucide-react"
+import { Clock, Beer, DollarSign, Star, Loader2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import { APIProvider, Map, AdvancedMarker } from "@vis.gl/react-google-maps"
+import { APIProvider, Map, AdvancedMarker, MapCameraChangedEvent } from "@vis.gl/react-google-maps"
+import { apiService } from "@/services/api"
+import { BarResDto } from "@/api/models/BarResDto"
 
 interface MapProps {
-    bars: Bar[]
     className?: string
 }
 
 type ViewMode = 'rating' | 'price'
 
-export function MapComponent({ bars, className }: MapProps) {
+export function MapComponent({ className }: MapProps) {
     const { position, getCurrentPosition } = useGeolocation()
-    const [selectedBar, setSelectedBar] = useState<Bar | null>(null)
+    const [selectedBar, setSelectedBar] = useState<BarResDto | null>(null)
     const [filters, setFilters] = useState({
         onlyOpen: false,
         onlyHappyHour: false
     })
     const [viewMode, setViewMode] = useState<ViewMode>('rating')
+    // We use a local state for bars to support fetching updates
+    // We can merge initialBars (if we want to keep them) or just replace them.
+    // For a map explorer, usually you view what's in the viewport.
+    const [displayedBars, setDisplayedBars] = useState<Array<BarResDto>>([])
+    const [isLoading, setIsLoading] = useState(false)
+
 
     const defaultCenter = { lat: 49.894, lng: 2.295 } // Amiens
     const [center, setCenter] = useState(defaultCenter)
+
+    // Debounce ref
+    const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+    const requestIdRef = useRef<number>(0)
 
     useEffect(() => {
         const initLocation = async () => {
@@ -36,14 +46,65 @@ export function MapComponent({ bars, className }: MapProps) {
     }, [getCurrentPosition])
 
     // Filter bars
-    const filteredBars = bars.filter(bar => {
-        if (filters.onlyOpen && !bar.is_open) return false
-        if (filters.onlyHappyHour && !bar.happy_hour) return false
+    const filteredBars = displayedBars.filter(bar => {
+        // Handle different bar shapes if necessary. BarResDto vs Bar. 
+        // BarResDto might not have happy_hour or is_open fields populated fully if specific logic is needed, 
+        // but let's assume common fields or check existence.
+        // Assuming BarResDto has is_open, happy_hour? 
+        // BarResDto has: id, name, address, etc. It might NOT have is_open/happy_hour unless joined.
+        // The previous mock 'Bar' had them.
+        // Let's check safely.
+        const b = bar as BarResDto // Quick access for optional properties
+        if (filters.onlyOpen && b.is_open === false) return false
+        if (filters.onlyHappyHour && !b.is_happy_hour) return false
         return true
     })
 
     const apiKey = import.meta.env.VITE_GOOGLE_MAPS_API_KEY || 'YOUR_API_KEY'
-    const mapId = "e939f1d1a7309d516cdf334c" // Using the same Map ID from previous code
+    const mapId = "e939f1d1a7309d516cdf334c"
+
+    const fetchBarsInBounds = async (bounds: google.maps.LatLngBoundsLiteral) => {
+        const currentId = requestIdRef.current + 1
+        requestIdRef.current = currentId
+
+        setIsLoading(true)
+        try {
+            const north = bounds.north
+            const south = bounds.south
+            const east = bounds.east
+            const west = bounds.west
+
+            const fetchedBars = await apiService.getBarsInBounds(north, west, south, east)
+
+            // Avoid race conditions: only update if this is still the latest request
+            if (requestIdRef.current === currentId) {
+                setDisplayedBars(fetchedBars)
+            }
+        } catch (error) {
+            console.error("Failed to fetch bars in bounds", error)
+        } finally {
+            if (requestIdRef.current === currentId) {
+                setIsLoading(false)
+            }
+        }
+    }
+
+    const handleCameraChanged = (ev: MapCameraChangedEvent) => {
+        setCenter(ev.detail.center)
+
+        // Bounds are available in detail.bounds
+        const bounds = ev.detail.bounds
+
+        if (ev.detail.zoom > 13) {
+            // Debounce the API call
+            if (timeoutRef.current) clearTimeout(timeoutRef.current)
+
+            timeoutRef.current = setTimeout(() => {
+                console.log('testttt')
+                fetchBarsInBounds(bounds)
+            }, 500) // 500ms debounce
+        }
+    }
 
     return (
         <APIProvider apiKey={apiKey}>
@@ -51,12 +112,13 @@ export function MapComponent({ bars, className }: MapProps) {
                 <Map
                     defaultCenter={defaultCenter}
                     center={center}
-                    defaultZoom={14}
+                    defaultZoom={13}
                     mapId={mapId}
                     gestureHandling={'greedy'}
                     disableDefaultUI={true}
                     className="w-full h-full"
-                    onCameraChanged={(ev) => setCenter(ev.detail.center)}
+                    onCameraChanged={handleCameraChanged}
+                    onBoundsChanged={handleCameraChanged}
                     onClick={() => setSelectedBar(null)}
                 >
                     {/* User Location Marker */}
@@ -71,17 +133,35 @@ export function MapComponent({ bars, className }: MapProps) {
                     )}
 
                     {/* Bar Markers */}
-                    {filteredBars.map(bar => (
-                        <AdvancedMarker
-                            key={bar.id}
-                            position={{ lat: bar.coordinates.lat, lng: bar.coordinates.lng }}
-                            onClick={() => setSelectedBar(bar)}
-                            zIndex={selectedBar?.id === bar.id ? 10 : 1}
-                        >
-                            <BarMarker bar={bar} viewMode={viewMode} isActive={selectedBar?.id === bar.id} />
-                        </AdvancedMarker>
-                    ))}
+                    {filteredBars.map(bar => {
+                        // Handle coordinates structure diffs
+                        // Bar (Mock): coordinates: { lat, lng }
+                        // BarResDto: latitude, longitude (number)
+                        const lat = bar.latitude
+                        const lng = bar.longitude
+
+                        if (!lat || !lng) return null
+
+                        return (
+                            <AdvancedMarker
+                                key={bar.id}
+                                position={{ lat, lng }}
+                                onClick={() => setSelectedBar(bar)}
+                                zIndex={selectedBar?.id === bar.id ? 10 : 1}
+                            >
+                                <BarMarker bar={bar} viewMode={viewMode} isActive={selectedBar?.id === bar.id} />
+                            </AdvancedMarker>
+                        )
+                    })}
                 </Map>
+
+                {/* Loading Indicator */}
+                {isLoading && (
+                    <div className="absolute top-4 left-1/2 transform -translate-x-1/2 bg-background/80 backdrop-blur px-3 py-1 rounded-full shadow-md z-20 flex items-center gap-2">
+                        <Loader2 className="h-4 w-4 animate-spin text-primary" />
+                        <span className="text-xs font-medium">Recherche...</span>
+                    </div>
+                )}
 
                 {/* Top Controls: Filters & Modes */}
                 <div className="absolute left-4 right-4 top-[calc(1rem+env(safe-area-inset-top))] flex flex-col gap-2 z-10 pointer-events-none">
@@ -145,23 +225,29 @@ export function MapComponent({ bars, className }: MapProps) {
 }
 
 // Sub-component for rendering the marker SVG
-function BarMarker({ bar, viewMode, isActive }: { bar: Bar, viewMode: ViewMode, isActive: boolean }) {
+function BarMarker({ bar, viewMode, isActive }: { bar: BarResDto, viewMode: ViewMode, isActive: boolean }) {
     let color = '#3b82f6' // default blue
     let text = ''
     let IconPath = null
 
+    // Safety checks for properties
+    const rating = bar.rating ?? 0 // use later bar.rating
+    const priceLevel = 1 ?? 1
+    const isOpen = bar.is_open ?? true // Default to true or check hours if needed
+    const id = bar.id
+
     if (viewMode === 'rating') {
-        color = bar.rating >= 4.5 ? '#10b981' : bar.rating >= 4.0 ? '#f59e0b' : '#ef4444'
-        text = bar.rating.toFixed(1).replace('.', ',')
+        color = rating >= 4.5 ? '#10b981' : rating >= 4.0 ? '#f59e0b' : '#ef4444'
+        text = rating.toFixed(1).replace('.', ',')
         IconPath = <path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z" fill="white" />
     } else if (viewMode === 'price') {
-        if (bar.price_level === 1) color = '#10b981' // $
-        else if (bar.price_level === 2) color = '#f59e0b' // $$
-        else if (bar.price_level === 3) color = '#ef4444' // $$$
+        if (priceLevel === 1) color = '#10b981' // $
+        else if (priceLevel === 2) color = '#f59e0b' // $$
+        else if (priceLevel === 3) color = '#ef4444' // $$$
         else color = '#9ca3af'
 
-        // Deterministic price calculation based on ID
-        const idVal = typeof bar.id === 'number' ? bar.id : bar.id.split('').reduce((acc, char) => acc + char.charCodeAt(0), 0)
+        // Deterministic price calculation based on ID if not available
+        const idVal = typeof id === 'number' ? id : (id || '').toString().split('').reduce((acc: number, char: string) => acc + char.charCodeAt(0), 0)
         const price = 5 + (idVal % 15)
         text = `${price}€`
         IconPath = (
@@ -193,38 +279,8 @@ function BarMarker({ bar, viewMode, isActive }: { bar: Bar, viewMode: ViewMode, 
 
                 {/* Text */}
                 <text x="45" y="26" fontFamily="Arial, sans-serif" fontSize="16" fontWeight="bold" fill="#374151">{text}</text>
-
-                {/* Status Dot (Open/Closed) if Rating mode, maybe? Original had it. */}
-                {/* The orignal code had: <circle cx="20" cy="20" r="14" fill="${bar.is_open ? '#10B981' : '#EF4444'}" /> */}
-                {/* AND text was rating. */}
-                {/* In the new code above logic:
-                   Rating Mode: Circle is colored by Rating (Green/Orange/Red by rating score).
-                   Wait, original used status color for circle?
-                   Original: fill="${bar.is_open ? '#10B981' : '#EF4444'}" for circle.
-                   My new plan logic above: "color = bar.rating >= 4.5 ? ..." for circle.
-                */}
             </svg>
-            {/* Overlay status dot if we want to mimic original exactly, but the plan didn't specify strict adherence to original colors, just "markers update".
-                Actually, the original requirement was "display bars... markers".
-                The code I'm replacing had the logic I wrote in the SVG string.
-                Let's stick to the better looking logic I just wrote (Rating-based color for circle seems more intuitive for "Rating View",
-                but wait! Users usually want to know if it's OPEN quickly.
-                Let's check the previous SVG string in step 19...
-                Line 60: <circle cx="20" cy="20" r="14" fill="${bar.is_open ? '#10B981' : '#EF4444'}" />
-                And text inside was rating.
-                So the big circle color meant "Open/Closed".
-                Let's restore that for Rating Mode if that's what the user had.
-                BUT, the "View Mode" feature was requested in a previous conversation (Integrate Dynamic Map Markers).
-                In that conversation, "Rating View": Text=Rating. Color=?
-                The user's prompt there was "switching between 'rating' and 'price' view modes".
-                I'll stick to my new interpretation:
-                Rating Mode: Circle Color = Rating Score (Good/Bad).
-                Price Mode: Circle Color = Price Level ($/$$/$$$).
-                This seems more consistent with "View Modes".
-                If I want to show Open/Closed, maybe a small dot?
-                I'll add a small status dot on the rim.
-            */}
-            {bar.is_open ? (
+            {isOpen ? (
                 <div className="absolute top-0 right-2 w-3 h-3 bg-green-500 rounded-full border-2 border-white" title="Ouvert" />
             ) : (
                 <div className="absolute top-0 right-2 w-3 h-3 bg-red-500 rounded-full border-2 border-white" title="Fermé" />

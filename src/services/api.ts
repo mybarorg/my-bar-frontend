@@ -207,6 +207,20 @@ class ApiService {
           throw error
       }
   }
+
+  async getBarsInBounds(north: number, west: number, south: number, east: number): Promise<BarResDto[]> {
+      try {
+          return await this.barsService.barControllerFindBarsInBoundsV1({
+              northLat: north,
+              westLng: west,
+              southLat: south,
+              eastLng: east
+          })
+      } catch (error) {
+          console.error("Erreur lors de la récupération des bars par zone:", error)
+          throw error
+      }
+  }
 }
 
 export const apiService = new ApiService()
