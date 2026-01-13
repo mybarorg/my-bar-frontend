@@ -45,11 +45,21 @@ export class MenuCategoriesService {
         page = 1,
         q,
         order,
+        isEatable,
+        isDrinkable,
+        isMood,
+        isCustom,
+        hasIcon,
     }: {
         limit?: number,
         page?: number,
         q?: string,
         order?: Order,
+        isEatable?: boolean,
+        isDrinkable?: boolean,
+        isMood?: boolean,
+        isCustom?: boolean,
+        hasIcon?: boolean,
     }): CancelablePromise<OffsetPaginatedDto> {
         return this.httpRequest.request({
             method: 'GET',
@@ -59,6 +69,11 @@ export class MenuCategoriesService {
                 'page': page,
                 'q': q,
                 'order': order,
+                'is_eatable': isEatable,
+                'is_drinkable': isDrinkable,
+                'is_mood': isMood,
+                'is_custom': isCustom,
+                'has_icon': hasIcon,
             },
         });
     }

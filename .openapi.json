@@ -4236,6 +4236,36 @@
             "required": false,
             "in": "query",
             "schema": { "$ref": "#/components/schemas/Order" }
+          },
+          {
+            "name": "is_eatable",
+            "required": false,
+            "in": "query",
+            "schema": { "type": "boolean" }
+          },
+          {
+            "name": "is_drinkable",
+            "required": false,
+            "in": "query",
+            "schema": { "type": "boolean" }
+          },
+          {
+            "name": "is_mood",
+            "required": false,
+            "in": "query",
+            "schema": { "type": "boolean" }
+          },
+          {
+            "name": "is_custom",
+            "required": false,
+            "in": "query",
+            "schema": { "type": "boolean" }
+          },
+          {
+            "name": "has_icon",
+            "required": false,
+            "in": "query",
+            "schema": { "type": "boolean" }
           }
         ],
         "responses": {
