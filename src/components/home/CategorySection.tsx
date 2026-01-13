@@ -6,7 +6,7 @@ export function CategorySection() {
       id: "beers",
       label: "Bières",
       image:
-        "https://images.unsplash.com/photo-1535958636474-b021ee8876a3?q=80&w=2070&auto=format&fit=crop",
+        "https://images.unsplash.com/photo-1567696911980-2eed69a46042?q=80&w=1974&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
     },
     {
       id: "dancing",
@@ -15,10 +15,10 @@ export function CategorySection() {
         "https://images.unsplash.com/photo-1566737236500-c8ac43014a67?q=80&w=1740&auto=format&fit=crop",
     },
     {
-      id: "games",
-      label: "Jeux",
+      id: "sports",
+      label: "Sports",
       image:
-        "https://images.unsplash.com/photo-1605806616949-1e87b487bc2a?q=80&w=1887&auto=format&fit=crop",
+        "https://images.unsplash.com/photo-1709131121957-87cb1a693e82?q=80&w=1171&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
     },
   ]
 
