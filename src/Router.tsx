@@ -4,10 +4,10 @@ import Login from "./pages/Login"
 import Register from "./pages/Register"
 import NotMatch from "./pages/NotMatch"
 import { AppLayout } from "./components/app-layout"
-import OnBoarding from "./pages/OnBoarding"
+import OnboardingPage from "./pages/OnboardingPage"
 import Home from "./pages/Home"
 import MapPage from "./pages/MapPage"
-import Menu from "./pages/Menu"
+import ProfilePage from "./pages/ProfilePage"
 import SearchPage from "./pages/SearchPage"
 import BarPage from "./pages/BarPage"
 import ReviewsPage from "./pages/ReviewsPage"
@@ -18,14 +18,13 @@ import MyBarsPage from "./pages/MyBarsPage"
 import BarManagementPage from "./pages/BarManagementPage"
 import MyEventsPage from "./pages/MyEventsPage"
 
-
 export default function Router() {
   return (
     <Routes>
       {/* Routes publiques */}
       <Route path="/login" element={<Login />} />
       <Route path="/register" element={<Register />} />
-      <Route path="/onboarding" element={<OnBoarding />} />
+      <Route path="/onboarding" element={<OnboardingPage />} />
 
       <Route path="/map" element={<MapPage />} />
       <Route path="/bar/:id" element={<BarPage />} />
@@ -37,12 +36,40 @@ export default function Router() {
         <Route path="/events" element={<EventsPage />} />
         <Route path="/" element={<Home />} />
         <Route path="/search" element={<SearchPage />} />
-        <Route path="/my-bars" element={<ProtectedRoute><MyBarsPage /></ProtectedRoute>} />
-        <Route path="/my-events" element={<ProtectedRoute><MyEventsPage /></ProtectedRoute>} />
-        <Route path="/my-bars/:barId/manage" element={<ProtectedRoute><BarManagementPage /></ProtectedRoute>} />
+        <Route
+          path="/my-bars"
+          element={
+            <ProtectedRoute>
+              <MyBarsPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/my-events"
+          element={
+            <ProtectedRoute>
+              <MyEventsPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/my-bars/:barId/manage"
+          element={
+            <ProtectedRoute>
+              <BarManagementPage />
+            </ProtectedRoute>
+          }
+        />
       </Route>
       <Route element={<AppLayout />}>
-        <Route path="/profile" element={<ProtectedRoute><Menu /></ProtectedRoute>} />
+        <Route
+          path="/profile"
+          element={
+            <ProtectedRoute>
+              <ProfilePage />
+            </ProtectedRoute>
+          }
+        />
       </Route>
       <Route path="*" element={<NotMatch />} />
     </Routes>

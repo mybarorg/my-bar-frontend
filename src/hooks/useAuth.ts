@@ -12,7 +12,7 @@ export function useAuth() {
     throw new Error("useAuth doit être utilisé dans un AuthProvider")
   }
 
-  const { user, isAuthenticated, login, logout } = context
+  const { user, isAuthenticated, login, logout, refreshProfile } = context
   const [isLoading, setIsLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
@@ -117,6 +117,7 @@ export function useAuth() {
     register: handleRegister,
     loginWithGoogle: handleGoogleLogin,
     logout: handleLogout,
+    refreshProfile,
     clearError,
   }
 }

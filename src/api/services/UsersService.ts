@@ -6,6 +6,7 @@ import type { CreateUserReqDto } from '../models/CreateUserReqDto';
 import type { CursorPaginatedDto } from '../models/CursorPaginatedDto';
 import type { OffsetPaginatedDto } from '../models/OffsetPaginatedDto';
 import type { Order } from '../models/Order';
+import type { UpdateOnboardingStatusReqDto } from '../models/UpdateOnboardingStatusReqDto';
 import type { UpdateUserReqDto } from '../models/UpdateUserReqDto';
 import type { UserResDto } from '../models/UserResDto';
 import type { CancelablePromise } from '../core/CancelablePromise';
@@ -215,6 +216,31 @@ export class UsersService {
         return this.httpRequest.request({
             method: 'POST',
             url: '/api/v1/users/me/change-password',
+            errors: {
+                400: `Bad Request`,
+                401: `Unauthorized`,
+                403: `Forbidden`,
+                404: `Not Found`,
+                422: `Unprocessable Entity`,
+                500: `Internal Server Error`,
+            },
+        });
+    }
+    /**
+     * Update onboarding status
+     * @returns any OK
+     * @throws ApiError
+     */
+    public userControllerUpdateOnboardingStatusV1({
+        requestBody,
+    }: {
+        requestBody: UpdateOnboardingStatusReqDto,
+    }): CancelablePromise<any> {
+        return this.httpRequest.request({
+            method: 'PATCH',
+            url: '/api/v1/users/me/onboarding',
+            body: requestBody,
+            mediaType: 'application/json',
             errors: {
                 400: `Bad Request`,
                 401: `Unauthorized`,

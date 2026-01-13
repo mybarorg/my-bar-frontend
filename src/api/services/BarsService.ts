@@ -7,6 +7,7 @@ import type { CreateBarReqDto } from '../models/CreateBarReqDto';
 import type { CursorPaginatedDto } from '../models/CursorPaginatedDto';
 import type { OffsetPaginatedDto } from '../models/OffsetPaginatedDto';
 import type { Order } from '../models/Order';
+import type { ScheduleResDto } from '../models/ScheduleResDto';
 import type { UpdateBarReqDto } from '../models/UpdateBarReqDto';
 import type { CancelablePromise } from '../core/CancelablePromise';
 import type { BaseHttpRequest } from '../core/BaseHttpRequest';
@@ -74,19 +75,27 @@ export class BarsService {
     }
     /**
      * List bars
-     * @returns any OK
+     * @returns any Paginated list of BarResDto
      * @throws ApiError
      */
     public barControllerFindAllBarsV1({
+        isNearToMe,
+        recommended,
         limit = 10,
         page = 1,
         q,
         order,
+        userPositionLat,
+        userPositionLong,
     }: {
+        isNearToMe: boolean,
+        recommended: boolean,
         limit?: number,
         page?: number,
         q?: string,
         order?: Order,
+        userPositionLat?: number,
+        userPositionLong?: number,
     }): CancelablePromise<OffsetPaginatedDto> {
         return this.httpRequest.request({
             method: 'GET',
@@ -96,32 +105,36 @@ export class BarsService {
                 'page': page,
                 'q': q,
                 'order': order,
-            },
-            errors: {
-                400: `Bad Request`,
-                401: `Unauthorized`,
-                403: `Forbidden`,
-                404: `Not Found`,
-                422: `Unprocessable Entity`,
-                500: `Internal Server Error`,
+                'is_near_to_me': isNearToMe,
+                'user_position_lat': userPositionLat,
+                'user_position_long': userPositionLong,
+                'recommended': recommended,
             },
         });
     }
     /**
-     * Load more users
-     * @returns any OK
+     * Load more bars
+     * @returns any Paginated list of BarResDto
      * @throws ApiError
      */
     public barControllerLoadMoreBarV1({
+        isNearToMe,
+        recommended,
         afterCursor,
         beforeCursor,
         limit = 10,
         q,
+        userPositionLat,
+        userPositionLong,
     }: {
+        isNearToMe: boolean,
+        recommended: boolean,
         afterCursor?: string,
         beforeCursor?: string,
         limit?: number,
         q?: string,
+        userPositionLat?: number,
+        userPositionLong?: number,
     }): CancelablePromise<CursorPaginatedDto> {
         return this.httpRequest.request({
             method: 'GET',
@@ -131,20 +144,16 @@ export class BarsService {
                 'beforeCursor': beforeCursor,
                 'limit': limit,
                 'q': q,
-            },
-            errors: {
-                400: `Bad Request`,
-                401: `Unauthorized`,
-                403: `Forbidden`,
-                404: `Not Found`,
-                422: `Unprocessable Entity`,
-                500: `Internal Server Error`,
+                'is_near_to_me': isNearToMe,
+                'user_position_lat': userPositionLat,
+                'user_position_long': userPositionLong,
+                'recommended': recommended,
             },
         });
     }
     /**
      * Find bars within geographic bounds
-     * @returns BarResDto OK
+     * @returns BarResDto
      * @throws ApiError
      */
     public barControllerFindBarsInBoundsV1({
@@ -169,7 +178,7 @@ export class BarsService {
          * Longitude du coin inférieur droit (est)
          */
         eastLng: number,
-    }): CancelablePromise<BarResDto> {
+    }): CancelablePromise<Array<BarResDto>> {
         return this.httpRequest.request({
             method: 'GET',
             url: '/api/v1/bars/bounds',
@@ -179,19 +188,11 @@ export class BarsService {
                 'southLat': southLat,
                 'eastLng': eastLng,
             },
-            errors: {
-                400: `Bad Request`,
-                401: `Unauthorized`,
-                403: `Forbidden`,
-                404: `Not Found`,
-                422: `Unprocessable Entity`,
-                500: `Internal Server Error`,
-            },
         });
     }
     /**
      * Find bar by id
-     * @returns BarResDto OK
+     * @returns BarResDto
      * @throws ApiError
      */
     public barControllerFindBarV1({
@@ -204,14 +205,6 @@ export class BarsService {
             url: '/api/v1/bars/{id}',
             path: {
                 'id': id,
-            },
-            errors: {
-                400: `Bad Request`,
-                401: `Unauthorized`,
-                403: `Forbidden`,
-                404: `Not Found`,
-                422: `Unprocessable Entity`,
-                500: `Internal Server Error`,
             },
         });
     }
@@ -267,6 +260,24 @@ export class BarsService {
                 403: `Forbidden`,
                 404: `Not Found`,
                 500: `Internal Server Error`,
+            },
+        });
+    }
+    /**
+     * Get weekly opening hours for a bar
+     * @returns ScheduleResDto
+     * @throws ApiError
+     */
+    public barControllerGetWeeklySchedulesV1({
+        id,
+    }: {
+        id: string,
+    }): CancelablePromise<Array<ScheduleResDto>> {
+        return this.httpRequest.request({
+            method: 'GET',
+            url: '/api/v1/bars/{id}/schedules',
+            path: {
+                'id': id,
             },
         });
     }

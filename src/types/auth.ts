@@ -6,4 +6,5 @@ export interface AuthContextType {
   isLoading: boolean
   login: (userData: UserResDto) => void
   logout: () => void
+  refreshProfile: () => Promise<void>
 }

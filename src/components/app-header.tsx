@@ -94,49 +94,47 @@ export function AppHeader() {
             </nav>
           </div>
           <nav className="flex gap-1">
-            {
-              isAuthenticated ? (
-                <DropdownMenu>
-                  <DropdownMenuTrigger asChild>
-                    <Button
-                      variant="ghost"
-                      className="relative h-8 w-8 rounded-full cursor-pointer ml-2"
-                    >
-                      <Avatar className="h-8 w-8">
-                        <AvatarFallback className="rounded-lg">
-                          {user?.username?.charAt(0).toUpperCase()}
-                        </AvatarFallback>
-                      </Avatar>
-                    </Button>
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent className="w-56" align="end" forceMount>
-                    <DropdownMenuLabel className="font-normal">
-                      <div className="flex flex-col space-y-1">
-                        <p className="text-sm font-medium leading-none">
-                          {user?.username || "Utilisateur"}
-                        </p>
-                        <p className="text-xs leading-none text-muted-foreground">
-                          Connecté
-                        </p>
-                      </div>
-                    </DropdownMenuLabel>
-                    <DropdownMenuSeparator />
-                    <DropdownMenuItem onClick={logout} className="cursor-pointer">
-                      <LogOut className="mr-2 h-4 w-4" />
-                      <span>Se déconnecter</span>
-                    </DropdownMenuItem>
-                  </DropdownMenuContent>
-                </DropdownMenu>
-              ) : (
-                <Button
-                  className="relative h-8 cursor-pointer ml-2"
-                  onClick={() => navigate("/login")}
-                >
-                  <LogIn className="mr-2 h-4 w-4" />
-                  <span>Se connecter</span>
-                </Button>
-              )
-            }
+            {isAuthenticated ? (
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button
+                    variant="ghost"
+                    className="relative h-8 w-8 rounded-full cursor-pointer ml-2"
+                  >
+                    <Avatar className="h-8 w-8">
+                      <AvatarFallback className="rounded-lg">
+                        {user?.username?.charAt(0).toUpperCase()}
+                      </AvatarFallback>
+                    </Avatar>
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent className="w-56" align="end" forceMount>
+                  <DropdownMenuLabel className="font-normal">
+                    <div className="flex flex-col space-y-1">
+                      <p className="text-sm font-medium leading-none">
+                        {user?.username || "Utilisateur"}
+                      </p>
+                      <p className="text-xs leading-none text-muted-foreground">
+                        Connecté
+                      </p>
+                    </div>
+                  </DropdownMenuLabel>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem onClick={logout} className="cursor-pointer">
+                    <LogOut className="mr-2 h-4 w-4" />
+                    <span>Se déconnecter</span>
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            ) : (
+              <Button
+                className="relative h-8 cursor-pointer ml-2"
+                onClick={() => navigate("/login")}
+              >
+                <LogIn className="mr-2 h-4 w-4" />
+                <span>Se connecter</span>
+              </Button>
+            )}
           </nav>
         </div>
       </div>

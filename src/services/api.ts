@@ -1,32 +1,32 @@
 import { apiUrl } from "@/config/app"
-import { AuthService } from "@/api/services/AuthService"
-import { UsersService } from "@/api/services/UsersService"
-import { AxiosHttpRequest } from "@/api/core/AxiosHttpRequest"
 import { LoginReqDto } from "@/api/models/LoginReqDto"
 import { LoginResDto } from "@/api/models/LoginResDto"
 import { RefreshResDto } from "@/api/models/RefreshResDto"
 import { RegisterReqDto } from "@/api/models/RegisterReqDto"
 import { UserResDto } from "@/api/models/UserResDto"
-import { UserEventsService } from "@/api/services/UserEventsService"
-import { UserEventResDto } from "@/api/models/UserEventResDto"
+import { OpenAPI } from "@/api"
 import { AuthTokenService } from "./auth-token"
 import { AxiosInterceptor } from "./axios-interceptor"
-import { OpenAPI } from "@/api"
+import { ApiClient } from "@/api/ApiClient"
+import { AxiosHttpRequest } from "@/api/core/AxiosHttpRequest"
 
-class ApiService {
-  private authService: AuthService
-  private usersService: UsersService
-  private userEventsService: UserEventsService
+export interface Attachment {
+  id: string
+  publicUrl: string
+  isFavorite: boolean
+  objectTypeName: string
+  objectId: string
+}
 
+class ApiService extends ApiClient {
   constructor() {
-    const config = {
-      ...OpenAPI,
-      BASE: apiUrl,
-    }
-    const httpRequest = new AxiosHttpRequest(config)
-    this.authService = new AuthService(httpRequest)
-    this.usersService = new UsersService(httpRequest)
-    this.userEventsService = new UserEventsService(httpRequest)
+    super(
+      {
+        ...OpenAPI,
+        BASE: apiUrl,
+      },
+      AxiosHttpRequest
+    )
 
     // Initialiser le token au démarrage
     AuthTokenService.initializeToken()
@@ -37,7 +37,7 @@ class ApiService {
 
   async login(credentials: LoginReqDto): Promise<LoginResDto> {
     try {
-      const response = await this.authService.authControllerSignInV1({
+      const response = await this.auth.authControllerSignInV1({
         requestBody: credentials,
       })
 
@@ -53,7 +53,7 @@ class ApiService {
 
   async getCurrentUser(): Promise<UserResDto> {
     try {
-      const user = await this.usersService.userControllerGetCurrentUserV1()
+      const user = await this.users.userControllerGetCurrentUserV1()
       return user
     } catch (error) {
       console.error(
@@ -66,7 +66,7 @@ class ApiService {
 
   async register(userData: RegisterReqDto): Promise<void> {
     try {
-      await this.authService.authControllerRegisterV1({
+      await this.auth.authControllerRegisterV1({
         requestBody: userData,
       })
     } catch (error) {
@@ -77,7 +77,7 @@ class ApiService {
 
   async logout(): Promise<void> {
     try {
-      await this.authService.authControllerLogoutV1()
+      await this.auth.authControllerLogoutV1()
     } catch (error) {
       console.error("Erreur lors de la déconnexion:", error)
       // On continue même si la déconnexion échoue côté serveur
@@ -89,7 +89,7 @@ class ApiService {
 
   async refreshToken(refreshToken: string): Promise<RefreshResDto> {
     try {
-      const response = await this.authService.authControllerRefreshV1({
+      const response = await this.auth.authControllerRefreshV1({
         requestBody: { refreshToken },
       })
 
@@ -107,7 +107,7 @@ class ApiService {
 
   async loginWithGoogle(googleToken: string): Promise<LoginResDto> {
     try {
-      const response = await this.authService.authControllerSignInWithGoogleV1({
+      const response = await this.auth.authControllerSignInWithGoogleV1({
         requestBody: { googleToken },
       })
 
@@ -119,24 +119,6 @@ class ApiService {
       console.log("error", JSON.stringify(error, null, 2))
       console.error("Erreur lors de la connexion avec Google:", error)
       throw new Error("Échec de la connexion avec Google")
-    }
-  }
-
-  async getMyEvents(): Promise<UserEventResDto[]> {
-    try {
-      return await this.userEventsService.userEventControllerGetMyEventsV1()
-    } catch (error) {
-      console.error("Erreur lors de la récupération des événements:", error)
-      throw error // Let the caller handle UI feedback or rethrow
-    }
-  }
-
-  async countMyUpcomingEvents(): Promise<number> {
-    try {
-      return await this.userEventsService.userEventControllerCountUpcomingV1()
-    } catch (error) {
-      console.error("Erreur lors du comptage des événements:", error)
-      return 0
     }
   }
 }

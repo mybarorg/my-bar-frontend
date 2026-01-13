@@ -74,25 +74,25 @@ export function useGeolocation() {
       // Vérifier les permissions d'abord (without calling the state-setting version if we can help it, but here we reuse the stable one)
       // Note: we can't easily access the latest checkPermissions from here if it's memoized without adding it to deps
       // But checkPermissions has no deps, so it's fine.
-      
+
       // However, to avoid circular deps if we had any, we could just call Geolocation directly, but let's trust the logic.
       // Since checkPermissions is [] dep, we can include it.
-      
+
       const permissions = await Geolocation.checkPermissions()
       const hasPermission = permissions.location === "granted"
 
       if (!hasPermission) {
         if (Capacitor.isNativePlatform()) {
-             const req = await Geolocation.requestPermissions()
-             if (req.location !== 'granted') {
-                 setState(prev => ({
-                    ...prev,
-                    loading: false,
-                    error: "Permissions de géolocalisation refusées",
-                    permissionStatus: 'denied'
-                  }))
-                  return null
-             }
+          const req = await Geolocation.requestPermissions()
+          if (req.location !== "granted") {
+            setState(prev => ({
+              ...prev,
+              loading: false,
+              error: "Permissions de géolocalisation refusées",
+              permissionStatus: "denied",
+            }))
+            return null
+          }
         }
       }
 
@@ -114,7 +114,7 @@ export function useGeolocation() {
         position: newPosition,
         loading: false,
         error: null,
-        permissionStatus: 'granted'
+        permissionStatus: "granted",
       }))
 
       return newPosition
@@ -142,32 +142,35 @@ export function useGeolocation() {
     }
   }, [])
 
-  const watchPosition = useCallback((callback: (position: Position) => void) => {
-    return Geolocation.watchPosition(
-      {
-        enableHighAccuracy: true,
-        timeout: 10000,
-        maximumAge: 300000,
-      },
-      (position, error) => {
-        if (error) {
-          console.error("Erreur de surveillance de position:", error)
-          return
-        }
-
-        if (position) {
-          const newPosition: Position = {
-            latitude: position.coords.latitude,
-            longitude: position.coords.longitude,
-            accuracy: position.coords.accuracy,
-            timestamp: position.timestamp,
+  const watchPosition = useCallback(
+    (callback: (position: Position) => void) => {
+      return Geolocation.watchPosition(
+        {
+          enableHighAccuracy: true,
+          timeout: 10000,
+          maximumAge: 300000,
+        },
+        (position, error) => {
+          if (error) {
+            console.error("Erreur de surveillance de position:", error)
+            return
           }
-          setState(prev => ({ ...prev, position: newPosition }))
-          callback(newPosition)
+
+          if (position) {
+            const newPosition: Position = {
+              latitude: position.coords.latitude,
+              longitude: position.coords.longitude,
+              accuracy: position.coords.accuracy,
+              timestamp: position.timestamp,
+            }
+            setState(prev => ({ ...prev, position: newPosition }))
+            callback(newPosition)
+          }
         }
-      }
-    )
-  }, [])
+      )
+    },
+    []
+  )
 
   const clearWatch = (watchId: string) => {
     Geolocation.clearWatch({ id: watchId })

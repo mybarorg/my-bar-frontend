@@ -2,7 +2,6 @@
 /* istanbul ignore file */
 /* tslint:disable */
  
-import type { BarMemberResDto } from './BarMemberResDto';
 import type { UserResDto } from './UserResDto';
 export type BarResDto = {
     id: string;
@@ -15,9 +14,15 @@ export type BarResDto = {
     longitude?: number;
     phone?: string;
     email: string;
+    website?: string;
     owner: UserResDto;
     createdAt: string;
     updatedAt: string;
-    members: Array<BarMemberResDto>;
+    favoritePicture?: string;
+    rating?: number;
+    is_open: boolean;
+    is_happy_hour: boolean;
+    favorites: Array<string>;
+    price_level?: number;
 };
 
