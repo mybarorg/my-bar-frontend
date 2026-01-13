@@ -19,23 +19,15 @@ export class BarsService {
      * @throws ApiError
      */
     public barControllerGetCurrentBarV1({
-        isNearToMe,
-        recommended,
         afterCursor,
         beforeCursor,
         limit = 10,
         q,
-        userPositionLat,
-        userPositionLong,
     }: {
-        isNearToMe: boolean,
-        recommended: boolean,
         afterCursor?: string,
         beforeCursor?: string,
         limit?: number,
         q?: string,
-        userPositionLat?: number,
-        userPositionLong?: number,
     }): CancelablePromise<OffsetPaginatedDto> {
         return this.httpRequest.request({
             method: 'GET',
@@ -45,10 +37,6 @@ export class BarsService {
                 'beforeCursor': beforeCursor,
                 'limit': limit,
                 'q': q,
-                'is_near_to_me': isNearToMe,
-                'user_position_lat': userPositionLat,
-                'user_position_long': userPositionLong,
-                'recommended': recommended,
             },
             errors: {
                 400: `Bad Request`,

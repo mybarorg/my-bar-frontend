@@ -18,14 +18,16 @@ Derived from project history and configuration analysis.
 
 ### API Integration
 
-- \*\*Do NOT write manual fetchers, types.... Use the generated `ApiClient`.
+- **Do NOT write manual fetchers or types**. Use the generated `ApiClient` services and DTOs.
+- **Access Pattern**: Call services directly via the `apiService` instance (which extends `ApiClient`).
+  - Example: `await apiService.bars.barControllerFindAllBarsV1(...)`
+  - Do NOT create wrapper methods in `src/services/api.ts` (e.g., `getBars`) unless adding specific business logic (auth, transformation).
 - **Regenerate Client**: When backend DTOs change, run:
   ```bash
   npm run openapi:local
   # or
   npm run openapi:generate
   ```
-- **Services**: Encapsulate API logic in `src/api/services/` (generated) or custom wrapper services if needed.
 - **Configuration**: Centralize API URL and app config in `src/config/app.ts`.
 
 ### Component Design
