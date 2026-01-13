@@ -75,7 +75,8 @@ export default function Home() {
         if (!isAuthenticated) {
           return
         }
-        const count = await apiService.countMyUpcomingEvents()
+        const count =
+          await apiService.userEvents.userEventControllerCountUpcomingV1()
         setUpcomingCount(count)
       } catch (error) {
         console.error(error)

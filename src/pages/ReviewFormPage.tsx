@@ -26,7 +26,7 @@ export default function ReviewFormPage() {
       if (id) {
         setIsLoadingBar(true)
         try {
-          const data = await apiService.getBar(id)
+          const data = await apiService.bars.barControllerFindBarV1({ id })
           setBar(data)
         } catch (error) {
           console.error("Failed to fetch bar", error)
@@ -46,10 +46,12 @@ export default function ReviewFormPage() {
 
     setIsSubmitting(true)
     try {
-      await apiService.createRating({
-        barId: id,
-        rating,
-        comment,
+      await apiService.ratings.ratingControllerCreateV1({
+        requestBody: {
+          barId: id,
+          rating,
+          comment,
+        },
       })
       // console.log("Review submitted:", { barId: id, rating, comment })
       navigate(-1)

@@ -21,9 +21,11 @@ export function BarsHorizontalList({
   useEffect(() => {
     const fetchBars = async () => {
       try {
-        const response = await apiService.getBars({
+        const response = await apiService.bars.barControllerFindAllBarsV1({
           page: 1,
           limit: 10,
+          isNearToMe: false,
+          recommended: false,
         })
 
         // Adapter to match frontend Bar type

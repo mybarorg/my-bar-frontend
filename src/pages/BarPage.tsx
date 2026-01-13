@@ -48,19 +48,27 @@ export default function BarPage() {
       setIsLoading(true)
       try {
         // Fetch Bar Details
-        const barData = await apiService.getBar(id)
+        const barData = await apiService.bars.barControllerFindBarV1({ id })
         setBar(barData)
 
         // Fetch Ratings
         const ratingsResponse: OffsetPaginatedDto =
-          await apiService.getBarRatings(id, 1, 5)
+          await apiService.ratings.ratingControllerFindBarRatingsV1({
+            barId: id,
+            page: 1,
+            limit: 5,
+          })
 
         const fetchedRatings = ratingsResponse.data as unknown as RatingResDto[]
         setRatings(fetchedRatings)
 
         // Fetch Gallery
         try {
-          const attachments = await apiService.getAttachments("bar", id)
+          const attachments =
+            await apiService.attachments.attachmentControllerFindByObject({
+              objectTypeName: "bar",
+              objectId: id,
+            })
           if (Array.isArray(attachments)) {
             const images = attachments.map(a => a.publicUrl).filter(Boolean)
             setGallery(images)

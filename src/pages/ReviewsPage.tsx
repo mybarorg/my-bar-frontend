@@ -22,8 +22,12 @@ export default function ReviewsPage() {
       setIsLoading(true)
       try {
         const [barData, ratingsData] = await Promise.all([
-          apiService.getBar(id),
-          apiService.getBarRatings(id, 1, 50), // Fetch more reviews for this page
+          apiService.bars.barControllerFindBarV1({ id }),
+          apiService.ratings.ratingControllerFindBarRatingsV1({
+            barId: id,
+            page: 1,
+            limit: 50,
+          }), // Fetch more reviews for this page
         ])
         setBar(barData)
         setRatings(ratingsData.data as unknown as RatingResDto[])

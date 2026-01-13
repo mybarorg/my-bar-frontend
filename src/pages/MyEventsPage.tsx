@@ -22,7 +22,8 @@ export default function MyEventsPage() {
 
   const loadEvents = async () => {
     try {
-      const data = await apiService.getMyEvents()
+      const data =
+        await apiService.userEvents.userEventControllerGetMyEventsV1()
       setEvents(data)
     } catch (error) {
       console.error(error)

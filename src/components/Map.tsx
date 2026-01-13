@@ -78,11 +78,13 @@ export function MapComponent({ className }: MapProps) {
       const east = bounds.east
       const west = bounds.west
 
-      const fetchedBars = await apiService.getBarsInBounds(
-        north,
-        west,
-        south,
-        east
+      const fetchedBars = await apiService.bars.barControllerFindBarsInBoundsV1(
+        {
+          northLat: north,
+          westLng: west,
+          southLat: south,
+          eastLng: east,
+        }
       )
 
       // Avoid race conditions: only update if this is still the latest request

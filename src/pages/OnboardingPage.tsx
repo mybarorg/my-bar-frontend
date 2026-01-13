@@ -63,7 +63,9 @@ export default function OnboardingPage() {
   const finishOnboarding = async () => {
     try {
       if (isAuthenticated && !isGuest) {
-        await apiService.updateOnboardingStatus(true)
+        await apiService.users.userControllerUpdateOnboardingStatusV1({
+          requestBody: { isOnboarded: true },
+        })
         await refreshProfile()
       } else {
         await Preferences.set({ key: "isOnboarded", value: "true" })
