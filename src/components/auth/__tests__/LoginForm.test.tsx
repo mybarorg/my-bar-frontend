@@ -1,0 +1,180 @@
+import { describe, it, expect, vi, beforeEach } from "vitest"
+import { render, screen, waitFor } from "@testing-library/react"
+import userEvent from "@testing-library/user-event"
+import { LoginForm } from "../LoginForm"
+import * as useAuthModule from "@/hooks/useAuth"
+
+// Mock du hook useAuth
+const mockLogin = vi.fn()
+const mockLoginWithGoogle = vi.fn()
+const mockClearError = vi.fn()
+
+vi.mock("@/hooks/useAuth", () => ({
+  useAuth: vi.fn(),
+}))
+
+// Mock du GoogleLogin component
+vi.mock("@react-oauth/google", () => ({
+  GoogleLogin: vi.fn(({ onSuccess }) => (
+    <button
+      data-testid="google-login-button"
+      onClick={() => onSuccess({ credential: "mock-google-token-web" })}
+    >
+      Google Login (Web)
+    </button>
+  )),
+}))
+
+// Mock de Capacitor
+vi.mock("@capacitor/core", () => ({
+  Capacitor: {
+    isNativePlatform: () => false,
+  },
+}))
+
+// Mock de GoogleNativeButton
+vi.mock("@/components/ui/google-native-button", () => ({
+  GoogleNativeButton: vi.fn(({ onClick, label }) => (
+    <button data-testid="google-native-button" onClick={onClick}>
+      {label}
+    </button>
+  )),
+}))
+
+describe("LoginForm", () => {
+  const mockOnSuccess = vi.fn()
+
+  beforeEach(() => {
+    vi.clearAllMocks()
+    vi.mocked(useAuthModule.useAuth).mockReturnValue({
+      user: null,
+      isAuthenticated: false,
+      login: mockLogin,
+      register: vi.fn(),
+      loginWithGoogle: mockLoginWithGoogle,
+      logout: vi.fn(),
+      refreshProfile: vi.fn(),
+      isLoading: false,
+      error: null,
+      clearError: mockClearError,
+    })
+  })
+
+  it("should render login form with all fields", () => {
+    render(<LoginForm onSuccess={mockOnSuccess} />)
+
+    expect(screen.getByLabelText(/email/i)).toBeInTheDocument()
+    expect(screen.getByLabelText(/mot de passe/i)).toBeInTheDocument()
+    expect(
+      screen.getByRole("button", { name: /se connecter/i })
+    ).toBeInTheDocument()
+  })
+
+  it("should submit form with valid credentials", async () => {
+    const user = userEvent.setup()
+    mockLogin.mockResolvedValue({})
+
+    render(<LoginForm onSuccess={mockOnSuccess} />)
+
+    const emailInput = screen.getByLabelText(/email/i)
+    const passwordInput = screen.getByLabelText(/mot de passe/i)
+
+    await user.type(emailInput, "test@example.com")
+    await user.type(passwordInput, "password123")
+
+    const submitButton = screen.getByRole("button", { name: /se connecter/i })
+    await user.click(submitButton)
+
+    await waitFor(() => {
+      expect(mockClearError).toHaveBeenCalled()
+      expect(mockLogin).toHaveBeenCalledWith({
+        email: "test@example.com",
+        password: "password123",
+      })
+      expect(mockOnSuccess).toHaveBeenCalled()
+    })
+  })
+
+  it("should display API error message", () => {
+    const errorMessage = "Identifiants invalides"
+    vi.mocked(useAuthModule.useAuth).mockReturnValue({
+      user: null,
+      isAuthenticated: false,
+      login: mockLogin,
+      register: vi.fn(),
+      loginWithGoogle: mockLoginWithGoogle,
+      logout: vi.fn(),
+      refreshProfile: vi.fn(),
+      isLoading: false,
+      error: errorMessage,
+      clearError: mockClearError,
+    })
+
+    render(<LoginForm onSuccess={mockOnSuccess} />)
+
+    expect(screen.getByText(errorMessage)).toBeInTheDocument()
+  })
+
+  it("should disable form when loading", () => {
+    vi.mocked(useAuthModule.useAuth).mockReturnValue({
+      user: null,
+      isAuthenticated: false,
+      login: mockLogin,
+      register: vi.fn(),
+      loginWithGoogle: mockLoginWithGoogle,
+      logout: vi.fn(),
+      refreshProfile: vi.fn(),
+      isLoading: true,
+      error: null,
+      clearError: mockClearError,
+    })
+
+    render(<LoginForm onSuccess={mockOnSuccess} />)
+
+    const emailInput = screen.getByLabelText(/email/i)
+    const passwordInput = screen.getByLabelText(/mot de passe/i)
+    const submitButton = screen.getByRole("button", {
+      name: /connexion\.\.\./i,
+    })
+
+    expect(emailInput).toBeDisabled()
+    expect(passwordInput).toBeDisabled()
+    expect(submitButton).toBeDisabled()
+  })
+
+  it("should handle Google login on web", async () => {
+    const user = userEvent.setup()
+    mockLoginWithGoogle.mockResolvedValue({})
+
+    render(<LoginForm onSuccess={mockOnSuccess} />)
+
+    const googleButton = screen.getByTestId("google-login-button")
+    await user.click(googleButton)
+
+    await waitFor(() => {
+      expect(mockLoginWithGoogle).toHaveBeenCalledWith("mock-google-token-web")
+      expect(mockOnSuccess).toHaveBeenCalled()
+    })
+  })
+
+  it("should not call onSuccess if login fails", async () => {
+    const user = userEvent.setup()
+    mockLogin.mockRejectedValue(new Error("Login failed"))
+
+    render(<LoginForm onSuccess={mockOnSuccess} />)
+
+    const emailInput = screen.getByLabelText(/email/i)
+    const passwordInput = screen.getByLabelText(/mot de passe/i)
+
+    await user.type(emailInput, "test@example.com")
+    await user.type(passwordInput, "password123")
+
+    const submitButton = screen.getByRole("button", { name: /se connecter/i })
+    await user.click(submitButton)
+
+    await waitFor(() => {
+      expect(mockLogin).toHaveBeenCalled()
+      expect(mockOnSuccess).not.toHaveBeenCalled()
+    })
+  })
+})

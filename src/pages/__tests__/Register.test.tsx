@@ -1,0 +1,290 @@
+import { describe, it, expect, vi, beforeEach } from "vitest"
+import { render, screen, waitFor } from "@testing-library/react"
+import userEvent from "@testing-library/user-event"
+import { BrowserRouter } from "react-router-dom"
+import Register from "../Register"
+import * as useAuthModule from "@/hooks/useAuth"
+
+// Mock du useNavigate
+const mockNavigate = vi.fn()
+vi.mock("react-router-dom", async () => {
+  const actual = await vi.importActual("react-router-dom")
+  return {
+    ...actual,
+    useNavigate: () => mockNavigate,
+  }
+})
+
+// Mock du hook useAuth
+const mockRegister = vi.fn()
+const mockLoginWithGoogle = vi.fn()
+const mockClearError = vi.fn()
+
+vi.mock("@/hooks/useAuth", () => ({
+  useAuth: vi.fn(),
+}))
+
+// Mock du GoogleLogin component
+vi.mock("@react-oauth/google", () => ({
+  GoogleLogin: vi.fn(({ onSuccess }) => (
+    <button
+      data-testid="google-login-button"
+      onClick={() => onSuccess({ credential: "mock-google-token-web" })}
+    >
+      Google Signup (Web)
+    </button>
+  )),
+}))
+
+// Mock de Capacitor
+vi.mock("@capacitor/core", () => ({
+  Capacitor: {
+    isNativePlatform: () => false,
+  },
+}))
+
+// Mock de GoogleNativeButton
+vi.mock("@/components/ui/google-native-button", () => ({
+  GoogleNativeButton: vi.fn(({ onClick, label }) => (
+    <button data-testid="google-native-button" onClick={onClick}>
+      {label}
+    </button>
+  )),
+}))
+
+describe("Register Page", () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+    vi.mocked(useAuthModule.useAuth).mockReturnValue({
+      user: null,
+      isAuthenticated: false,
+      login: vi.fn(),
+      register: mockRegister,
+      loginWithGoogle: mockLoginWithGoogle,
+      logout: vi.fn(),
+      refreshProfile: vi.fn(),
+      isLoading: false,
+      error: null,
+      clearError: mockClearError,
+    })
+  })
+
+  it("should render registration form with all fields", () => {
+    render(
+      <BrowserRouter>
+        <Register />
+      </BrowserRouter>
+    )
+
+    expect(screen.getByLabelText(/nom d'utilisateur/i)).toBeInTheDocument()
+    expect(screen.getByLabelText(/^email/i)).toBeInTheDocument()
+    expect(screen.getByLabelText(/^mot de passe/i)).toBeInTheDocument()
+    expect(
+      screen.getByLabelText(/confirmer le mot de passe/i)
+    ).toBeInTheDocument()
+    expect(screen.getByLabelText(/bio/i)).toBeInTheDocument()
+    expect(
+      screen.getByRole("button", { name: /créer un compte/i })
+    ).toBeInTheDocument()
+  })
+
+  it("should submit form with valid data and navigate to login", async () => {
+    const user = userEvent.setup()
+    mockRegister.mockResolvedValue({})
+
+    render(
+      <BrowserRouter>
+        <Register />
+      </BrowserRouter>
+    )
+
+    const usernameInput = screen.getByLabelText(/nom d'utilisateur/i)
+    const emailInput = screen.getByLabelText(/^email/i)
+    const passwordInput = screen.getByLabelText(/^mot de passe/i)
+    const confirmPasswordInput = screen.getByLabelText(
+      /confirmer le mot de passe/i
+    )
+    const bioInput = screen.getByLabelText(/bio/i)
+
+    await user.type(usernameInput, "testuser")
+    await user.type(emailInput, "test@example.com")
+    await user.type(passwordInput, "password123")
+    await user.type(confirmPasswordInput, "password123")
+    await user.type(bioInput, "This is my bio")
+
+    const submitButton = screen.getByRole("button", {
+      name: /créer un compte/i,
+    })
+    await user.click(submitButton)
+
+    await waitFor(() => {
+      expect(mockClearError).toHaveBeenCalled()
+      expect(mockRegister).toHaveBeenCalledWith({
+        username: "testuser",
+        email: "test@example.com",
+        password: "password123",
+        confirmPassword: "password123",
+        bio: "This is my bio",
+      })
+      expect(mockNavigate).toHaveBeenCalledWith("/login", {
+        state: {
+          message:
+            "Inscription réussie ! Vous pouvez maintenant vous connecter.",
+        },
+      })
+    })
+  })
+
+  it("should submit form without bio (optional field)", async () => {
+    const user = userEvent.setup()
+    mockRegister.mockResolvedValue({})
+
+    render(
+      <BrowserRouter>
+        <Register />
+      </BrowserRouter>
+    )
+
+    const usernameInput = screen.getByLabelText(/nom d'utilisateur/i)
+    const emailInput = screen.getByLabelText(/^email/i)
+    const passwordInput = screen.getByLabelText(/^mot de passe/i)
+    const confirmPasswordInput = screen.getByLabelText(
+      /confirmer le mot de passe/i
+    )
+
+    await user.type(usernameInput, "testuser")
+    await user.type(emailInput, "test@example.com")
+    await user.type(passwordInput, "password123")
+    await user.type(confirmPasswordInput, "password123")
+
+    const submitButton = screen.getByRole("button", {
+      name: /créer un compte/i,
+    })
+    await user.click(submitButton)
+
+    await waitFor(() => {
+      expect(mockRegister).toHaveBeenCalledWith({
+        username: "testuser",
+        email: "test@example.com",
+        password: "password123",
+        confirmPassword: "password123",
+        bio: "",
+      })
+    })
+  })
+
+  it("should display API error message", () => {
+    const errorMessage = "L'email existe déjà"
+    vi.mocked(useAuthModule.useAuth).mockReturnValue({
+      user: null,
+      isAuthenticated: false,
+      login: vi.fn(),
+      register: mockRegister,
+      loginWithGoogle: mockLoginWithGoogle,
+      logout: vi.fn(),
+      refreshProfile: vi.fn(),
+      isLoading: false,
+      error: errorMessage,
+      clearError: mockClearError,
+    })
+
+    render(
+      <BrowserRouter>
+        <Register />
+      </BrowserRouter>
+    )
+
+    expect(screen.getByText(errorMessage)).toBeInTheDocument()
+  })
+
+  it("should disable form when loading", () => {
+    vi.mocked(useAuthModule.useAuth).mockReturnValue({
+      user: null,
+      isAuthenticated: false,
+      login: vi.fn(),
+      register: mockRegister,
+      loginWithGoogle: mockLoginWithGoogle,
+      logout: vi.fn(),
+      refreshProfile: vi.fn(),
+      isLoading: true,
+      error: null,
+      clearError: mockClearError,
+    })
+
+    render(
+      <BrowserRouter>
+        <Register />
+      </BrowserRouter>
+    )
+
+    const usernameInput = screen.getByLabelText(/nom d'utilisateur/i)
+    const emailInput = screen.getByLabelText(/^email/i)
+    const passwordInput = screen.getByLabelText(/^mot de passe/i)
+    const confirmPasswordInput = screen.getByLabelText(
+      /confirmer le mot de passe/i
+    )
+    const bioInput = screen.getByLabelText(/bio/i)
+    const submitButton = screen.getByRole("button", {
+      name: /création du compte\.\.\./i,
+    })
+
+    expect(usernameInput).toBeDisabled()
+    expect(emailInput).toBeDisabled()
+    expect(passwordInput).toBeDisabled()
+    expect(confirmPasswordInput).toBeDisabled()
+    expect(bioInput).toBeDisabled()
+    expect(submitButton).toBeDisabled()
+  })
+
+  it("should handle Google signup and navigate to home", async () => {
+    const user = userEvent.setup()
+    mockLoginWithGoogle.mockResolvedValue({})
+
+    render(
+      <BrowserRouter>
+        <Register />
+      </BrowserRouter>
+    )
+
+    const googleButton = screen.getByTestId("google-login-button")
+    await user.click(googleButton)
+
+    await waitFor(() => {
+      expect(mockLoginWithGoogle).toHaveBeenCalledWith("mock-google-token-web")
+      expect(mockNavigate).toHaveBeenCalledWith("/")
+    })
+  })
+
+  it("should not navigate if registration fails", async () => {
+    const user = userEvent.setup()
+    mockRegister.mockRejectedValue(new Error("Registration failed"))
+
+    render(
+      <BrowserRouter>
+        <Register />
+      </BrowserRouter>
+    )
+
+    const usernameInput = screen.getByLabelText(/nom d'utilisateur/i)
+    const emailInput = screen.getByLabelText(/^email/i)
+    const passwordInput = screen.getByLabelText(/^mot de passe/i)
+    const confirmPasswordInput = screen.getByLabelText(
+      /confirmer le mot de passe/i
+    )
+
+    await user.type(usernameInput, "testuser")
+    await user.type(emailInput, "test@example.com")
+    await user.type(passwordInput, "password123")
+    await user.type(confirmPasswordInput, "password123")
+
+    const submitButton = screen.getByRole("button", {
+      name: /créer un compte/i,
+    })
+    await user.click(submitButton)
+
+    await waitFor(() => {
+      expect(mockRegister).toHaveBeenCalled()
+      expect(mockNavigate).not.toHaveBeenCalled()
+    })
+  })
+})
