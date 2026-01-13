@@ -1,7 +1,7 @@
 import { Button } from "@/components/ui/button"
 import { motion } from "framer-motion"
 import { useState, useEffect } from "react"
-import { Check, Loader2 } from "lucide-react"
+import { Loader2 } from "lucide-react"
 import { apiService } from "@/services/api"
 import type { MenuCategoryResDto } from "@/api/models/MenuCategoryResDto"
 
@@ -91,26 +91,21 @@ export function DrinkPreferenceStep({ onNext }: DrinkPreferenceStepProps) {
 
       {!isLoading && !error && drinks.length > 0 && (
         <>
-          <div className="grid grid-cols-2 gap-4 flex-1 overflow-y-auto pb-4">
+          <div className="flex flex-wrap gap-2 flex-1 overflow-y-auto pb-4">
             {drinks.map(drink => (
               <motion.button
                 key={drink.id}
                 whileTap={{ scale: 0.95 }}
                 onClick={() => toggle(drink.id)}
-                className={`relative p-4 rounded-xl border-2 flex flex-col items-center justify-center space-y-2 transition-colors
+                className={`inline-flex items-center gap-2 px-4 py-2 rounded-full border transition-all
                             ${
                               selected.includes(drink.id)
-                                ? "border-primary bg-primary/5"
-                                : "border-muted bg-card hover:border-gray-300"
+                                ? "border-primary bg-primary text-primary-foreground shadow-sm"
+                                : "border-gray-300 bg-white hover:border-gray-400 hover:bg-gray-50"
                             }`}
               >
-                <span className="text-4xl">{drink.icon}</span>
-                <span className="font-medium">{drink.name}</span>
-                {selected.includes(drink.id) && (
-                  <div className="absolute top-2 right-2 bg-primary text-primary-foreground rounded-full p-0.5">
-                    <Check size={12} />
-                  </div>
-                )}
+                <span className="text-lg">{drink.icon}</span>
+                <span className="text-sm font-medium">{drink.name}</span>
               </motion.button>
             ))}
           </div>
