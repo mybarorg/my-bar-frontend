@@ -1,7 +1,8 @@
 import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
 import { motion } from "framer-motion"
 import { useState, useEffect } from "react"
-import { Loader2 } from "lucide-react"
+import { Loader2, Search } from "lucide-react"
 import { apiService } from "@/services/api"
 import type { MenuCategoryResDto } from "@/api/models/MenuCategoryResDto"
 
@@ -14,35 +15,42 @@ export function DrinkPreferenceStep({ onNext }: DrinkPreferenceStepProps) {
   const [selected, setSelected] = useState<string[]>([])
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
+  const [searchQuery, setSearchQuery] = useState("")
 
+  // Fetch categories - par défaut avec icônes, ou selon la recherche
   useEffect(() => {
     const fetchDrinks = async () => {
       try {
         setIsLoading(true)
         setError(null)
 
-        // Requête avec filtre is_drinkable=True et icon not null
+        // Si recherche, on affiche toutes les catégories (même sans icône)
+        // Sinon, on affiche uniquement celles avec icône
         const response =
           await apiService.menuCategories.menuCategoryControllerFindAllV1({
             limit: 100,
             page: 1,
-            isDrinkable: true,
             isCustom: false,
-            isEatable: false,
-            hasIcon: true,
+            hasIcon: searchQuery ? undefined : true, // Si recherche, accepte sans icône
+            q: searchQuery || undefined,
           })
 
         setDrinks(response.data as MenuCategoryResDto[])
       } catch (err) {
         console.error("Erreur lors du chargement des catégories:", err)
-        setError("Impossible de charger les catégories de boissons")
+        setError("Impossible de charger les catégories")
       } finally {
         setIsLoading(false)
       }
     }
 
-    fetchDrinks()
-  }, [])
+    // Debounce la recherche
+    const timer = setTimeout(() => {
+      fetchDrinks()
+    }, 300)
+
+    return () => clearTimeout(timer)
+  }, [searchQuery])
 
   const toggle = (id: string) => {
     setSelected(prev =>
@@ -62,12 +70,23 @@ export function DrinkPreferenceStep({ onNext }: DrinkPreferenceStepProps) {
         animate={{ opacity: 1, y: 0 }}
         className="text-center mb-6"
       >
-        <h2 className="text-2xl font-bold mb-2">Vos boissons préférées ?</h2>
+        <h2 className="text-2xl font-bold mb-2">Vos préférences</h2>
         <p className="text-muted-foreground">
-          Dites-nous ce que vous aimez boire pour personnaliser votre
-          expérience.
+          Sélectionnez vos catégories préférées ou recherchez-en d'autres
         </p>
       </motion.div>
+
+      {/* Search Bar */}
+      <div className="relative mb-4">
+        <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground w-4 h-4" />
+        <Input
+          type="text"
+          placeholder="Rechercher une catégorie..."
+          value={searchQuery}
+          onChange={e => setSearchQuery(e.target.value)}
+          className="pl-10"
+        />
+      </div>
 
       {isLoading && (
         <div className="flex-1 flex items-center justify-center">
@@ -104,7 +123,7 @@ export function DrinkPreferenceStep({ onNext }: DrinkPreferenceStepProps) {
                                 : "border-gray-300 bg-white hover:border-gray-400 hover:bg-gray-50"
                             }`}
               >
-                <span className="text-lg">{drink.icon}</span>
+                {drink.icon && <span className="text-lg">{drink.icon}</span>}
                 <span className="text-sm font-medium">{drink.name}</span>
               </motion.button>
             ))}
