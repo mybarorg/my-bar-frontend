@@ -37,8 +37,7 @@ export class MenuCategoriesService {
         });
     }
     /**
-     * Get all menu categories
-     * @returns any OK
+     * @returns any Paginated list of MenuCategoryResDto
      * @throws ApiError
      */
     public menuCategoryControllerFindAllV1({
@@ -61,19 +60,10 @@ export class MenuCategoriesService {
                 'q': q,
                 'order': order,
             },
-            errors: {
-                400: `Bad Request`,
-                401: `Unauthorized`,
-                403: `Forbidden`,
-                404: `Not Found`,
-                422: `Unprocessable Entity`,
-                500: `Internal Server Error`,
-            },
         });
     }
     /**
-     * Get menu category by id
-     * @returns MenuCategoryResDto OK
+     * @returns MenuCategoryResDto
      * @throws ApiError
      */
     public menuCategoryControllerFindOneV1({
@@ -86,14 +76,6 @@ export class MenuCategoriesService {
             url: '/api/v1/menu-categories/{id}',
             path: {
                 'id': id,
-            },
-            errors: {
-                400: `Bad Request`,
-                401: `Unauthorized`,
-                403: `Forbidden`,
-                404: `Not Found`,
-                422: `Unprocessable Entity`,
-                500: `Internal Server Error`,
             },
         });
     }

@@ -24,5 +24,6 @@ export type BarResDto = {
     is_happy_hour: boolean;
     favorites: Array<string>;
     price_level?: number;
+    distance?: number;
 };
 

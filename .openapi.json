@@ -4240,7 +4240,7 @@
         ],
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "Paginated list of MenuCategoryResDto",
             "content": {
               "application/json": {
                 "schema": {
@@ -4261,58 +4261,8 @@
                 }
               }
             }
-          },
-          "400": {
-            "description": "Bad Request",
-            "content": {
-              "application/json": {
-                "schema": { "$ref": "#/components/schemas/ErrorDto" }
-              }
-            }
-          },
-          "401": {
-            "description": "Unauthorized",
-            "content": {
-              "application/json": {
-                "schema": { "$ref": "#/components/schemas/ErrorDto" }
-              }
-            }
-          },
-          "403": {
-            "description": "Forbidden",
-            "content": {
-              "application/json": {
-                "schema": { "$ref": "#/components/schemas/ErrorDto" }
-              }
-            }
-          },
-          "404": {
-            "description": "Not Found",
-            "content": {
-              "application/json": {
-                "schema": { "$ref": "#/components/schemas/ErrorDto" }
-              }
-            }
-          },
-          "422": {
-            "description": "Unprocessable Entity",
-            "content": {
-              "application/json": {
-                "schema": { "$ref": "#/components/schemas/ErrorDto" }
-              }
-            }
-          },
-          "500": {
-            "description": "Internal Server Error",
-            "content": {
-              "application/json": {
-                "schema": { "$ref": "#/components/schemas/ErrorDto" }
-              }
-            }
           }
         },
-        "security": [{ "bearer": [] }],
-        "summary": "Get all menu categories",
         "tags": ["menu-categories"]
       }
     },
@@ -4329,65 +4279,14 @@
         ],
         "responses": {
           "200": {
-            "description": "OK",
-            "paginationType": "offset",
+            "description": "",
             "content": {
               "application/json": {
                 "schema": { "$ref": "#/components/schemas/MenuCategoryResDto" }
               }
             }
-          },
-          "400": {
-            "description": "Bad Request",
-            "content": {
-              "application/json": {
-                "schema": { "$ref": "#/components/schemas/ErrorDto" }
-              }
-            }
-          },
-          "401": {
-            "description": "Unauthorized",
-            "content": {
-              "application/json": {
-                "schema": { "$ref": "#/components/schemas/ErrorDto" }
-              }
-            }
-          },
-          "403": {
-            "description": "Forbidden",
-            "content": {
-              "application/json": {
-                "schema": { "$ref": "#/components/schemas/ErrorDto" }
-              }
-            }
-          },
-          "404": {
-            "description": "Not Found",
-            "content": {
-              "application/json": {
-                "schema": { "$ref": "#/components/schemas/ErrorDto" }
-              }
-            }
-          },
-          "422": {
-            "description": "Unprocessable Entity",
-            "content": {
-              "application/json": {
-                "schema": { "$ref": "#/components/schemas/ErrorDto" }
-              }
-            }
-          },
-          "500": {
-            "description": "Internal Server Error",
-            "content": {
-              "application/json": {
-                "schema": { "$ref": "#/components/schemas/ErrorDto" }
-              }
-            }
           }
         },
-        "security": [{ "bearer": [] }],
-        "summary": "Get menu category by id",
         "tags": ["menu-categories"]
       },
       "patch": {
@@ -7360,7 +7259,8 @@
             "type": "array",
             "items": { "type": "string" }
           },
-          "price_level": { "type": "number" }
+          "price_level": { "type": "number" },
+          "distance": { "type": "number" }
         },
         "required": [
           "id",
@@ -7595,10 +7495,11 @@
           "id": { "type": "string" },
           "name": { "type": "string" },
           "color": { "type": "string" },
+          "icon": { "type": "string" },
           "createdAt": { "format": "date-time", "type": "string" },
           "updatedAt": { "format": "date-time", "type": "string" }
         },
-        "required": ["id", "name", "color", "createdAt", "updatedAt"]
+        "required": ["id", "name", "color", "icon", "createdAt", "updatedAt"]
       },
       "UpdateMenuCategoryReqDto": {
         "type": "object",
