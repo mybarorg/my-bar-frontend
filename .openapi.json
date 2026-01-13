@@ -7347,6 +7347,7 @@
           "longitude": { "type": "number" },
           "phone": { "type": "string" },
           "email": { "type": "string" },
+          "website": { "type": "string" },
           "owner": { "$ref": "#/components/schemas/UserResDto" },
           "createdAt": { "format": "date-time", "type": "string" },
           "updatedAt": { "format": "date-time", "type": "string" },

@@ -14,6 +14,7 @@ export type BarResDto = {
     longitude?: number;
     phone?: string;
     email: string;
+    website?: string;
     owner: UserResDto;
     createdAt: string;
     updatedAt: string;
