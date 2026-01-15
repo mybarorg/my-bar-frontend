@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from "vitest"
 import { render, screen, waitFor } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
+import { BrowserRouter } from "react-router-dom"
 import ProfilePage from "../ProfilePage"
 import * as useAuthModule from "@/hooks/useAuth"
 import type { UserResDto } from "@/api/models/UserResDto"
@@ -97,6 +98,7 @@ vi.mock("@/components/ui/badge", () => ({
 vi.mock("lucide-react", () => ({
   LogOut: () => <svg data-testid="icon-logout" />,
   Mail: () => <svg data-testid="icon-mail" />,
+  Settings: () => <svg data-testid="icon-settings" />,
   Calendar: () => <svg data-testid="icon-calendar" />,
 }))
 
@@ -369,9 +371,13 @@ describe("ProfilePage", () => {
     })
 
     it("should render settings section title", () => {
-      render(<ProfilePage />)
+      render(
+        <BrowserRouter>
+          <ProfilePage />
+        </BrowserRouter>
+      )
 
-      expect(screen.getByText("Paramètres")).toBeInTheDocument()
+      expect(screen.getAllByText("Paramètres")[0]).toBeInTheDocument()
     })
 
     it("should render separator", () => {
@@ -386,6 +392,21 @@ describe("ProfilePage", () => {
       expect(screen.getByTestId("icon-mail")).toBeInTheDocument()
       expect(screen.getByTestId("icon-calendar")).toBeInTheDocument()
       expect(screen.getAllByTestId("icon-logout")).toHaveLength(2) // Icon + button icon
+    })
+
+    it("should render profile settings items", async () => {
+      render(
+        <BrowserRouter>
+          <ProfilePage />
+        </BrowserRouter>
+      )
+
+      await waitFor(() => {
+        expect(screen.getAllByText("Paramètres").length).toBeGreaterThan(0)
+        expect(
+          screen.getByText("Gérer vos préférences de l'application")
+        ).toBeInTheDocument()
+      })
     })
   })
 
