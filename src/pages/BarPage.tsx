@@ -30,6 +30,7 @@ import { BarResDto } from "@/api/models/BarResDto"
 import { RatingResDto } from "@/api/models/RatingResDto"
 import { OffsetPaginatedDto } from "@/api/models/OffsetPaginatedDto"
 import { toast } from "sonner"
+import { writeToClipboard } from "@/lib/clipboard"
 
 export default function BarPage() {
   const { id } = useParams<{ id: string }>()
@@ -143,7 +144,7 @@ export default function BarPage() {
         console.error(error)
       }
     } else {
-      // TODO: copy to clipboard the link
+      await writeToClipboard(window.location.href)
     }
   }
 
