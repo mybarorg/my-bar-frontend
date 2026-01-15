@@ -257,6 +257,11 @@ describe("Register Page", () => {
 
   it("should not navigate if registration fails", async () => {
     const user = userEvent.setup()
+    // Mock console.error pour ne pas polluer la sortie des tests
+    const consoleErrorSpy = vi
+      .spyOn(console, "error")
+      .mockImplementation(() => {})
+
     mockRegister.mockRejectedValue(new Error("Registration failed"))
 
     render(
@@ -285,6 +290,14 @@ describe("Register Page", () => {
     await waitFor(() => {
       expect(mockRegister).toHaveBeenCalled()
       expect(mockNavigate).not.toHaveBeenCalled()
+      // Optionnel : vérifier que l'erreur a bien été loggée
+      expect(consoleErrorSpy).toHaveBeenCalledWith(
+        "Erreur lors de l'inscription:",
+        expect.any(Error)
+      )
     })
+
+    // Restaurer console.error
+    consoleErrorSpy.mockRestore()
   })
 })

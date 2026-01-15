@@ -159,6 +159,11 @@ describe("LoginForm", () => {
 
   it("should not call onSuccess if login fails", async () => {
     const user = userEvent.setup()
+    // Mock console.error pour ne pas polluer la sortie des tests
+    const consoleErrorSpy = vi
+      .spyOn(console, "error")
+      .mockImplementation(() => {})
+
     mockLogin.mockRejectedValue(new Error("Login failed"))
 
     render(<LoginForm onSuccess={mockOnSuccess} />)
@@ -175,6 +180,14 @@ describe("LoginForm", () => {
     await waitFor(() => {
       expect(mockLogin).toHaveBeenCalled()
       expect(mockOnSuccess).not.toHaveBeenCalled()
+      // Optionnel : vérifier que l'erreur a bien été loggée
+      expect(consoleErrorSpy).toHaveBeenCalledWith(
+        "Erreur lors de la connexion:",
+        expect.any(Error)
+      )
     })
+
+    // Restaurer console.error
+    consoleErrorSpy.mockRestore()
   })
 })
