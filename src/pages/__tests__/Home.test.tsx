@@ -401,6 +401,68 @@ describe("Home Page", () => {
 
       expect(mockNavigate).toHaveBeenCalledWith("/events/1")
     })
+
+    it("should trigger filter click console log", async () => {
+      const user = userEvent.setup()
+      const consoleLogSpy = vi
+        .spyOn(console, "log")
+        .mockImplementation(() => {})
+
+      render(
+        <BrowserRouter>
+          <Home />
+        </BrowserRouter>
+      )
+
+      await waitFor(() => {
+        expect(screen.getByTestId("quick-filters")).toBeInTheDocument()
+      })
+
+      await user.click(screen.getByTestId("quick-filters"))
+
+      expect(consoleLogSpy).toHaveBeenCalledWith("Filter clicked:", "filter-1")
+      consoleLogSpy.mockRestore()
+    })
+
+    it("should navigate to map page when clicking 'View All' on nearby bars list", async () => {
+      const user = userEvent.setup()
+
+      render(
+        <BrowserRouter>
+          <Home />
+        </BrowserRouter>
+      )
+
+      await waitFor(() => {
+        expect(
+          screen.getByTestId("view-all-Bars à proximité")
+        ).toBeInTheDocument()
+      })
+
+      const viewAllButton = screen.getByTestId("view-all-Bars à proximité")
+      await user.click(viewAllButton)
+
+      expect(mockNavigate).toHaveBeenCalledWith("/map")
+    })
+
+    it("should navigate to event details when clicking on a secondary event card", async () => {
+      const user = userEvent.setup()
+
+      render(
+        <BrowserRouter>
+          <Home />
+        </BrowserRouter>
+      )
+
+      await waitFor(() => {
+        expect(screen.getByTestId("event-card-2")).toBeInTheDocument()
+      })
+
+      const eventCard = screen.getByTestId("event-card-2")
+      await user.click(eventCard)
+
+      expect(mockNavigate).toHaveBeenCalledWith("/events/2")
+    })
   })
 
   describe("Events Display", () => {

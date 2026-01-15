@@ -565,5 +565,79 @@ describe("MyBarsPage", () => {
         expect(screen.queryByText("ADMIN")).not.toBeInTheDocument()
       })
     })
+
+    it("should handle null data in API response", async () => {
+      vi.mocked(apiService.bars.barControllerGetCurrentBarV1).mockResolvedValue(
+        {
+          data: null,
+          pagination: {
+            total: 0,
+            limit: 100,
+            afterCursor: null,
+            beforeCursor: null,
+          },
+        } as unknown as OffsetPaginatedDto
+      )
+
+      render(
+        <BrowserRouter>
+          <MyBarsPage />
+        </BrowserRouter>
+      )
+
+      await waitFor(() => {
+        expect(screen.getByText("Aucun établissement")).toBeInTheDocument()
+      })
+    })
+  })
+
+  describe("Address Display Edge Cases", () => {
+    it("should display city only if address is missing", async () => {
+      const mockBarCityOnly: BarResDto = {
+        ...mockBars[0],
+        id: "bar-city",
+        name: "Bar City Only",
+        address: "", // Empty string instead of undefined
+        city: "Toulouse",
+      }
+      vi.mocked(apiService.bars.barControllerGetCurrentBarV1).mockReturnValue(
+        createMockApiResponse([mockBarCityOnly])
+      )
+
+      render(
+        <BrowserRouter>
+          <MyBarsPage />
+        </BrowserRouter>
+      )
+
+      await waitFor(() => {
+        expect(screen.getByText("Bar City Only")).toBeInTheDocument()
+        expect(screen.getByText("Toulouse")).toBeInTheDocument()
+      })
+    })
+
+    it("should not display address section if both address and city are missing", async () => {
+      const mockBarNoAddress: BarResDto = {
+        ...mockBars[0],
+        id: "bar-no-addr",
+        name: "Bar No Address",
+        address: "",
+        city: "",
+      }
+      vi.mocked(apiService.bars.barControllerGetCurrentBarV1).mockReturnValue(
+        createMockApiResponse([mockBarNoAddress])
+      )
+
+      render(
+        <BrowserRouter>
+          <MyBarsPage />
+        </BrowserRouter>
+      )
+
+      await waitFor(() => {
+        expect(screen.getByText("Bar No Address")).toBeInTheDocument()
+        expect(screen.queryByTestId("icon-mappin")).not.toBeInTheDocument()
+      })
+    })
   })
 })

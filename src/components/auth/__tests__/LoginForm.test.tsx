@@ -5,6 +5,7 @@ import { LoginForm } from "../LoginForm"
 import * as useAuthModule from "@/hooks/useAuth"
 
 // Mock du hook useAuth
+// Mock du hook useAuth
 const mockLogin = vi.fn()
 const mockLoginWithGoogle = vi.fn()
 const mockClearError = vi.fn()
@@ -14,21 +15,46 @@ vi.mock("@/hooks/useAuth", () => ({
 }))
 
 // Mock du GoogleLogin component
+// On expose plusieurs boutons pour simuler différents cas
 vi.mock("@react-oauth/google", () => ({
-  GoogleLogin: vi.fn(({ onSuccess }) => (
-    <button
-      data-testid="google-login-button"
-      onClick={() => onSuccess({ credential: "mock-google-token-web" })}
-    >
-      Google Login (Web)
-    </button>
-  )),
+  GoogleLogin: ({
+    onSuccess,
+    onError,
+  }: {
+    onSuccess: (res: unknown) => void
+    onError: () => void
+  }) => (
+    <div>
+      <button
+        data-testid="google-login-button"
+        onClick={() => onSuccess({ credential: "mock-google-token-web" })}
+      >
+        Google Login (Web)
+      </button>
+      <button data-testid="google-login-empty" onClick={() => onSuccess({})}>
+        Google Login (Empty)
+      </button>
+      <button data-testid="google-login-error" onClick={onError}>
+        Google Login (Error)
+      </button>
+    </div>
+  ),
 }))
+
+const mockIsNativePlatform = vi.fn().mockReturnValue(false)
 
 // Mock de Capacitor
 vi.mock("@capacitor/core", () => ({
   Capacitor: {
-    isNativePlatform: () => false,
+    isNativePlatform: () => mockIsNativePlatform(),
+  },
+}))
+
+// Mock de SocialLogin
+const mockSocialLogin = vi.fn()
+vi.mock("@capgo/capacitor-social-login", () => ({
+  SocialLogin: {
+    login: () => mockSocialLogin(),
   },
 }))
 
@@ -58,6 +84,8 @@ describe("LoginForm", () => {
       error: null,
       clearError: mockClearError,
     })
+    mockIsNativePlatform.mockReturnValue(false)
+    mockSocialLogin.mockReset()
   })
 
   it("should render login form with all fields", () => {
@@ -140,6 +168,119 @@ describe("LoginForm", () => {
     expect(emailInput).toBeDisabled()
     expect(passwordInput).toBeDisabled()
     expect(submitButton).toBeDisabled()
+  })
+
+  it("should handle missing Google credential", async () => {
+    const user = userEvent.setup()
+    const consoleErrorSpy = vi
+      .spyOn(console, "error")
+      .mockImplementation(() => {})
+
+    render(<LoginForm onSuccess={mockOnSuccess} />)
+
+    const googleButton = screen.getByTestId("google-login-empty")
+    await user.click(googleButton)
+
+    await waitFor(() => {
+      expect(mockLoginWithGoogle).not.toHaveBeenCalled()
+      expect(mockOnSuccess).not.toHaveBeenCalled()
+      expect(consoleErrorSpy).toHaveBeenCalledWith("Aucun token reçu de Google")
+    })
+
+    consoleErrorSpy.mockRestore()
+  })
+
+  it("should handle Google login error", async () => {
+    const user = userEvent.setup()
+    const consoleErrorSpy = vi
+      .spyOn(console, "error")
+      .mockImplementation(() => {})
+
+    render(<LoginForm onSuccess={mockOnSuccess} />)
+
+    const googleButton = screen.getByTestId("google-login-error")
+    await user.click(googleButton)
+
+    await waitFor(() => {
+      expect(mockLoginWithGoogle).not.toHaveBeenCalled()
+      expect(consoleErrorSpy).toHaveBeenCalledWith(
+        "Erreur lors de la connexion Google"
+      )
+    })
+
+    consoleErrorSpy.mockRestore()
+  })
+
+  it("should handle Google login exception", async () => {
+    const user = userEvent.setup()
+    const consoleErrorSpy = vi
+      .spyOn(console, "error")
+      .mockImplementation(() => {})
+
+    mockLoginWithGoogle.mockRejectedValue(new Error("Google Error"))
+
+    render(<LoginForm onSuccess={mockOnSuccess} />)
+
+    const googleButton = screen.getByTestId("google-login-button")
+    await user.click(googleButton)
+
+    await waitFor(() => {
+      expect(mockLoginWithGoogle).toHaveBeenCalled()
+      expect(consoleErrorSpy).toHaveBeenCalledWith(
+        "Erreur lors de la connexion Google:",
+        expect.any(Error)
+      )
+    })
+
+    consoleErrorSpy.mockRestore()
+  })
+
+  it("should handle native Google login success", async () => {
+    mockIsNativePlatform.mockReturnValue(true)
+    mockSocialLogin.mockResolvedValue({
+      result: { idToken: "native-token" },
+    })
+    mockLoginWithGoogle.mockResolvedValue({})
+
+    const user = userEvent.setup()
+    render(<LoginForm onSuccess={mockOnSuccess} />)
+
+    expect(screen.getByTestId("google-native-button")).toBeInTheDocument()
+
+    const googleButton = screen.getByTestId("google-native-button")
+    await user.click(googleButton)
+
+    await waitFor(() => {
+      expect(mockSocialLogin).toHaveBeenCalled()
+      expect(mockLoginWithGoogle).toHaveBeenCalledWith("native-token")
+      expect(mockOnSuccess).toHaveBeenCalled()
+    })
+  })
+
+  it("should handle native Google login error", async () => {
+    const consoleErrorSpy = vi
+      .spyOn(console, "error")
+      .mockImplementation(() => {})
+
+    mockIsNativePlatform.mockReturnValue(true)
+    mockSocialLogin.mockRejectedValue(new Error("Native Error"))
+
+    const user = userEvent.setup()
+    render(<LoginForm onSuccess={mockOnSuccess} />)
+
+    const googleButton = screen.getByTestId("google-native-button")
+    await user.click(googleButton)
+
+    await waitFor(() => {
+      expect(mockSocialLogin).toHaveBeenCalled()
+      expect(mockLoginWithGoogle).not.toHaveBeenCalled()
+      expect(consoleErrorSpy).toHaveBeenCalledWith(
+        "Erreur lors de la connexion Google:",
+        expect.any(Error)
+      )
+    })
+
+    consoleErrorSpy.mockRestore()
   })
 
   it("should handle Google login on web", async () => {
