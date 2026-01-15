@@ -66,6 +66,7 @@ Derived from project history and configuration analysis.
    ZERO TOLERANCE for any: Always use API-generated types from /api/models/.
    Type Import Pattern: Use import type for all DTO imports.
    Use ONLY API Types: Import from /api/models/BarResDto, /api/models/UserResDto, etc.
+   i Want always a type on object
    Test Framework: Vitest + Testing Library (@testing-library/react, @testing-library/user-event)
 
 CHECK IF THE CODE REQUESTED ALREADY EXISTE BEFORE DEVELOP

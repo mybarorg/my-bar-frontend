@@ -3,6 +3,8 @@ import { render, screen, waitFor } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import ProfilePage from "../ProfilePage"
 import * as useAuthModule from "@/hooks/useAuth"
+import type { UserResDto } from "@/api/models/UserResDto"
+import type { RoleResDto } from "@/api/models/RoleResDto"
 
 // Mock du hook useAuth
 const mockLogout = vi.fn()
@@ -98,7 +100,7 @@ vi.mock("lucide-react", () => ({
   Calendar: () => <svg data-testid="icon-calendar" />,
 }))
 
-const mockUser = {
+const mockUser: UserResDto = {
   id: "user-1",
   username: "John Doe",
   email: "john.doe@example.com",
@@ -106,7 +108,7 @@ const mockUser = {
   role: {
     id: "role-1",
     name: "USER",
-  },
+  } as RoleResDto,
   createdAt: "2024-01-15T10:00:00Z",
   updatedAt: "2024-01-15T10:00:00Z",
   barMembers: [],
@@ -114,7 +116,7 @@ const mockUser = {
   isOnboarded: true,
 }
 
-const mockUserWithoutBio = {
+const mockUserWithoutBio: UserResDto = {
   ...mockUser,
   bio: undefined,
 }
