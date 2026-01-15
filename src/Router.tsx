@@ -27,6 +27,7 @@ export default function Router() {
       <Route path="/onboarding" element={<OnboardingPage />} />
 
       <Route path="/map" element={<MapPage />} />
+      <Route path="/map/:barId" element={<MapPage />} />
       <Route path="/bar/:id" element={<BarPage />} />
       <Route path="/bar/:id/reviews" element={<ReviewsPage />} />
       <Route path="/bar/:id/review/new" element={<ReviewFormPage />} />

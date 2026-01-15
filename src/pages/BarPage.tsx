@@ -143,7 +143,7 @@ export default function BarPage() {
         console.error(error)
       }
     } else {
-      toast.error("Impossible de partager le bar")
+      // TODO: copy to clipboard the link
     }
   }
 
