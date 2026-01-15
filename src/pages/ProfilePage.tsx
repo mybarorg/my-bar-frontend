@@ -1,4 +1,4 @@
-import { LogOut, Mail, Calendar } from "lucide-react"
+import { LogOut, Mail, Calendar, Settings } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import {
   Card,
@@ -23,7 +23,14 @@ export type profileItemType = {
 export default function ProfilePage() {
   const { user, logout } = useAuth()
 
-  const profileItems: profileItemType[] = []
+  const profileItems: profileItemType[] = [
+    {
+      icon: Settings,
+      title: "Paramètres",
+      description: "Gérer vos préférences de l'application",
+      href: "/settings",
+    },
+  ]
 
   const formatDate = (dateString: string) => {
     return new Date(dateString).toLocaleDateString("fr-FR", {

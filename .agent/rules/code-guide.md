@@ -61,4 +61,12 @@ Derived from project history and configuration analysis.
 - **Refactoring**: When moving logic from Overlay to Page, ensure Router is updated and old components are cleaned up.
 - **New Features**: Check if a backend migration is needed (e.g., new columns like `isOnboarded`). If so, coordinate backend changes first.
 
+6. Testing Standards
+   Core Rules
+   ZERO TOLERANCE for any: Always use API-generated types from /api/models/.
+   Type Import Pattern: Use import type for all DTO imports.
+   Use ONLY API Types: Import from /api/models/BarResDto, /api/models/UserResDto, etc.
+   i Want always a type on object
+   Test Framework: Vitest + Testing Library (@testing-library/react, @testing-library/user-event)
+
 CHECK IF THE CODE REQUESTED ALREADY EXISTE BEFORE DEVELOP

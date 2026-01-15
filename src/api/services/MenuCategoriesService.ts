@@ -37,8 +37,7 @@ export class MenuCategoriesService {
         });
     }
     /**
-     * Get all menu categories
-     * @returns any OK
+     * @returns any Paginated list of MenuCategoryResDto
      * @throws ApiError
      */
     public menuCategoryControllerFindAllV1({
@@ -46,11 +45,21 @@ export class MenuCategoriesService {
         page = 1,
         q,
         order,
+        isEatable,
+        isDrinkable,
+        isMood,
+        isCustom,
+        hasIcon,
     }: {
         limit?: number,
         page?: number,
         q?: string,
         order?: Order,
+        isEatable?: boolean,
+        isDrinkable?: boolean,
+        isMood?: boolean,
+        isCustom?: boolean,
+        hasIcon?: boolean,
     }): CancelablePromise<OffsetPaginatedDto> {
         return this.httpRequest.request({
             method: 'GET',
@@ -60,20 +69,16 @@ export class MenuCategoriesService {
                 'page': page,
                 'q': q,
                 'order': order,
-            },
-            errors: {
-                400: `Bad Request`,
-                401: `Unauthorized`,
-                403: `Forbidden`,
-                404: `Not Found`,
-                422: `Unprocessable Entity`,
-                500: `Internal Server Error`,
+                'is_eatable': isEatable,
+                'is_drinkable': isDrinkable,
+                'is_mood': isMood,
+                'is_custom': isCustom,
+                'has_icon': hasIcon,
             },
         });
     }
     /**
-     * Get menu category by id
-     * @returns MenuCategoryResDto OK
+     * @returns MenuCategoryResDto
      * @throws ApiError
      */
     public menuCategoryControllerFindOneV1({
@@ -86,14 +91,6 @@ export class MenuCategoriesService {
             url: '/api/v1/menu-categories/{id}',
             path: {
                 'id': id,
-            },
-            errors: {
-                400: `Bad Request`,
-                401: `Unauthorized`,
-                403: `Forbidden`,
-                404: `Not Found`,
-                422: `Unprocessable Entity`,
-                500: `Internal Server Error`,
             },
         });
     }
