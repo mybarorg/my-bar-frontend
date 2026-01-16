@@ -9,7 +9,6 @@ import { StatusBar, Style } from "@capacitor/status-bar"
 import { Capacitor } from "@capacitor/core"
 import { PushNotifications } from "@capacitor/push-notifications"
 import { apiUrl } from "@/config/app"
-import ScrollToTop from "@/components/ScrollToTop"
 import { Toaster } from "sonner"
 
 const AppRouter =
@@ -127,7 +126,6 @@ export default function App() {
     <GoogleOAuthProvider clientId={googleClientId || ""}>
       <ThemeProvider>
         <AppRouter>
-          <ScrollToTop />
           <Router />
           <Toaster richColors />
         </AppRouter>
