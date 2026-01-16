@@ -34,21 +34,21 @@ export default function BarManagementPage() {
   const [isLoading, setIsLoading] = useState(true)
   const [activeTab, setActiveTab] = useState("dashboard")
 
-  useEffect(() => {
-    const fetchBar = async () => {
-      if (!barId) return
-      setIsLoading(true)
-      try {
-        const data = await apiService.bars.barControllerFindBarV1({ id: barId })
-        setBar(data)
-      } catch (error) {
-        console.error("Failed to fetch bar", error)
-        toast.error("Impossible de charger les informations du bar")
-      } finally {
-        setIsLoading(false)
-      }
+  const fetchBar = async () => {
+    if (!barId) return
+    setIsLoading(true)
+    try {
+      const data = await apiService.bars.barControllerFindBarV1({ id: barId })
+      setBar(data)
+    } catch (error) {
+      console.error("Failed to fetch bar", error)
+      toast.error("Impossible de charger les informations du bar")
+    } finally {
+      setIsLoading(false)
     }
+  }
 
+  useEffect(() => {
     fetchBar()
   }, [barId])
 
@@ -137,7 +137,12 @@ export default function BarManagementPage() {
           </TabsContent>
 
           <TabsContent value="settings">
-            <SettingsTab bar={bar} onBarUpdated={setBar} />
+            <SettingsTab
+              bar={bar}
+              onBarUpdated={() => {
+                fetchBar()
+              }}
+            />
           </TabsContent>
         </Tabs>
       </div>

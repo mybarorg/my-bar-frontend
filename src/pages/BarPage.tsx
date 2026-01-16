@@ -29,6 +29,8 @@ import { apiService } from "@/services/api"
 import { BarResDto } from "@/api/models/BarResDto"
 import { RatingResDto } from "@/api/models/RatingResDto"
 import { OffsetPaginatedDto } from "@/api/models/OffsetPaginatedDto"
+import { toast } from "sonner"
+import { writeToClipboard } from "@/lib/clipboard"
 
 export default function BarPage() {
   const { id } = useParams<{ id: string }>()
@@ -125,6 +127,8 @@ export default function BarPage() {
       } catch (error) {
         console.error(error)
       }
+    } else {
+      toast.error("Le bar n'a pas de numéro de téléphone")
     }
   }
 
@@ -139,6 +143,8 @@ export default function BarPage() {
       } catch (error) {
         console.error(error)
       }
+    } else {
+      await writeToClipboard(window.location.href)
     }
   }
 
@@ -149,7 +155,25 @@ export default function BarPage() {
   // Gallery is now managed by state
 
   // Tags are missing in DTO, using static fallback
-  const tags = ["Cocktails", "Ambiance"]
+  const tags = bar?.favorites
+
+  const actions = [
+    { icon: Navigation, label: "S'y rendre", onClick: () => {} },
+    {
+      icon: Globe,
+      label: "Carte",
+      onClick: () => {
+        navigate(`/map/${bar.id}`)
+      },
+    }, // Using Globe as placeholder
+    {
+      icon: Phone,
+      label: "Appeler",
+      onClick: handleCall,
+      disabled: !bar.phone,
+    },
+    { icon: Share2, label: "Partager", onClick: handleShare },
+  ]
 
   return (
     <div className="min-h-screen bg-background pb-24 safe-area-pb">
@@ -218,17 +242,7 @@ export default function BarPage() {
 
         {/* Action Buttons */}
         <div className="flex justify-between gap-4 overflow-x-auto pb-2 scrollbar-hide">
-          {[
-            { icon: Navigation, label: "S'y rendre", onClick: () => {} },
-            { icon: Globe, label: "Carte", onClick: () => {} }, // Using Globe as placeholder
-            {
-              icon: Phone,
-              label: "Appeler",
-              onClick: handleCall,
-              disabled: !bar.phone,
-            },
-            { icon: Share2, label: "Partager", onClick: handleShare },
-          ].map((action, idx) => (
+          {actions.map((action, idx) => (
             <button
               key={idx}
               onClick={action.onClick}

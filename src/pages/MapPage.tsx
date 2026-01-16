@@ -1,8 +1,10 @@
+import { useParams } from "react-router-dom"
 import { useAuth } from "@/hooks/useAuth"
 import { MapComponent } from "@/components/Map"
 
 export default function MapPage() {
   const { isLoading } = useAuth()
+  const { barId } = useParams<{ barId: string }>()
 
   if (isLoading) {
     return (
@@ -14,7 +16,7 @@ export default function MapPage() {
 
   return (
     <div className="w-full h-full">
-      <MapComponent className="h-full w-full" />
+      <MapComponent className="h-full w-full" initialBarId={barId} />
     </div>
   )
 }

@@ -14,11 +14,12 @@ import { BarResDto } from "@/api/models/BarResDto"
 
 interface MapProps {
   className?: string
+  initialBarId?: string
 }
 
 type ViewMode = "rating" | "price"
 
-export function MapComponent({ className }: MapProps) {
+export function MapComponent({ className, initialBarId }: MapProps) {
   const { position, getCurrentPosition } = useGeolocation()
   const [selectedBar, setSelectedBar] = useState<BarResDto | null>(null)
   const [filters, setFilters] = useState({
@@ -40,6 +41,10 @@ export function MapComponent({ className }: MapProps) {
   const requestIdRef = useRef<number>(0)
 
   useEffect(() => {
+    // If we have an initialBarId, we skip geolocation auto-center locally
+    // and wait for the bar fetch to center on the bar.
+    if (initialBarId) return
+
     const initLocation = async () => {
       const pos = await getCurrentPosition()
       if (pos) {
@@ -47,7 +52,36 @@ export function MapComponent({ className }: MapProps) {
       }
     }
     initLocation()
-  }, [getCurrentPosition])
+  }, [getCurrentPosition, initialBarId])
+
+  // Handle initialBarId
+  useEffect(() => {
+    if (!initialBarId) return
+
+    const fetchInitialBar = async () => {
+      try {
+        setIsLoading(true)
+        const bar = await apiService.bars.barControllerFindBarV1({
+          id: initialBarId,
+        })
+        if (bar && bar.latitude && bar.longitude) {
+          setCenter({ lat: bar.latitude, lng: bar.longitude })
+          setSelectedBar(bar)
+          // Add to displayed bars so marker exists
+          setDisplayedBars(prev => {
+            if (prev.find(b => b.id === bar.id)) return prev
+            return [...prev, bar]
+          })
+        }
+      } catch (err) {
+        console.error("Failed to load initial bar", err)
+      } finally {
+        setIsLoading(false)
+      }
+    }
+
+    fetchInitialBar()
+  }, [initialBarId])
 
   // Filter bars
   const filteredBars = displayedBars.filter(bar => {
