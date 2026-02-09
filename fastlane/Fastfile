@@ -3,16 +3,17 @@ default_platform(:android)
 platform :android do
   desc "Deploy a new version to the Google Play for preprod"
   lane :deploy do
-    gradle(task: "bundlePreprodRelease",project_dir: "android")
+    gradle(task: "bundleDevRelease", project_dir: "android")
     upload_to_play_store(
-      aab: "android/app/build/outputs/bundle/preprodRelease/app-preprod-release.aab",
+      aab: "android/app/build/outputs/bundle/devRelease/app-dev-release.aab",
       track: "internal",
-      package_name: "com.valorione.app.preprod",
+      package_name: "com.mybar.app.dev",
       skip_upload_apk: true,
       skip_upload_metadata: true,
       skip_upload_images: true,
       skip_upload_screenshots: true,
-      release_status: "completed"
+      release_status: "completed",
+      json_key: "../play-store-credentials.json"
     )
   end
 
