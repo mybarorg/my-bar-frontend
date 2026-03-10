@@ -12,6 +12,7 @@ import {
   MapPin,
   Loader2,
   Image as ImageIcon,
+  CalendarDays,
 } from "lucide-react"
 import { apiService } from "@/services/api"
 import { BarResDto } from "@/api/models/BarResDto"
@@ -25,6 +26,7 @@ import {
 import { DashboardTab } from "./bar-management/tabs/DashboardTab"
 import { SettingsTab } from "./bar-management/tabs/SettingsTab"
 import { ImagesTab } from "./bar-management/tabs/ImagesTab"
+import { EventsTab } from "./bar-management/tabs/EventsTab"
 
 export default function BarManagementPage() {
   const { barId } = useParams<{ barId: string }>()
@@ -113,16 +115,20 @@ export default function BarManagementPage() {
           onValueChange={setActiveTab}
           className="space-y-6"
         >
-          <TabsList>
-            <TabsTrigger value="dashboard" className="gap-2">
+          <TabsList className="w-full overflow-x-auto justify-start flex-nowrap hide-scrollbar">
+            <TabsTrigger value="dashboard" className="gap-2 shrink-0">
               <LayoutDashboard className="h-4 w-4" />
               Dashboard
             </TabsTrigger>
-            <TabsTrigger value="images" className="gap-2">
+            <TabsTrigger value="events" className="gap-2 shrink-0">
+              <CalendarDays className="h-4 w-4" />
+              Événements
+            </TabsTrigger>
+            <TabsTrigger value="images" className="gap-2 shrink-0">
               <ImageIcon className="h-4 w-4" />
               Photos
             </TabsTrigger>
-            <TabsTrigger value="settings" className="gap-2">
+            <TabsTrigger value="settings" className="gap-2 shrink-0">
               <Settings className="h-4 w-4" />
               Paramètres
             </TabsTrigger>
@@ -130,6 +136,10 @@ export default function BarManagementPage() {
 
           <TabsContent value="dashboard">
             <DashboardTab bar={bar} />
+          </TabsContent>
+
+          <TabsContent value="events">
+            <EventsTab barId={bar.id} />
           </TabsContent>
 
           <TabsContent value="images">
