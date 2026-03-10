@@ -18,10 +18,12 @@ import {
   Link as LinkIcon,
   Users,
   X,
+  Pencil,
 } from "lucide-react"
 import { apiService } from "@/services/api"
-import { EventResDto } from "@/api/models/EventResDto"
-import { CreateEventReqDto } from "@/api/models/CreateEventReqDto"
+import type { EventResDto } from "@/api/models/EventResDto"
+import type { CreateEventReqDto } from "@/api/models/CreateEventReqDto"
+import type { UpdateEventReqDto } from "@/api/models/UpdateEventReqDto"
 import { toast } from "sonner"
 import { format } from "date-fns"
 import { fr } from "date-fns/locale"
@@ -36,6 +38,8 @@ export function EventsTab({ barId }: EventsTabProps) {
   const [isLoading, setIsLoading] = useState(true)
   const [showCreateForm, setShowCreateForm] = useState(false)
   const [isCreating, setIsCreating] = useState(false)
+  const [editingEvent, setEditingEvent] = useState<EventResDto | null>(null)
+  const [isUpdating, setIsUpdating] = useState(false)
 
   // Form State
   const [title, setTitle] = useState("")
@@ -43,23 +47,51 @@ export function EventsTab({ barId }: EventsTabProps) {
   const [url, setUrl] = useState("")
   const [capacity, setCapacity] = useState("100")
   const [date, setDate] = useState("")
-  const [time, setTime] = useState("20:00") // Default time
+  const [time, setTime] = useState("20:00")
+
+  const resetForm = () => {
+    setTitle("")
+    setDescription("")
+    setUrl("")
+    setCapacity("100")
+    setDate("")
+    setTime("20:00")
+  }
+
+  const closeForm = () => {
+    setShowCreateForm(false)
+    setEditingEvent(null)
+    resetForm()
+  }
+
+  const openEditForm = (event: EventResDto) => {
+    const eventDate = new Date(event.date)
+    setTitle(event.title)
+    setDescription(event.description ?? "")
+    setUrl(event.url ?? "")
+    setCapacity(String(event.capacity))
+    setDate(format(eventDate, "yyyy-MM-dd"))
+    setTime(format(eventDate, "HH:mm"))
+    setEditingEvent(event)
+    setShowCreateForm(false)
+  }
+
+  const openCreateForm = () => {
+    resetForm()
+    setEditingEvent(null)
+    setShowCreateForm(true)
+  }
 
   const fetchEvents = async () => {
     setIsLoading(true)
     try {
-      // The backend API might not have a direct filter for barId on findMany
-      // We will fetch events and filter them locally.
-      // Alternatively, we could update the endpoint, but let's query first.
       const data = await apiService.events.eventControllerFindManyV1({
         limit: 100,
-        // If there is no specific field for barId query in this route, we will filter below.
       })
 
-      const resData = data as unknown as { data: EventResDto[] } // Based on PaginatedDto
+      const resData = data as unknown as { data: EventResDto[] }
       const allEvents = resData.data || []
 
-      // We'll trust the API scoping if no bar/barId is provided.
       setEvents(
         allEvents.filter(e => {
           const anyEvent = e as Record<string, unknown>
@@ -92,7 +124,6 @@ export function EventsTab({ barId }: EventsTabProps) {
 
     setIsCreating(true)
     try {
-      // Create full ISO string from date and time
       const datetime = new Date(`${date}T${time}:00`)
 
       const payload: CreateEventReqDto = {
@@ -109,21 +140,49 @@ export function EventsTab({ barId }: EventsTabProps) {
       })
 
       toast.success("Événement créé avec succès")
-      setShowCreateForm(false)
-      // Reset form
-      setTitle("")
-      setDescription("")
-      setUrl("")
-      setCapacity("100")
-      setDate("")
-      setTime("20:00")
-
+      closeForm()
       fetchEvents()
     } catch (error) {
       console.error("Create event failed", error)
       toast.error("Erreur lors de la création de l'événement")
     } finally {
       setIsCreating(false)
+    }
+  }
+
+  const handleUpdateEvent = async (e: React.FormEvent) => {
+    e.preventDefault()
+
+    if (!editingEvent || !title || !date || !capacity) {
+      toast.error("Veuillez remplir les champs obligatoires")
+      return
+    }
+
+    setIsUpdating(true)
+    try {
+      const datetime = new Date(`${date}T${time}:00`)
+
+      const payload: UpdateEventReqDto = {
+        title,
+        description: description || undefined,
+        url: url || undefined,
+        capacity: parseInt(capacity, 10),
+        date: datetime.toISOString(),
+      }
+
+      const updated = await apiService.events.eventControllerUpdateV1({
+        id: editingEvent.id,
+        requestBody: payload,
+      })
+
+      toast.success("Événement modifié avec succès")
+      setEvents(prev => prev.map(ev => (ev.id === updated.id ? updated : ev)))
+      closeForm()
+    } catch (error) {
+      console.error("Update event failed", error)
+      toast.error("Erreur lors de la modification de l'événement")
+    } finally {
+      setIsUpdating(false)
     }
   }
 
@@ -140,6 +199,9 @@ export function EventsTab({ barId }: EventsTabProps) {
     }
   }
 
+  const isFormOpen = showCreateForm || editingEvent !== null
+  const isEditMode = editingEvent !== null
+
   return (
     <Card className="border-none shadow-none bg-transparent">
       <CardHeader className="px-0 pt-0">
@@ -151,10 +213,10 @@ export function EventsTab({ barId }: EventsTabProps) {
             </CardDescription>
           </div>
           <Button
-            onClick={() => setShowCreateForm(!showCreateForm)}
-            variant={showCreateForm ? "outline" : "default"}
+            onClick={isFormOpen ? closeForm : openCreateForm}
+            variant={isFormOpen ? "outline" : "default"}
           >
-            {showCreateForm ? (
+            {isFormOpen ? (
               <>
                 <X className="mr-2 h-4 w-4" /> Annuler
               </>
@@ -168,9 +230,9 @@ export function EventsTab({ barId }: EventsTabProps) {
       </CardHeader>
 
       <CardContent className="px-0">
-        {/* Create Form */}
+        {/* Create / Edit Form */}
         <AnimatePresence>
-          {showCreateForm && (
+          {isFormOpen && (
             <motion.div
               initial={{ height: 0, opacity: 0, overflow: "hidden" }}
               animate={{ height: "auto", opacity: 1, overflow: "visible" }}
@@ -178,9 +240,13 @@ export function EventsTab({ barId }: EventsTabProps) {
               className="mb-8"
             >
               <Card>
-                <form onSubmit={handleCreateEvent}>
+                <form
+                  onSubmit={isEditMode ? handleUpdateEvent : handleCreateEvent}
+                >
                   <CardHeader>
-                    <CardTitle className="text-lg">Nouvel Événement</CardTitle>
+                    <CardTitle className="text-lg">
+                      {isEditMode ? "Modifier l'événement" : "Nouvel Événement"}
+                    </CardTitle>
                   </CardHeader>
                   <CardContent className="space-y-4">
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -255,8 +321,20 @@ export function EventsTab({ barId }: EventsTabProps) {
                     </div>
 
                     <div className="flex justify-end pt-4">
-                      <Button type="submit" disabled={isCreating}>
-                        {isCreating ? (
+                      <Button
+                        type="submit"
+                        disabled={isEditMode ? isUpdating : isCreating}
+                      >
+                        {isEditMode ? (
+                          isUpdating ? (
+                            <>
+                              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                              Modification...
+                            </>
+                          ) : (
+                            "Enregistrer"
+                          )
+                        ) : isCreating ? (
                           <>
                             <Loader2 className="mr-2 h-4 w-4 animate-spin" />{" "}
                             Création...
@@ -299,6 +377,7 @@ export function EventsTab({ barId }: EventsTabProps) {
                 .map(event => {
                   const eventDate = new Date(event.date)
                   const isPast = eventDate < new Date()
+                  const isCurrentlyEditing = editingEvent?.id === event.id
 
                   return (
                     <motion.div
@@ -309,7 +388,7 @@ export function EventsTab({ barId }: EventsTabProps) {
                       exit={{ opacity: 0, scale: 0.9 }}
                     >
                       <Card
-                        className={`h-full flex flex-col ${isPast ? "opacity-60" : ""}`}
+                        className={`h-full flex flex-col ${isPast ? "opacity-60" : ""} ${isCurrentlyEditing ? "ring-2 ring-primary" : ""}`}
                       >
                         <CardHeader className="pb-3 flex flex-row items-start justify-between space-y-0">
                           <div>
@@ -323,14 +402,37 @@ export function EventsTab({ barId }: EventsTabProps) {
                               })}
                             </CardDescription>
                           </div>
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            className="h-8 w-8 text-destructive hover:bg-destructive/10 shrink-0 -mt-1 -mr-1"
-                            onClick={() => handleDelete(event.id)}
-                          >
-                            <Trash2 className="h-4 w-4" />
-                          </Button>
+                          <div className="flex items-center gap-1 shrink-0 -mt-1 -mr-1">
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              className="h-8 w-8 text-muted-foreground hover:text-foreground hover:bg-secondary"
+                              onClick={() =>
+                                isCurrentlyEditing
+                                  ? closeForm()
+                                  : openEditForm(event)
+                              }
+                              title={
+                                isCurrentlyEditing
+                                  ? "Annuler l'édition"
+                                  : "Modifier l'événement"
+                              }
+                            >
+                              {isCurrentlyEditing ? (
+                                <X className="h-4 w-4" />
+                              ) : (
+                                <Pencil className="h-4 w-4" />
+                              )}
+                            </Button>
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              className="h-8 w-8 text-destructive hover:bg-destructive/10"
+                              onClick={() => handleDelete(event.id)}
+                            >
+                              <Trash2 className="h-4 w-4" />
+                            </Button>
+                          </div>
                         </CardHeader>
                         <CardContent className="flex-1 pb-4">
                           {event.description && (
