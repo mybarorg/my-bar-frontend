@@ -7432,9 +7432,10 @@
           "description": { "type": "string" },
           "url": { "type": "string" },
           "capacity": { "type": "number", "int": true, "min": 0 },
-          "date": { "format": "date-time", "type": "string" }
+          "startDate": { "format": "date-time", "type": "string" },
+          "finishDate": { "format": "date-time", "type": "string" }
         },
-        "required": ["barId", "title", "capacity", "date"]
+        "required": ["barId", "title", "capacity", "startDate", "finishDate"]
       },
       "EventResDto": {
         "type": "object",
@@ -7447,7 +7448,10 @@
           "capacity": { "type": "number" },
           "currentCapacity": { "type": "number" },
           "isFull": { "type": "boolean" },
-          "date": { "format": "date-time", "type": "string" },
+          "startDate": { "format": "date-time", "type": "string" },
+          "finishDate": { "format": "date-time", "type": "string" },
+          "isStarted": { "type": "boolean" },
+          "isFinished": { "type": "boolean" },
           "createdAt": { "format": "date-time", "type": "string" },
           "updatedAt": { "format": "date-time", "type": "string" }
         },
@@ -7458,7 +7462,10 @@
           "capacity",
           "currentCapacity",
           "isFull",
-          "date",
+          "startDate",
+          "finishDate",
+          "isStarted",
+          "isFinished",
           "createdAt",
           "updatedAt"
         ]
@@ -7472,7 +7479,8 @@
           "url": { "type": "string" },
           "capacity": { "type": "number", "int": true, "min": 0 },
           "currentCapacity": { "type": "number", "int": true, "min": 0 },
-          "date": { "format": "date-time", "type": "string" }
+          "startDate": { "format": "date-time", "type": "string" },
+          "finishDate": { "format": "date-time", "type": "string" }
         }
       },
       "CreateUserEventReqDto": {

@@ -7,6 +7,7 @@ import {
   CardDescription,
 } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
+import { Badge } from "@/components/ui/badge"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
@@ -19,6 +20,9 @@ import {
   Users,
   X,
   Pencil,
+  Clock,
+  PlayCircle,
+  CheckCircle2,
 } from "lucide-react"
 import { apiService } from "@/services/api"
 import type { EventResDto } from "@/api/models/EventResDto"
@@ -31,6 +35,20 @@ import { motion, AnimatePresence } from "framer-motion"
 
 interface EventsTabProps {
   barId: string
+}
+
+// Helper: split ISO into date + time parts for form fields
+function splitDatetime(iso: string): { date: string; time: string } {
+  const d = new Date(iso)
+  return {
+    date: format(d, "yyyy-MM-dd"),
+    time: format(d, "HH:mm"),
+  }
+}
+
+// Helper: combine date + time parts into ISO string
+function combineDateTime(date: string, time: string): string {
+  return new Date(`${date}T${time}:00`).toISOString()
 }
 
 export function EventsTab({ barId }: EventsTabProps) {
@@ -46,16 +64,20 @@ export function EventsTab({ barId }: EventsTabProps) {
   const [description, setDescription] = useState("")
   const [url, setUrl] = useState("")
   const [capacity, setCapacity] = useState("100")
-  const [date, setDate] = useState("")
-  const [time, setTime] = useState("20:00")
+  const [startDate, setStartDate] = useState("")
+  const [startTime, setStartTime] = useState("20:00")
+  const [finishDate, setFinishDate] = useState("")
+  const [finishTime, setFinishTime] = useState("23:00")
 
   const resetForm = () => {
     setTitle("")
     setDescription("")
     setUrl("")
     setCapacity("100")
-    setDate("")
-    setTime("20:00")
+    setStartDate("")
+    setStartTime("20:00")
+    setFinishDate("")
+    setFinishTime("23:00")
   }
 
   const closeForm = () => {
@@ -65,13 +87,16 @@ export function EventsTab({ barId }: EventsTabProps) {
   }
 
   const openEditForm = (event: EventResDto) => {
-    const eventDate = new Date(event.date)
+    const start = splitDatetime(event.startDate)
+    const finish = splitDatetime(event.finishDate)
     setTitle(event.title)
     setDescription(event.description ?? "")
     setUrl(event.url ?? "")
     setCapacity(String(event.capacity))
-    setDate(format(eventDate, "yyyy-MM-dd"))
-    setTime(format(eventDate, "HH:mm"))
+    setStartDate(start.date)
+    setStartTime(start.time)
+    setFinishDate(finish.date)
+    setFinishTime(finish.time)
     setEditingEvent(event)
     setShowCreateForm(false)
   }
@@ -88,10 +113,8 @@ export function EventsTab({ barId }: EventsTabProps) {
       const data = await apiService.events.eventControllerFindManyV1({
         limit: 100,
       })
-
       const resData = data as unknown as { data: EventResDto[] }
       const allEvents = resData.data || []
-
       setEvents(
         allEvents.filter(e => {
           const anyEvent = e as Record<string, unknown>
@@ -116,29 +139,22 @@ export function EventsTab({ barId }: EventsTabProps) {
 
   const handleCreateEvent = async (e: React.FormEvent) => {
     e.preventDefault()
-
-    if (!title || !date || !capacity) {
+    if (!title || !startDate || !finishDate || !capacity) {
       toast.error("Veuillez remplir les champs obligatoires")
       return
     }
-
     setIsCreating(true)
     try {
-      const datetime = new Date(`${date}T${time}:00`)
-
       const payload: CreateEventReqDto = {
         barId,
         title,
         description: description || undefined,
         url: url || undefined,
         capacity: parseInt(capacity, 10),
-        date: datetime.toISOString(),
+        startDate: combineDateTime(startDate, startTime),
+        finishDate: combineDateTime(finishDate, finishTime),
       }
-
-      await apiService.events.eventControllerCreateV1({
-        requestBody: payload,
-      })
-
+      await apiService.events.eventControllerCreateV1({ requestBody: payload })
       toast.success("Événement créé avec succès")
       closeForm()
       fetchEvents()
@@ -152,29 +168,24 @@ export function EventsTab({ barId }: EventsTabProps) {
 
   const handleUpdateEvent = async (e: React.FormEvent) => {
     e.preventDefault()
-
-    if (!editingEvent || !title || !date || !capacity) {
+    if (!editingEvent || !title || !startDate || !finishDate || !capacity) {
       toast.error("Veuillez remplir les champs obligatoires")
       return
     }
-
     setIsUpdating(true)
     try {
-      const datetime = new Date(`${date}T${time}:00`)
-
       const payload: UpdateEventReqDto = {
         title,
         description: description || undefined,
         url: url || undefined,
         capacity: parseInt(capacity, 10),
-        date: datetime.toISOString(),
+        startDate: combineDateTime(startDate, startTime),
+        finishDate: combineDateTime(finishDate, finishTime),
       }
-
       const updated = await apiService.events.eventControllerUpdateV1({
         id: editingEvent.id,
         requestBody: payload,
       })
-
       toast.success("Événement modifié avec succès")
       setEvents(prev => prev.map(ev => (ev.id === updated.id ? updated : ev)))
       closeForm()
@@ -188,7 +199,6 @@ export function EventsTab({ barId }: EventsTabProps) {
 
   const handleDelete = async (eventId: string) => {
     if (!confirm("Voulez-vous vraiment supprimer cet événement ?")) return
-
     try {
       await apiService.events.eventControllerDeleteV1({ id: eventId })
       toast.success("Événement supprimé")
@@ -250,6 +260,7 @@ export function EventsTab({ barId }: EventsTabProps) {
                   </CardHeader>
                   <CardContent className="space-y-4">
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      {/* Title */}
                       <div className="space-y-2">
                         <Label htmlFor="title">Titre *</Label>
                         <Input
@@ -260,6 +271,8 @@ export function EventsTab({ barId }: EventsTabProps) {
                           required
                         />
                       </div>
+
+                      {/* Capacity */}
                       <div className="space-y-2">
                         <Label htmlFor="capacity">Capacité *</Label>
                         <Input
@@ -272,27 +285,51 @@ export function EventsTab({ barId }: EventsTabProps) {
                         />
                       </div>
 
+                      {/* Start */}
                       <div className="space-y-2">
-                        <Label htmlFor="date">Date *</Label>
+                        <Label htmlFor="startDate">Date de début *</Label>
                         <Input
-                          id="date"
+                          id="startDate"
                           type="date"
-                          value={date}
-                          onChange={e => setDate(e.target.value)}
+                          value={startDate}
+                          onChange={e => setStartDate(e.target.value)}
                           required
                         />
                       </div>
                       <div className="space-y-2">
-                        <Label htmlFor="time">Heure *</Label>
+                        <Label htmlFor="startTime">Heure de début *</Label>
                         <Input
-                          id="time"
+                          id="startTime"
                           type="time"
-                          value={time}
-                          onChange={e => setTime(e.target.value)}
+                          value={startTime}
+                          onChange={e => setStartTime(e.target.value)}
                           required
                         />
                       </div>
 
+                      {/* Finish */}
+                      <div className="space-y-2">
+                        <Label htmlFor="finishDate">Date de fin *</Label>
+                        <Input
+                          id="finishDate"
+                          type="date"
+                          value={finishDate}
+                          onChange={e => setFinishDate(e.target.value)}
+                          required
+                        />
+                      </div>
+                      <div className="space-y-2">
+                        <Label htmlFor="finishTime">Heure de fin *</Label>
+                        <Input
+                          id="finishTime"
+                          type="time"
+                          value={finishTime}
+                          onChange={e => setFinishTime(e.target.value)}
+                          required
+                        />
+                      </div>
+
+                      {/* URL */}
                       <div className="space-y-2 md:col-span-2">
                         <Label htmlFor="url">
                           Lien externe (Optionnel, ex: Billetterie)
@@ -306,6 +343,7 @@ export function EventsTab({ barId }: EventsTabProps) {
                         />
                       </div>
 
+                      {/* Description */}
                       <div className="space-y-2 md:col-span-2">
                         <Label htmlFor="description">
                           Description (Optionnelle)
@@ -372,11 +410,10 @@ export function EventsTab({ barId }: EventsTabProps) {
               {events
                 .sort(
                   (a, b) =>
-                    new Date(a.date).getTime() - new Date(b.date).getTime()
+                    new Date(a.startDate).getTime() -
+                    new Date(b.startDate).getTime()
                 )
                 .map(event => {
-                  const eventDate = new Date(event.date)
-                  const isPast = eventDate < new Date()
                   const isCurrentlyEditing = editingEvent?.id === event.id
 
                   return (
@@ -388,20 +425,67 @@ export function EventsTab({ barId }: EventsTabProps) {
                       exit={{ opacity: 0, scale: 0.9 }}
                     >
                       <Card
-                        className={`h-full flex flex-col ${isPast ? "opacity-60" : ""} ${isCurrentlyEditing ? "ring-2 ring-primary" : ""}`}
+                        className={`h-full flex flex-col ${event.isFinished ? "opacity-60" : ""} ${isCurrentlyEditing ? "ring-2 ring-primary" : ""}`}
                       >
                         <CardHeader className="pb-3 flex flex-row items-start justify-between space-y-0">
-                          <div>
-                            <CardTitle className="text-lg mb-1 leading-tight">
-                              {event.title}
-                            </CardTitle>
-                            <CardDescription className="flex items-center gap-1 font-medium text-primary/80">
-                              <CalendarDays className="h-3.5 w-3.5" />
-                              {format(eventDate, "EEEE d MMMM yyyy 'à' HH:mm", {
-                                locale: fr,
-                              })}
+                          <div className="flex-1 min-w-0">
+                            {/* Title + status badges */}
+                            <div className="flex items-center gap-2 flex-wrap mb-1">
+                              <CardTitle className="text-lg leading-tight">
+                                {event.title}
+                              </CardTitle>
+                              {event.isFull && (
+                                <Badge
+                                  variant="destructive"
+                                  className="text-xs shrink-0"
+                                >
+                                  Complet
+                                </Badge>
+                              )}
+                              {event.isStarted && !event.isFinished && (
+                                <Badge
+                                  variant="default"
+                                  className="text-xs shrink-0 bg-green-600 hover:bg-green-700"
+                                >
+                                  <PlayCircle className="h-3 w-3 mr-1" />
+                                  En cours
+                                </Badge>
+                              )}
+                              {event.isFinished && (
+                                <Badge
+                                  variant="secondary"
+                                  className="text-xs shrink-0"
+                                >
+                                  <CheckCircle2 className="h-3 w-3 mr-1" />
+                                  Terminé
+                                </Badge>
+                              )}
+                            </div>
+
+                            {/* Dates */}
+                            <CardDescription className="flex flex-col gap-0.5 text-xs">
+                              <span className="flex items-center gap-1 font-medium text-primary/80">
+                                <CalendarDays className="h-3.5 w-3.5 shrink-0" />
+                                Début :{" "}
+                                {format(
+                                  new Date(event.startDate),
+                                  "EEE d MMM yyyy 'à' HH:mm",
+                                  { locale: fr }
+                                )}
+                              </span>
+                              <span className="flex items-center gap-1 text-muted-foreground">
+                                <Clock className="h-3.5 w-3.5 shrink-0" />
+                                Fin :{" "}
+                                {format(
+                                  new Date(event.finishDate),
+                                  "EEE d MMM yyyy 'à' HH:mm",
+                                  { locale: fr }
+                                )}
+                              </span>
                             </CardDescription>
                           </div>
+
+                          {/* Action buttons */}
                           <div className="flex items-center gap-1 shrink-0 -mt-1 -mr-1">
                             <Button
                               variant="ghost"
@@ -434,6 +518,7 @@ export function EventsTab({ barId }: EventsTabProps) {
                             </Button>
                           </div>
                         </CardHeader>
+
                         <CardContent className="flex-1 pb-4">
                           {event.description && (
                             <p className="text-sm text-muted-foreground line-clamp-3 mb-4">
@@ -444,8 +529,8 @@ export function EventsTab({ barId }: EventsTabProps) {
                           <div className="flex flex-wrap gap-3 mt-auto pt-2">
                             <div className="flex items-center text-xs text-muted-foreground bg-secondary/50 px-2 py-1 rounded-md">
                               <Users className="h-3.5 w-3.5 mr-1" />
-                              Capacité: {event.currentCapacity || 0} /{" "}
-                              {event.capacity || "N/A"}
+                              {event.currentCapacity} / {event.capacity}{" "}
+                              participants
                             </div>
 
                             {event.url && (

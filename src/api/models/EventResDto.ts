@@ -12,7 +12,10 @@ export type EventResDto = {
     capacity: number;
     currentCapacity: number;
     isFull: boolean;
-    date: string;
+    startDate: string;
+    finishDate: string;
+    isStarted: boolean;
+    isFinished: boolean;
     createdAt: string;
     updatedAt: string;
 };
