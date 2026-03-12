@@ -18,5 +18,6 @@ export type EventResDto = {
     isFinished: boolean;
     createdAt: string;
     updatedAt: string;
+    distance?: number;
 };
 

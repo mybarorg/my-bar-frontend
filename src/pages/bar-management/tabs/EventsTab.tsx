@@ -111,6 +111,8 @@ export function EventsTab({ barId }: EventsTabProps) {
     setIsLoading(true)
     try {
       const data = await apiService.events.eventControllerFindManyV1({
+        isNearToMe: false,
+        isSoon: false,
         limit: 100,
       })
       const resData = data as unknown as { data: EventResDto[] }
