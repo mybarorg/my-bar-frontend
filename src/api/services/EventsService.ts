@@ -41,15 +41,23 @@ export class EventsService {
      * @throws ApiError
      */
     public eventControllerFindManyV1({
+        isNearToMe,
+        isSoon,
         limit = 10,
         page = 1,
         q,
         order,
+        userPositionLat,
+        userPositionLong,
     }: {
+        isNearToMe: boolean,
+        isSoon: boolean,
         limit?: number,
         page?: number,
         q?: string,
         order?: Order,
+        userPositionLat?: number,
+        userPositionLong?: number,
     }): CancelablePromise<EventResDto> {
         return this.httpRequest.request({
             method: 'GET',
@@ -59,6 +67,10 @@ export class EventsService {
                 'page': page,
                 'q': q,
                 'order': order,
+                'is_near_to_me': isNearToMe,
+                'user_position_lat': userPositionLat,
+                'user_position_long': userPositionLong,
+                'is_soon': isSoon,
             },
             errors: {
                 400: `Bad Request`,

@@ -70,7 +70,7 @@ export default function MyEventsPage() {
           </div>
         ) : (
           events.map(userEvent => {
-            const date = new Date(userEvent.event.date)
+            const date = new Date(userEvent.event.startDate)
             return (
               <div
                 key={userEvent.id}
@@ -136,11 +136,17 @@ export default function MyEventsPage() {
               </h3>
               <div className="flex flex-col items-center gap-1.5 text-muted-foreground pt-2">
                 <p className="font-medium text-foreground text-lg">
-                  {format(new Date(selectedTicket.event.date), "dd MMMM yyyy", {
-                    locale: fr,
-                  })}
+                  {format(
+                    new Date(selectedTicket.event.startDate),
+                    "dd MMMM yyyy",
+                    {
+                      locale: fr,
+                    }
+                  )}
                 </p>
-                <p>{format(new Date(selectedTicket.event.date), "HH:mm")}</p>
+                <p>
+                  {format(new Date(selectedTicket.event.startDate), "HH:mm")}
+                </p>
                 <div className="flex items-center gap-1.5 mt-1">
                   <MapPin className="h-4 w-4" />
                   <span>{selectedTicket.event.bar.address}</span>

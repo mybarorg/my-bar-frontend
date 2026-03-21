@@ -4,28 +4,49 @@ import { BarResDto } from "@/api/models/BarResDto"
 import { HorizontalList } from "./HorizontalList"
 import { BarCard } from "@/components/BarCard"
 import { apiService } from "@/services/api"
+import { useGeolocation } from "@/hooks/useGeolocation"
 
 interface BarsHorizontalListProps {
   title: string
+  isNearToMe?: boolean
   onViewAll?: () => void
 }
 
 export function BarsHorizontalList({
   title,
+  isNearToMe = false,
   onViewAll,
 }: BarsHorizontalListProps) {
   const navigate = useNavigate()
+  const { getCurrentPosition } = useGeolocation()
   const [bars, setBars] = useState<BarResDto[]>([])
   const [loading, setLoading] = useState(true)
+  const [locationDenied, setLocationDenied] = useState(false)
 
   useEffect(() => {
     const fetchBars = async () => {
       try {
+        let userPositionLat: number | undefined
+        let userPositionLong: number | undefined
+
+        if (isNearToMe) {
+          const position = await getCurrentPosition()
+          if (!position) {
+            setLocationDenied(true)
+            setLoading(false)
+            return
+          }
+          userPositionLat = position.latitude
+          userPositionLong = position.longitude
+        }
+
         const response = await apiService.bars.barControllerFindAllBarsV1({
           page: 1,
           limit: 10,
-          isNearToMe: false,
+          isNearToMe,
           recommended: false,
+          userPositionLat,
+          userPositionLong,
         })
 
         // Adapter to match frontend Bar type
@@ -42,7 +63,9 @@ export function BarsHorizontalList({
     }
 
     fetchBars()
-  }, [])
+  }, [isNearToMe, getCurrentPosition])
+
+  if (locationDenied) return null
 
   if (loading) {
     return (

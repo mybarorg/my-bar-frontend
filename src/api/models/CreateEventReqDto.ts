@@ -8,6 +8,7 @@ export type CreateEventReqDto = {
     description?: string;
     url?: string;
     capacity: number;
-    date: string;
+    startDate: string;
+    finishDate: string;
 };
 

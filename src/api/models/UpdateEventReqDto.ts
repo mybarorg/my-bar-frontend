@@ -9,6 +9,7 @@ export type UpdateEventReqDto = {
     url?: string;
     capacity?: number;
     currentCapacity?: number;
-    date?: string;
+    startDate?: string;
+    finishDate?: string;
 };
 
