@@ -8,28 +8,93 @@ import type { EventResDto } from "@/api/models/EventResDto"
 import { apiService } from "@/services/api"
 import { format } from "date-fns"
 import { fr } from "date-fns/locale"
+import { useAuth } from "@/hooks/useAuth"
 
 export default function EventDetailsPage() {
   const { id } = useParams<{ id: string }>()
   const navigate = useNavigate()
+  const { user } = useAuth()
   const [event, setEvent] = useState<EventResDto | null>(null)
   const [loading, setLoading] = useState(true)
 
+  const [userEventId, setUserEventId] = useState<string | null>(null)
+  const [isSubmitting, setIsSubmitting] = useState(false)
+
   useEffect(() => {
-    const fetchEvent = async () => {
+    const fetchEventData = async () => {
       if (!id) return
       try {
         const data = await apiService.events.eventControllerFindOneV1({ id })
         setEvent(data as unknown as EventResDto)
+
+        if (user) {
+          const myEvents =
+            await apiService.userEvents.userEventControllerGetMyEventsV1()
+          const userEvent = myEvents.find(ue => ue.event.id === id)
+          if (userEvent) {
+            setUserEventId(userEvent.id)
+          }
+        }
       } catch (error) {
-        console.error("Failed to fetch event details:", error)
+        console.error("Failed to fetch event data:", error)
       } finally {
         setLoading(false)
       }
     }
 
-    fetchEvent()
-  }, [id])
+    fetchEventData()
+  }, [id, user])
+
+  const handleRegister = async () => {
+    if (!user || !event) return
+    setIsSubmitting(true)
+    try {
+      const res = await apiService.userEvents.userEventControllerCreateV1({
+        requestBody: {
+          userId: user.id,
+          eventId: event.id,
+        },
+      })
+      setUserEventId(res.id)
+      setEvent(prev =>
+        prev
+          ? {
+              ...prev,
+              currentCapacity: prev.currentCapacity + 1,
+              isFull: prev.currentCapacity + 1 >= prev.capacity,
+            }
+          : null
+      )
+    } catch (error) {
+      console.error("Failed to register for event:", error)
+    } finally {
+      setIsSubmitting(false)
+    }
+  }
+
+  const handleUnregister = async () => {
+    if (!userEventId || !event) return
+    setIsSubmitting(true)
+    try {
+      await apiService.userEvents.userEventControllerDeleteV1({
+        id: userEventId,
+      })
+      setUserEventId(null)
+      setEvent(prev =>
+        prev
+          ? {
+              ...prev,
+              currentCapacity: prev.currentCapacity - 1,
+              isFull: false,
+            }
+          : null
+      )
+    } catch (error) {
+      console.error("Failed to unregister from event:", error)
+    } finally {
+      setIsSubmitting(false)
+    }
+  }
 
   if (loading) {
     return (
@@ -191,6 +256,31 @@ export default function EventDetailsPage() {
             </CardContent>
           </Card>
         </div>
+      </div>
+
+      <div className="fixed bottom-0 left-0 right-0 p-4 bg-background/80 backdrop-blur-md border-t z-40 flex gap-4">
+        {userEventId ? (
+          <Button
+            variant="destructive"
+            className="w-full"
+            disabled={isSubmitting || event.isFinished}
+            onClick={handleUnregister}
+          >
+            {isSubmitting ? "Désinscription..." : "Se désinscrire"}
+          </Button>
+        ) : (
+          <Button
+            className="w-full"
+            disabled={isSubmitting || event.isFull || event.isFinished}
+            onClick={handleRegister}
+          >
+            {isSubmitting
+              ? "Inscription..."
+              : event.isFull
+                ? "Complet"
+                : "S'inscrire"}
+          </Button>
+        )}
       </div>
     </div>
   )

@@ -1,0 +1,75 @@
+# Image de base Ruby (slim pour rester légère)
+FROM ruby:3.3-slim
+
+# Évite les prompts interactifs
+ENV DEBIAN_FRONTEND=noninteractive
+
+# ----------------------------------------------------------
+# 🔧 Installation des dépendances système
+# ----------------------------------------------------------
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    wget \
+    curl \
+    unzip \
+    ca-certificates \
+    gnupg \
+    build-essential \
+    && rm -rf /var/lib/apt/lists/*
+
+# ----------------------------------------------------------
+# 🟢 Installation de Java 21 (Oracle JDK)
+# ----------------------------------------------------------
+WORKDIR /tmp
+RUN wget https://download.oracle.com/java/21/latest/jdk-21_linux-x64_bin.deb && \
+    dpkg -i jdk-21_linux-x64_bin.deb && \
+    rm jdk-21_linux-x64_bin.deb
+
+ENV JAVA_HOME=/usr/lib/jvm/jdk-21.0.9-oracle-x64
+ENV PATH=$JAVA_HOME/bin:$PATH
+
+# ----------------------------------------------------------
+# 🟢 Installation de Node.js via NVM
+# ----------------------------------------------------------
+ENV NVM_DIR=/root/.nvm
+RUN curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.3/install.sh | bash && \
+    bash -c ". $NVM_DIR/nvm.sh && nvm install v20 && nvm alias default v20 && nvm use default" && \
+    ln -sf /root/.nvm/versions/node/v20*/bin/node /usr/local/bin/node && \
+    ln -sf /root/.nvm/versions/node/v20*/bin/npm /usr/local/bin/npm && \
+    ln -sf /root/.nvm/versions/node/v20*/bin/npx /usr/local/bin/npx
+
+# ----------------------------------------------------------
+# 🟢 Installation du SDK Android (cmdline-tools)
+# ----------------------------------------------------------
+RUN mkdir -p /opt/android-sdk/cmdline-tools
+WORKDIR /opt/android-sdk/cmdline-tools
+
+RUN curl -o sdk.zip https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip && \
+    unzip sdk.zip -d temp && \
+    mv temp/cmdline-tools latest && \
+    rm -rf sdk.zip temp
+
+# Définir correctement les variables d’environnement
+ENV ANDROID_HOME=/opt/android-sdk
+ENV PATH=$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$PATH
+
+# Accepter les licences Android automatiquement
+RUN bash -c "yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses"
+
+# Installer les composants nécessaires
+RUN bash -c "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager \
+    'platforms;android-35' \
+    'build-tools;35.0.0' \
+    'platform-tools'"
+
+# ----------------------------------------------------------
+# 🟢 Installation de Fastlane
+# ----------------------------------------------------------   
+RUN gem install fastlane
+
+# ----------------------------------------------------------
+# 🔧 Nettoyage et configuration finale
+# ----------------------------------------------------------
+# Vérification optionnelle
+RUN java -version && node -v && npm -v && ruby -v && sdkmanager --list | head -n 20
+
+CMD ["/bin/bash"]

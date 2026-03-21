@@ -4,7 +4,6 @@ import userEvent from "@testing-library/user-event"
 import { BrowserRouter } from "react-router-dom"
 import Home from "../Home"
 import * as useAuthModule from "@/hooks/useAuth"
-import { apiService } from "@/services/api"
 import type { UserResDto } from "@/api/models/UserResDto"
 import type { RoleResDto } from "@/api/models/RoleResDto"
 
@@ -26,9 +25,7 @@ vi.mock("@/hooks/useAuth", () => ({
 // Mock de l'API service
 vi.mock("@/services/api", () => ({
   apiService: {
-    userEvents: {
-      userEventControllerCountUpcomingV1: vi.fn(),
-    },
+    // Other apiService mocks if needed
   },
 }))
 
@@ -97,9 +94,7 @@ vi.mock("@/components/home/EventCard", () => ({
 }))
 
 vi.mock("@/components/home/QRCodeSection", () => ({
-  QRCodeSection: ({ count }: { count: number }) => (
-    <div data-testid="qr-code-section">QR Code - {count} events</div>
-  ),
+  QRCodeSection: () => <div data-testid="qr-code-section">QR Code Section</div>,
 }))
 
 vi.mock("@/components/home/HorizontalList", () => ({
@@ -136,9 +131,6 @@ const mockUser: UserResDto = {
 describe("Home Page", () => {
   beforeEach(() => {
     vi.clearAllMocks()
-    vi.mocked(
-      apiService.userEvents.userEventControllerCountUpcomingV1
-    ).mockResolvedValue(0)
   })
 
   describe("Loading State", () => {
@@ -197,29 +189,7 @@ describe("Home Page", () => {
       })
     })
 
-    it("should fetch upcoming events count on mount", async () => {
-      vi.mocked(
-        apiService.userEvents.userEventControllerCountUpcomingV1
-      ).mockResolvedValue(5)
-
-      render(
-        <BrowserRouter>
-          <Home />
-        </BrowserRouter>
-      )
-
-      await waitFor(() => {
-        expect(
-          apiService.userEvents.userEventControllerCountUpcomingV1
-        ).toHaveBeenCalledTimes(1)
-      })
-    })
-
-    it("should display QR code section when there are upcoming events", async () => {
-      vi.mocked(
-        apiService.userEvents.userEventControllerCountUpcomingV1
-      ).mockResolvedValue(3)
-
+    it("should display QR code section", async () => {
       render(
         <BrowserRouter>
           <Home />
@@ -228,46 +198,7 @@ describe("Home Page", () => {
 
       await waitFor(() => {
         expect(screen.getByTestId("qr-code-section")).toBeInTheDocument()
-        expect(screen.getByText(/QR Code - 3 events/i)).toBeInTheDocument()
       })
-    })
-
-    it("should not display QR code section when there are no upcoming events", async () => {
-      vi.mocked(
-        apiService.userEvents.userEventControllerCountUpcomingV1
-      ).mockResolvedValue(0)
-
-      render(
-        <BrowserRouter>
-          <Home />
-        </BrowserRouter>
-      )
-
-      await waitFor(() => {
-        expect(screen.queryByTestId("qr-code-section")).not.toBeInTheDocument()
-      })
-    })
-
-    it("should handle API error gracefully", async () => {
-      const consoleErrorSpy = vi
-        .spyOn(console, "error")
-        .mockImplementation(() => {})
-      vi.mocked(
-        apiService.userEvents.userEventControllerCountUpcomingV1
-      ).mockRejectedValue(new Error("API Error"))
-
-      render(
-        <BrowserRouter>
-          <Home />
-        </BrowserRouter>
-      )
-
-      await waitFor(() => {
-        expect(consoleErrorSpy).toHaveBeenCalled()
-        expect(screen.queryByTestId("qr-code-section")).not.toBeInTheDocument()
-      })
-
-      consoleErrorSpy.mockRestore()
     })
   })
 
@@ -300,7 +231,7 @@ describe("Home Page", () => {
       })
     })
 
-    it("should not fetch upcoming events count for guest users", async () => {
+    it("should also display QR code section in the DOM (it handles its own logic)", async () => {
       render(
         <BrowserRouter>
           <Home />
@@ -308,21 +239,7 @@ describe("Home Page", () => {
       )
 
       await waitFor(() => {
-        expect(
-          apiService.userEvents.userEventControllerCountUpcomingV1
-        ).not.toHaveBeenCalled()
-      })
-    })
-
-    it("should not display QR code section for guest users", async () => {
-      render(
-        <BrowserRouter>
-          <Home />
-        </BrowserRouter>
-      )
-
-      await waitFor(() => {
-        expect(screen.queryByTestId("qr-code-section")).not.toBeInTheDocument()
+        expect(screen.getByTestId("qr-code-section")).toBeInTheDocument()
       })
     })
   })

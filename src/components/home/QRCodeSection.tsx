@@ -2,13 +2,36 @@ import { QrCode } from "lucide-react"
 import { Card, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { useNavigate } from "react-router-dom"
+import { useEffect, useState } from "react"
+import { useAuth } from "@/hooks/useAuth"
+import { apiService } from "@/services/api"
 
-interface QRCodeSectionProps {
-  count: number
-}
-
-export function QRCodeSection({ count }: QRCodeSectionProps) {
+export function QRCodeSection() {
   const navigate = useNavigate()
+  const { isAuthenticated } = useAuth()
+  const [count, setCount] = useState(0)
+  const [loading, setLoading] = useState(true)
+
+  useEffect(() => {
+    const fetchCount = async () => {
+      if (!isAuthenticated) {
+        setLoading(false)
+        return
+      }
+      try {
+        const _count =
+          await apiService.userEvents.userEventControllerCountUpcomingV1()
+        setCount(_count)
+      } catch (error) {
+        console.error(error)
+      } finally {
+        setLoading(false)
+      }
+    }
+    fetchCount()
+  }, [isAuthenticated])
+
+  if (loading || count <= 0) return null
 
   return (
     <Card className="bg-gradient-to-r from-primary/10 to-primary/5 border-primary/20 overflow-hidden relative">

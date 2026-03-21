@@ -1,6 +1,4 @@
-import { useEffect, useState } from "react"
 import { useAuth } from "@/hooks/useAuth"
-import { apiService } from "@/services/api"
 import { Search } from "@/components/Search"
 import { CategorySection } from "@/components/home/CategorySection"
 import { QuickFilters } from "@/components/home/QuickFilters"
@@ -65,29 +63,8 @@ const mockEvents: Event[] = [
 export default function Home() {
   const { isLoading: authLoading } = useAuth()
   const navigate = useNavigate()
-  const [upcomingCount, setUpcomingCount] = useState(0)
-  const [loadingCount, setLoadingCount] = useState(true)
-  const { isAuthenticated } = useAuth()
 
-  useEffect(() => {
-    const fetchCount = async () => {
-      try {
-        if (!isAuthenticated) {
-          return
-        }
-        const count =
-          await apiService.userEvents.userEventControllerCountUpcomingV1()
-        setUpcomingCount(count)
-      } catch (error) {
-        console.error(error)
-      } finally {
-        setLoadingCount(false)
-      }
-    }
-    fetchCount()
-  }, [])
-
-  if (authLoading || loadingCount) {
+  if (authLoading) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-background">
         <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-primary"></div>
@@ -125,8 +102,8 @@ export default function Home() {
         onViewAll={() => navigate("/map")}
       />
 
-      {/* 4. QR Code Section - Only show if there are upcoming events */}
-      {upcomingCount > 0 && <QRCodeSection count={upcomingCount} />}
+      {/* 4. QR Code Section */}
+      <QRCodeSection />
 
       {/* 5. Events Section */}
       <div className="space-y-4">
