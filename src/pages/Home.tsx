@@ -121,6 +121,7 @@ export default function Home() {
       {/* 4. Horizontal Lists - Bars */}
       <BarsHorizontalList
         title="Bars à proximité"
+        isNearToMe={true}
         onViewAll={() => navigate("/map")}
       />
 
