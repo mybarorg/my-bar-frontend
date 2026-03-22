@@ -9,6 +9,7 @@ import { EventApiCard } from "@/components/events/EventApiCard"
 import { apiService } from "@/services/api"
 import type { BarResDto } from "@/api/models/BarResDto"
 import type { EventResDto } from "@/api/models/EventResDto"
+import { Preferences } from "@capacitor/preferences"
 
 export default function SearchPage() {
   const navigate = useNavigate()
@@ -17,6 +18,33 @@ export default function SearchPage() {
   const [bars, setBars] = useState<BarResDto[]>([])
   const [events, setEvents] = useState<EventResDto[]>([])
   const [loading, setLoading] = useState(false)
+  const [recentSearches, setRecentSearches] = useState<string[]>([])
+
+  // Load recent searches on mount
+  useEffect(() => {
+    const loadSearches = async () => {
+      const { value } = await Preferences.get({ key: "recent_searches" })
+      if (value) {
+        setRecentSearches(JSON.parse(value))
+      }
+    }
+    loadSearches()
+  }, [])
+
+  const saveRecentSearch = async (term: string) => {
+    if (!term.trim()) return
+    const { value } = await Preferences.get({ key: "recent_searches" })
+    const searches = value ? JSON.parse(value) : []
+    const newSearches = [
+      term,
+      ...searches.filter((s: string) => s !== term),
+    ].slice(0, 5)
+    await Preferences.set({
+      key: "recent_searches",
+      value: JSON.stringify(newSearches),
+    })
+    setRecentSearches(newSearches)
+  }
 
   // Focus input on mount
   useEffect(() => {
@@ -130,15 +158,15 @@ export default function SearchPage() {
               </Button>
             </motion.div>
 
-            {/* Recent Searches (Mock) */}
+            {/* Recent Searches */}
             <div className="space-y-3">
               <h3 className="text-sm font-medium text-muted-foreground flex items-center gap-2">
                 <Clock className="h-4 w-4" />
                 Recherches récentes
               </h3>
               <div className="flex flex-wrap gap-2">
-                {["Le Baobar", "Happy Hour", "Jazz", "Soirée DJ"].map(
-                  (term, i) => (
+                {recentSearches.length > 0 ? (
+                  recentSearches.map((term, i) => (
                     <Button
                       key={i}
                       variant="secondary"
@@ -148,7 +176,11 @@ export default function SearchPage() {
                     >
                       {term}
                     </Button>
-                  )
+                  ))
+                ) : (
+                  <span className="text-sm text-muted-foreground">
+                    Aucune recherche récente
+                  </span>
                 )}
               </div>
             </div>
@@ -172,7 +204,16 @@ export default function SearchPage() {
                     </h3>
                     <div className="flex gap-3 overflow-x-auto pb-4 snap-x hide-scrollbar">
                       {events.map(event => (
-                        <EventApiCard key={event.id} event={event} />
+                        <EventApiCard
+                          key={event.id}
+                          event={event}
+                          onClick={() => {
+                            if (event.title) {
+                              saveRecentSearch(event.title.trim())
+                            }
+                            navigate(`/events/${event.id}`)
+                          }}
+                        />
                       ))}
                     </div>
                   </div>
@@ -185,7 +226,16 @@ export default function SearchPage() {
                     </h3>
                     <div className="grid gap-3">
                       {bars.map(bar => (
-                        <CompactBarCard key={bar.id} bar={bar} />
+                        <CompactBarCard
+                          key={bar.id}
+                          bar={bar}
+                          onClick={() => {
+                            if (bar.name) {
+                              saveRecentSearch(bar.name.trim())
+                            }
+                            navigate(`/bar/${bar.id}`)
+                          }}
+                        />
                       ))}
                     </div>
                   </div>

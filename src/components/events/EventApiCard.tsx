@@ -6,10 +6,19 @@ import { useNavigate } from "react-router-dom"
 
 interface EventApiCardProps {
   event: EventResDto
+  onClick?: () => void
 }
 
-export function EventApiCard({ event }: EventApiCardProps) {
+export function EventApiCard({ event, onClick }: EventApiCardProps) {
   const navigate = useNavigate()
+
+  const handleClick = () => {
+    if (onClick) {
+      onClick()
+    } else {
+      navigate(`/events/${event.id}`)
+    }
+  }
 
   const getStatusBadge = () => {
     if (event.isFinished)
@@ -44,7 +53,7 @@ export function EventApiCard({ event }: EventApiCardProps) {
   return (
     <Card
       className="min-w-[240px] w-[240px] snap-center overflow-hidden hover:shadow-md transition-all duration-300 cursor-pointer border-primary/10"
-      onClick={() => navigate(`/events/${event.id}`)}
+      onClick={handleClick}
     >
       <CardContent className="p-3 space-y-2">
         {/* Title + Status */}
