@@ -4,6 +4,7 @@
 /* eslint-disable */
 import type { CreateUserEventReqDto } from '../models/CreateUserEventReqDto';
 import type { UserEventResDto } from '../models/UserEventResDto';
+import type { ValidateQrReqDto } from '../models/ValidateQrReqDto';
 import type { CancelablePromise } from '../core/CancelablePromise';
 import type { BaseHttpRequest } from '../core/BaseHttpRequest';
 export class UserEventsService {
@@ -87,6 +88,31 @@ export class UserEventsService {
         return this.httpRequest.request({
             method: 'GET',
             url: '/api/v1/user-events/me',
+            errors: {
+                400: `Bad Request`,
+                401: `Unauthorized`,
+                403: `Forbidden`,
+                404: `Not Found`,
+                422: `Unprocessable Entity`,
+                500: `Internal Server Error`,
+            },
+        });
+    }
+    /**
+     * Validate QR code
+     * @returns UserEventResDto OK
+     * @throws ApiError
+     */
+    public userEventControllerValidateQrCodeV1({
+        requestBody,
+    }: {
+        requestBody: ValidateQrReqDto,
+    }): CancelablePromise<UserEventResDto> {
+        return this.httpRequest.request({
+            method: 'POST',
+            url: '/api/v1/user-events/validate',
+            body: requestBody,
+            mediaType: 'application/json',
             errors: {
                 400: `Bad Request`,
                 401: `Unauthorized`,

@@ -9,6 +9,8 @@ export type ScheduleResDto = {
     description?: string;
     start_hour: string;
     end_hour: string;
+    happy_hour_start?: string;
+    happy_hour_end?: string;
     day: number;
     bar_id: string;
     bar: BarResDto;

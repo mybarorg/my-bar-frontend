@@ -69,6 +69,7 @@ export type { UserEventResDto } from './models/UserEventResDto';
 export type { UserFavoriteResDto } from './models/UserFavoriteResDto';
 export type { UserFavoriteToggleResDto } from './models/UserFavoriteToggleResDto';
 export type { UserResDto } from './models/UserResDto';
+export type { ValidateQrReqDto } from './models/ValidateQrReqDto';
 
 export { AttachmentsService } from './services/AttachmentsService';
 export { AuthService } from './services/AuthService';
