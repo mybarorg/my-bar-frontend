@@ -87,6 +87,7 @@ export class BarsService {
         order,
         userPositionLat,
         userPositionLong,
+        search,
     }: {
         isNearToMe: boolean,
         recommended: boolean,
@@ -96,6 +97,7 @@ export class BarsService {
         order?: Order,
         userPositionLat?: number,
         userPositionLong?: number,
+        search?: string,
     }): CancelablePromise<OffsetPaginatedDto> {
         return this.httpRequest.request({
             method: 'GET',
@@ -109,6 +111,7 @@ export class BarsService {
                 'user_position_lat': userPositionLat,
                 'user_position_long': userPositionLong,
                 'recommended': recommended,
+                'search': search,
             },
         });
     }
@@ -126,6 +129,7 @@ export class BarsService {
         q,
         userPositionLat,
         userPositionLong,
+        search,
     }: {
         isNearToMe: boolean,
         recommended: boolean,
@@ -135,6 +139,7 @@ export class BarsService {
         q?: string,
         userPositionLat?: number,
         userPositionLong?: number,
+        search?: string,
     }): CancelablePromise<CursorPaginatedDto> {
         return this.httpRequest.request({
             method: 'GET',
@@ -148,6 +153,7 @@ export class BarsService {
                 'user_position_lat': userPositionLat,
                 'user_position_long': userPositionLong,
                 'recommended': recommended,
+                'search': search,
             },
         });
     }

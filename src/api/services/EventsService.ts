@@ -4,6 +4,7 @@
 /* eslint-disable */
 import type { CreateEventReqDto } from '../models/CreateEventReqDto';
 import type { EventResDto } from '../models/EventResDto';
+import type { OffsetPaginatedDto } from '../models/OffsetPaginatedDto';
 import type { Order } from '../models/Order';
 import type { UpdateEventReqDto } from '../models/UpdateEventReqDto';
 import type { CancelablePromise } from '../core/CancelablePromise';
@@ -36,8 +37,8 @@ export class EventsService {
         });
     }
     /**
-     * Get events
-     * @returns EventResDto OK
+     * List events
+     * @returns any Paginated list of EventResDto
      * @throws ApiError
      */
     public eventControllerFindManyV1({
@@ -49,6 +50,7 @@ export class EventsService {
         order,
         userPositionLat,
         userPositionLong,
+        search,
     }: {
         isNearToMe: boolean,
         isSoon: boolean,
@@ -58,7 +60,8 @@ export class EventsService {
         order?: Order,
         userPositionLat?: number,
         userPositionLong?: number,
-    }): CancelablePromise<EventResDto> {
+        search?: string,
+    }): CancelablePromise<OffsetPaginatedDto> {
         return this.httpRequest.request({
             method: 'GET',
             url: '/api/v1/events',
@@ -71,40 +74,25 @@ export class EventsService {
                 'user_position_lat': userPositionLat,
                 'user_position_long': userPositionLong,
                 'is_soon': isSoon,
-            },
-            errors: {
-                400: `Bad Request`,
-                401: `Unauthorized`,
-                403: `Forbidden`,
-                404: `Not Found`,
-                422: `Unprocessable Entity`,
-                500: `Internal Server Error`,
+                'search': search,
             },
         });
     }
     /**
      * Get event by id
-     * @returns EventResDto OK
+     * @returns any
      * @throws ApiError
      */
     public eventControllerFindOneV1({
         id,
     }: {
         id: string,
-    }): CancelablePromise<EventResDto> {
+    }): CancelablePromise<any> {
         return this.httpRequest.request({
             method: 'GET',
             url: '/api/v1/events/{id}',
             path: {
                 'id': id,
-            },
-            errors: {
-                400: `Bad Request`,
-                401: `Unauthorized`,
-                403: `Forbidden`,
-                404: `Not Found`,
-                422: `Unprocessable Entity`,
-                500: `Internal Server Error`,
             },
         });
     }

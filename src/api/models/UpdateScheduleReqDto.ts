@@ -7,6 +7,8 @@ export type UpdateScheduleReqDto = {
     description?: string;
     start_hour?: string;
     end_hour?: string;
+    happy_hour_start?: string;
+    happy_hour_end?: string;
     day_id: string;
 };
 

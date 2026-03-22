@@ -1,9 +1,9 @@
-import { Bar } from "@/types/bar"
-import { Star, MapPin } from "lucide-react"
+import { BarResDto } from "@/api/models/BarResDto"
+import { Star, MapPin, Beer } from "lucide-react"
 import { useNavigate } from "react-router-dom"
 
 interface CompactBarCardProps {
-  bar: Bar
+  bar: BarResDto
   onClick?: () => void
 }
 
@@ -24,12 +24,16 @@ export function CompactBarCard({ bar, onClick }: CompactBarCardProps) {
       onClick={handleClick}
     >
       {/* Image */}
-      <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-lg">
-        <img
-          src={bar.image}
-          alt={bar.name}
-          className="h-full w-full object-cover"
-        />
+      <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-lg bg-muted flex items-center justify-center">
+        {bar.favoritePicture ? (
+          <img
+            src={bar.favoritePicture}
+            alt={bar.name}
+            className="h-full w-full object-cover"
+          />
+        ) : (
+          <Beer className="h-6 w-6 text-muted-foreground/30" />
+        )}
       </div>
 
       {/* Content */}
@@ -37,14 +41,16 @@ export function CompactBarCard({ bar, onClick }: CompactBarCardProps) {
         <div className="flex justify-between items-start">
           <h4 className="font-semibold text-base truncate pr-2">{bar.name}</h4>
           <div className="flex items-center gap-1 bg-secondary/80 px-1.5 py-0.5 rounded text-xs font-medium shrink-0">
-            <span>{bar.rating}</span>
+            <span>{bar.rating ?? "N/A"}</span>
             <Star className="h-3 w-3 fill-primary text-primary" />
           </div>
         </div>
 
-        <p className="text-sm text-muted-foreground truncate">
-          {bar.specialties.join(", ")}
-        </p>
+        {bar.favorites && bar.favorites.length > 0 && (
+          <p className="text-sm text-muted-foreground truncate">
+            {bar.favorites.join(", ")}
+          </p>
+        )}
 
         <div className="flex items-center gap-3 mt-1 text-xs text-muted-foreground">
           <div className="flex items-center gap-1 truncate">

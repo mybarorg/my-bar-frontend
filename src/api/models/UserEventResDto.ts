@@ -8,5 +8,7 @@ export type UserEventResDto = {
     id: string;
     user: UserResDto;
     event: EventResDto;
+    isUsed: boolean;
+    qrcode: string;
 };
 

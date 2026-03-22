@@ -1,19 +1,53 @@
 import { useState, useEffect } from "react"
 import { useNavigate } from "react-router-dom"
 import { Search } from "@/components/Search"
-import { ArrowLeft, MapPin, Clock } from "lucide-react"
+import { ArrowLeft, MapPin, Clock, Loader2 } from "lucide-react"
 import { motion } from "motion/react"
 import { Button } from "@/components/ui/button"
-import bars from "@/mocks/bars_mocks"
 import { CompactBarCard } from "@/components/CompactBarCard"
+import { EventApiCard } from "@/components/events/EventApiCard"
+import { apiService } from "@/services/api"
+import type { BarResDto } from "@/api/models/BarResDto"
+import type { EventResDto } from "@/api/models/EventResDto"
+import { Preferences } from "@capacitor/preferences"
 
 export default function SearchPage() {
   const navigate = useNavigate()
   const [query, setQuery] = useState("")
+  const [debouncedQuery, setDebouncedQuery] = useState("")
+  const [bars, setBars] = useState<BarResDto[]>([])
+  const [events, setEvents] = useState<EventResDto[]>([])
+  const [loading, setLoading] = useState(false)
+  const [recentSearches, setRecentSearches] = useState<string[]>([])
+
+  // Load recent searches on mount
+  useEffect(() => {
+    const loadSearches = async () => {
+      const { value } = await Preferences.get({ key: "recent_searches" })
+      if (value) {
+        setRecentSearches(JSON.parse(value))
+      }
+    }
+    loadSearches()
+  }, [])
+
+  const saveRecentSearch = async (term: string) => {
+    if (!term.trim()) return
+    const { value } = await Preferences.get({ key: "recent_searches" })
+    const searches = value ? JSON.parse(value) : []
+    const newSearches = [
+      term,
+      ...searches.filter((s: string) => s !== term),
+    ].slice(0, 5)
+    await Preferences.set({
+      key: "recent_searches",
+      value: JSON.stringify(newSearches),
+    })
+    setRecentSearches(newSearches)
+  }
 
   // Focus input on mount
   useEffect(() => {
-    // Small timeout to allow animation to start
     const timer = setTimeout(() => {
       const input = document.querySelector(
         'input[type="text"]'
@@ -23,17 +57,54 @@ export default function SearchPage() {
     return () => clearTimeout(timer)
   }, [])
 
-  const filteredBars =
-    query.length > 0
-      ? bars.filter(
-          bar =>
-            bar.name.toLowerCase().includes(query.toLowerCase()) ||
-            bar.address.toLowerCase().includes(query.toLowerCase()) ||
-            bar.specialties.some(s =>
-              s.toLowerCase().includes(query.toLowerCase())
-            )
-        )
-      : []
+  // Debounce query
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedQuery(query)
+    }, 500)
+    return () => clearTimeout(timer)
+  }, [query])
+
+  // Fetch results when debounced query changes
+  useEffect(() => {
+    const fetchResults = async () => {
+      if (!debouncedQuery.trim()) {
+        setBars([])
+        setEvents([])
+        return
+      }
+
+      setLoading(true)
+      try {
+        const [barsRes, eventsRes] = await Promise.all([
+          apiService.bars.barControllerFindAllBarsV1({
+            search: debouncedQuery,
+            isNearToMe: false,
+            recommended: false,
+            limit: 10,
+          }),
+          apiService.events.eventControllerFindManyV1({
+            search: debouncedQuery,
+            isNearToMe: false,
+            isSoon: false,
+            limit: 10,
+          }),
+        ])
+
+        const barsPaginated = barsRes as unknown as { data: BarResDto[] }
+        setBars(barsPaginated.data ?? [])
+
+        const eventsPaginated = eventsRes as unknown as { data: EventResDto[] }
+        setEvents(eventsPaginated.data ?? [])
+      } catch (error) {
+        console.error("Failed to search:", error)
+      } finally {
+        setLoading(false)
+      }
+    }
+
+    fetchResults()
+  }, [debouncedQuery])
 
   return (
     <motion.div
@@ -58,7 +129,7 @@ export default function SearchPage() {
             <Search
               value={query}
               onChange={setQuery}
-              placeholder="Rechercher..."
+              placeholder="Rechercher événements, bars..."
               className="shadow-none"
             />
           </div>
@@ -66,8 +137,8 @@ export default function SearchPage() {
       </div>
 
       {/* Content */}
-      <div className="flex-1 overflow-y-auto p-4">
-        {query.length === 0 ? (
+      <div className="flex-1 overflow-y-auto p-4 safe-area-pb">
+        {!debouncedQuery.trim() ? (
           <div className="space-y-6">
             {/* Search Nearby */}
             <motion.div
@@ -87,42 +158,90 @@ export default function SearchPage() {
               </Button>
             </motion.div>
 
-            {/* Recent Searches (Mock) */}
+            {/* Recent Searches */}
             <div className="space-y-3">
               <h3 className="text-sm font-medium text-muted-foreground flex items-center gap-2">
                 <Clock className="h-4 w-4" />
                 Recherches récentes
               </h3>
               <div className="flex flex-wrap gap-2">
-                {["Le Baobar", "Happy Hour", "Jazz"].map((term, i) => (
-                  <Button
-                    key={i}
-                    variant="secondary"
-                    size="sm"
-                    className="rounded-full"
-                    onClick={() => setQuery(term)}
-                  >
-                    {term}
-                  </Button>
-                ))}
+                {recentSearches.length > 0 ? (
+                  recentSearches.map((term, i) => (
+                    <Button
+                      key={i}
+                      variant="secondary"
+                      size="sm"
+                      className="rounded-full"
+                      onClick={() => setQuery(term)}
+                    >
+                      {term}
+                    </Button>
+                  ))
+                ) : (
+                  <span className="text-sm text-muted-foreground">
+                    Aucune recherche récente
+                  </span>
+                )}
               </div>
             </div>
           </div>
         ) : (
-          <div className="space-y-4">
-            <h3 className="text-sm font-medium text-muted-foreground">
-              {filteredBars.length} résultat{filteredBars.length > 1 ? "s" : ""}
-            </h3>
-            <div className="grid gap-3">
-              {filteredBars.map(bar => (
-                <CompactBarCard key={bar.id} bar={bar} />
-              ))}
-              {filteredBars.length === 0 && (
-                <div className="text-center py-10 text-muted-foreground">
-                  Aucun résultat trouvé pour "{query}"
-                </div>
-              )}
-            </div>
+          <div className="space-y-6 pb-6">
+            {loading ? (
+              <div className="flex justify-center p-8">
+                <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+              </div>
+            ) : bars.length === 0 && events.length === 0 ? (
+              <div className="text-center py-10 text-muted-foreground">
+                Aucun résultat trouvé pour "{debouncedQuery}"
+              </div>
+            ) : (
+              <div className="space-y-6">
+                {events.length > 0 && (
+                  <div className="space-y-3">
+                    <h3 className="text-sm font-medium text-muted-foreground">
+                      Événements ({events.length})
+                    </h3>
+                    <div className="flex gap-3 overflow-x-auto pb-4 snap-x hide-scrollbar">
+                      {events.map(event => (
+                        <EventApiCard
+                          key={event.id}
+                          event={event}
+                          onClick={() => {
+                            if (event.title) {
+                              saveRecentSearch(event.title.trim())
+                            }
+                            navigate(`/events/${event.id}`)
+                          }}
+                        />
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {bars.length > 0 && (
+                  <div className="space-y-3">
+                    <h3 className="text-sm font-medium text-muted-foreground">
+                      Bars ({bars.length})
+                    </h3>
+                    <div className="grid gap-3">
+                      {bars.map(bar => (
+                        <CompactBarCard
+                          key={bar.id}
+                          bar={bar}
+                          onClick={() => {
+                            if (bar.name) {
+                              saveRecentSearch(bar.name.trim())
+                            }
+                            navigate(`/bar/${bar.id}`)
+                          }}
+                        />
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
           </div>
         )}
       </div>

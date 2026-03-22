@@ -158,10 +158,7 @@ export default function MyEventsPage() {
             <div className="bg-white p-6 rounded-3xl shadow-xl border w-full max-w-sm aspect-square flex items-center justify-center relative overflow-hidden">
               <div className="absolute top-0 left-0 w-full h-2 bg-gradient-to-r from-primary to-purple-600" />
               <QRCode
-                value={JSON.stringify({
-                  ticketId: selectedTicket.id,
-                  eventId: selectedTicket.event.id,
-                })}
+                value={selectedTicket.qrcode}
                 size={300}
                 style={{ height: "auto", maxWidth: "100%", width: "100%" }}
                 viewBox={`0 0 256 256`}

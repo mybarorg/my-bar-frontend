@@ -1652,6 +1652,12 @@
             "required": true,
             "in": "query",
             "schema": { "type": "boolean" }
+          },
+          {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "schema": { "type": "string" }
           }
         ],
         "responses": {
@@ -1734,6 +1740,12 @@
             "required": true,
             "in": "query",
             "schema": { "type": "boolean" }
+          },
+          {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "schema": { "type": "string" }
           }
         ],
         "responses": {
@@ -3326,69 +3338,40 @@
             "required": true,
             "in": "query",
             "schema": { "type": "boolean" }
+          },
+          {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "schema": { "type": "string" }
           }
         ],
         "responses": {
           "200": {
-            "description": "OK",
-            "paginationType": "offset",
+            "description": "Paginated list of EventResDto",
             "content": {
               "application/json": {
-                "schema": { "$ref": "#/components/schemas/EventResDto" }
-              }
-            }
-          },
-          "400": {
-            "description": "Bad Request",
-            "content": {
-              "application/json": {
-                "schema": { "$ref": "#/components/schemas/ErrorDto" }
-              }
-            }
-          },
-          "401": {
-            "description": "Unauthorized",
-            "content": {
-              "application/json": {
-                "schema": { "$ref": "#/components/schemas/ErrorDto" }
-              }
-            }
-          },
-          "403": {
-            "description": "Forbidden",
-            "content": {
-              "application/json": {
-                "schema": { "$ref": "#/components/schemas/ErrorDto" }
-              }
-            }
-          },
-          "404": {
-            "description": "Not Found",
-            "content": {
-              "application/json": {
-                "schema": { "$ref": "#/components/schemas/ErrorDto" }
-              }
-            }
-          },
-          "422": {
-            "description": "Unprocessable Entity",
-            "content": {
-              "application/json": {
-                "schema": { "$ref": "#/components/schemas/ErrorDto" }
-              }
-            }
-          },
-          "500": {
-            "description": "Internal Server Error",
-            "content": {
-              "application/json": {
-                "schema": { "$ref": "#/components/schemas/ErrorDto" }
+                "schema": {
+                  "title": "PaginatedResponseOfEventResDto",
+                  "allOf": [
+                    { "$ref": "#/components/schemas/OffsetPaginatedDto" },
+                    {
+                      "properties": {
+                        "data": {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/EventResDto"
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
               }
             }
           }
         },
-        "security": [{ "bearer": [] }],
-        "summary": "Get events",
+        "summary": "List events",
         "tags": ["events"]
       }
     },
@@ -3403,66 +3386,7 @@
             "schema": { "type": "string" }
           }
         ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "paginationType": "offset",
-            "content": {
-              "application/json": {
-                "schema": { "$ref": "#/components/schemas/EventResDto" }
-              }
-            }
-          },
-          "400": {
-            "description": "Bad Request",
-            "content": {
-              "application/json": {
-                "schema": { "$ref": "#/components/schemas/ErrorDto" }
-              }
-            }
-          },
-          "401": {
-            "description": "Unauthorized",
-            "content": {
-              "application/json": {
-                "schema": { "$ref": "#/components/schemas/ErrorDto" }
-              }
-            }
-          },
-          "403": {
-            "description": "Forbidden",
-            "content": {
-              "application/json": {
-                "schema": { "$ref": "#/components/schemas/ErrorDto" }
-              }
-            }
-          },
-          "404": {
-            "description": "Not Found",
-            "content": {
-              "application/json": {
-                "schema": { "$ref": "#/components/schemas/ErrorDto" }
-              }
-            }
-          },
-          "422": {
-            "description": "Unprocessable Entity",
-            "content": {
-              "application/json": {
-                "schema": { "$ref": "#/components/schemas/ErrorDto" }
-              }
-            }
-          },
-          "500": {
-            "description": "Internal Server Error",
-            "content": {
-              "application/json": {
-                "schema": { "$ref": "#/components/schemas/ErrorDto" }
-              }
-            }
-          }
-        },
-        "security": [{ "bearer": [] }],
+        "responses": { "200": { "description": "" } },
         "summary": "Get event by id",
         "tags": ["events"]
       },
@@ -3890,6 +3814,82 @@
         },
         "security": [{ "bearer": [] }],
         "summary": "Get my events",
+        "tags": ["user-events"]
+      }
+    },
+    "/api/v1/user-events/validate": {
+      "post": {
+        "operationId": "UserEventController_validateQrCode_v1",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/ValidateQrReqDto" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "paginationType": "offset",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/UserEventResDto" }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorDto" }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorDto" }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorDto" }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorDto" }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorDto" }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorDto" }
+              }
+            }
+          }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "Validate QR code",
         "tags": ["user-events"]
       }
     },
@@ -7354,6 +7354,8 @@
           "description": { "type": "string" },
           "start_hour": { "type": "string" },
           "end_hour": { "type": "string" },
+          "happy_hour_start": { "type": "string" },
+          "happy_hour_end": { "type": "string" },
           "day": { "type": "number" },
           "bar_id": { "type": "string" },
           "bar": { "$ref": "#/components/schemas/BarResDto" },
@@ -7432,6 +7434,8 @@
           "description": { "type": "string" },
           "start_hour": { "type": "string" },
           "end_hour": { "type": "string" },
+          "happy_hour_start": { "type": "string" },
+          "happy_hour_end": { "type": "string" },
           "day": { "type": "number" },
           "bar_id": { "type": "string", "format": "uuid" }
         },
@@ -7444,6 +7448,8 @@
           "description": { "type": "string" },
           "start_hour": { "type": "string" },
           "end_hour": { "type": "string" },
+          "happy_hour_start": { "type": "string" },
+          "happy_hour_end": { "type": "string" },
           "day_id": { "type": "string", "format": "uuid" }
         },
         "required": ["day_id"]
@@ -7521,9 +7527,16 @@
         "properties": {
           "id": { "type": "string" },
           "user": { "$ref": "#/components/schemas/UserResDto" },
-          "event": { "$ref": "#/components/schemas/EventResDto" }
+          "event": { "$ref": "#/components/schemas/EventResDto" },
+          "isUsed": { "type": "boolean" },
+          "qrcode": { "type": "string" }
         },
-        "required": ["id", "user", "event"]
+        "required": ["id", "user", "event", "isUsed", "qrcode"]
+      },
+      "ValidateQrReqDto": {
+        "type": "object",
+        "properties": { "qrcode": { "type": "string" } },
+        "required": ["qrcode"]
       },
       "BarMemberResDto": {
         "type": "object",
