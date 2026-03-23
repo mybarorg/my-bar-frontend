@@ -306,6 +306,32 @@ export default function BarPage() {
           </p>
         </div>
 
+        {/* Bar Menu Nav Button */}
+        <div className="space-y-3">
+          <div className="flex items-center justify-between">
+            <h3 className="font-bold text-lg">La Carte</h3>
+          </div>
+          <Card
+            className="border-none shadow-sm bg-secondary/20 cursor-pointer hover:bg-secondary/30 transition-colors"
+            onClick={() => navigate(`/bar/${bar.id}/menu`)}
+          >
+            <CardContent className="p-4 flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                <div className="h-10 w-10 rounded-full bg-primary/10 flex items-center justify-center">
+                  <Beer className="h-5 w-5 text-primary" />
+                </div>
+                <div>
+                  <h4 className="font-semibold">Voir la carte du bar</h4>
+                  <p className="text-sm text-muted-foreground">
+                    Boissons, Cocktails, Snacks...
+                  </p>
+                </div>
+              </div>
+              <ChevronRight className="h-5 w-5 text-muted-foreground" />
+            </CardContent>
+          </Card>
+        </div>
+
         {/* Events - placeholder */}
         <div className="space-y-3">
           <h3 className="font-bold text-lg">Événements</h3>
