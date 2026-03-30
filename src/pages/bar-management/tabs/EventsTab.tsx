@@ -23,6 +23,7 @@ import {
   Clock,
   PlayCircle,
   CheckCircle2,
+  ScanLine,
 } from "lucide-react"
 import { apiService } from "@/services/api"
 import type { EventResDto } from "@/api/models/EventResDto"
@@ -32,6 +33,7 @@ import { toast } from "sonner"
 import { format } from "date-fns"
 import { fr } from "date-fns/locale"
 import { motion, AnimatePresence } from "framer-motion"
+import { QrScannerSheet } from "../components/QrScannerSheet"
 
 interface EventsTabProps {
   barId: string
@@ -58,6 +60,7 @@ export function EventsTab({ barId }: EventsTabProps) {
   const [isCreating, setIsCreating] = useState(false)
   const [editingEvent, setEditingEvent] = useState<EventResDto | null>(null)
   const [isUpdating, setIsUpdating] = useState(false)
+  const [scanningEvent, setScanningEvent] = useState<EventResDto | null>(null)
 
   // Form State
   const [title, setTitle] = useState("")
@@ -490,6 +493,15 @@ export function EventsTab({ barId }: EventsTabProps) {
                           {/* Action buttons */}
                           <div className="flex items-center gap-1 shrink-0 -mt-1 -mr-1">
                             <Button
+                              variant="default"
+                              size="sm"
+                              className="h-8 gap-1.5 px-3 text-xs font-semibold"
+                              onClick={() => setScanningEvent(event)}
+                            >
+                              <ScanLine className="h-3.5 w-3.5" />
+                              Scanner
+                            </Button>
+                            <Button
                               variant="ghost"
                               size="icon"
                               className="h-8 w-8 text-muted-foreground hover:text-foreground hover:bg-secondary"
@@ -556,6 +568,14 @@ export function EventsTab({ barId }: EventsTabProps) {
           </div>
         )}
       </CardContent>
+
+      <QrScannerSheet
+        open={scanningEvent !== null}
+        onOpenChange={v => {
+          if (!v) setScanningEvent(null)
+        }}
+        eventTitle={scanningEvent?.title ?? ""}
+      />
     </Card>
   )
 }
