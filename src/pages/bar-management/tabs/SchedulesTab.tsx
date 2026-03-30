@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react"
+import React, { useState, useEffect } from "react"
 import {
   Card,
   CardContent,
@@ -42,8 +42,93 @@ const EMPTY_FORM = {
 
 function formatTime(time: string | undefined | null): string {
   if (!time) return ""
-  // Strip seconds from HH:MM:SS
   return time.slice(0, 5)
+}
+
+interface ScheduleFormProps {
+  form: typeof EMPTY_FORM
+  setForm: React.Dispatch<React.SetStateAction<typeof EMPTY_FORM>>
+  isSaving: boolean
+  onSubmit: () => void
+  onCancel: () => void
+  submitLabel: string
+  formKey: string
+}
+
+function ScheduleForm({
+  form,
+  setForm,
+  isSaving,
+  onSubmit,
+  onCancel,
+  submitLabel,
+  formKey,
+}: ScheduleFormProps) {
+  return (
+    <div className="px-4 py-4 space-y-4">
+      <div className="grid grid-cols-2 gap-3">
+        <div className="space-y-1.5">
+          <Label htmlFor={`start-${formKey}`}>
+            Ouverture <span className="text-destructive">*</span>
+          </Label>
+          <Input
+            id={`start-${formKey}`}
+            type="time"
+            value={form.start_hour}
+            onChange={e => setForm(f => ({ ...f, start_hour: e.target.value }))}
+          />
+        </div>
+        <div className="space-y-1.5">
+          <Label htmlFor={`end-${formKey}`}>
+            Fermeture <span className="text-destructive">*</span>
+          </Label>
+          <Input
+            id={`end-${formKey}`}
+            type="time"
+            value={form.end_hour}
+            onChange={e => setForm(f => ({ ...f, end_hour: e.target.value }))}
+          />
+        </div>
+        <div className="space-y-1.5">
+          <Label htmlFor={`hh-start-${formKey}`}>
+            Début happy hour{" "}
+            <span className="text-muted-foreground text-xs">(opt.)</span>
+          </Label>
+          <Input
+            id={`hh-start-${formKey}`}
+            type="time"
+            value={form.happy_hour_start}
+            onChange={e =>
+              setForm(f => ({ ...f, happy_hour_start: e.target.value }))
+            }
+          />
+        </div>
+        <div className="space-y-1.5">
+          <Label htmlFor={`hh-end-${formKey}`}>
+            Fin happy hour{" "}
+            <span className="text-muted-foreground text-xs">(opt.)</span>
+          </Label>
+          <Input
+            id={`hh-end-${formKey}`}
+            type="time"
+            value={form.happy_hour_end}
+            onChange={e =>
+              setForm(f => ({ ...f, happy_hour_end: e.target.value }))
+            }
+          />
+        </div>
+      </div>
+      <div className="flex justify-end gap-2">
+        <Button variant="outline" size="sm" onClick={onCancel}>
+          Annuler
+        </Button>
+        <Button size="sm" onClick={onSubmit} disabled={isSaving}>
+          {isSaving && <Loader2 className="mr-2 h-3.5 w-3.5 animate-spin" />}
+          {isSaving ? "Enregistrement..." : submitLabel}
+        </Button>
+      </div>
+    </div>
+  )
 }
 
 export function SchedulesTab({ barId }: SchedulesTabProps) {
@@ -203,115 +288,156 @@ export function SchedulesTab({ barId }: SchedulesTabProps) {
         ) : (
           <div className="space-y-3">
             {DAYS.map(({ day, label }) => {
-              const schedule = schedules.find(s => s.day === day)
-              const isEditing = editingSchedule?.day === day
+              const daySchedules = schedules.filter(s => s.day === day)
               const isAdding = addingDay === day
-              const isThisFormOpen = isEditing || isAdding
 
               return (
-                <div key={day} className="space-y-2">
-                  {/* Day row */}
-                  <div
-                    className={`flex items-center justify-between p-4 rounded-lg border transition-colors ${
-                      isThisFormOpen
-                        ? "border-primary/50 bg-primary/5"
-                        : "border-border bg-card"
-                    }`}
-                  >
-                    <div className="flex items-center gap-3 min-w-0">
-                      <span className="font-semibold w-24 shrink-0">
-                        {label}
-                      </span>
-
-                      {schedule ? (
-                        <div className="flex flex-wrap items-center gap-2">
-                          <Badge
-                            variant="secondary"
-                            className="flex items-center gap-1 text-xs"
-                          >
-                            <Clock className="h-3 w-3" />
-                            {formatTime(schedule.start_hour)} –{" "}
-                            {formatTime(schedule.end_hour)}
-                          </Badge>
-                          {schedule.happy_hour_start &&
-                            schedule.happy_hour_end && (
-                              <Badge
-                                variant="outline"
-                                className="flex items-center gap-1 text-xs text-amber-600 border-amber-400"
-                              >
-                                <Coffee className="h-3 w-3" />
-                                Happy Hour{" "}
-                                {formatTime(schedule.happy_hour_start)} –{" "}
-                                {formatTime(schedule.happy_hour_end)}
-                              </Badge>
-                            )}
-                        </div>
-                      ) : (
-                        <span className="text-sm text-muted-foreground italic">
-                          Fermé
-                        </span>
-                      )}
-                    </div>
-
-                    <div className="flex items-center gap-1 shrink-0">
-                      {schedule ? (
+                <div
+                  key={day}
+                  className="rounded-lg border border-border bg-card overflow-hidden"
+                >
+                  {/* En-tête du jour */}
+                  <div className="flex items-center justify-between px-4 py-3 border-b border-border/50">
+                    <span className="font-semibold">{label}</span>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      className="h-7 gap-1 text-muted-foreground hover:text-foreground"
+                      onClick={() =>
+                        isAdding ? closeForm() : openAddForm(day)
+                      }
+                    >
+                      {isAdding ? (
                         <>
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            className="h-8 w-8 text-muted-foreground hover:text-foreground"
-                            onClick={() =>
-                              isEditing ? closeForm() : openEditForm(schedule)
-                            }
-                          >
-                            {isEditing ? (
-                              <X className="h-4 w-4" />
-                            ) : (
-                              <Pencil className="h-4 w-4" />
-                            )}
-                          </Button>
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            className="h-8 w-8 text-destructive hover:bg-destructive/10"
-                            onClick={() => handleDelete(schedule.id)}
-                            disabled={isDeleting === schedule.id}
-                          >
-                            {isDeleting === schedule.id ? (
-                              <Loader2 className="h-4 w-4 animate-spin" />
-                            ) : (
-                              <Trash2 className="h-4 w-4" />
-                            )}
-                          </Button>
+                          <X className="h-3.5 w-3.5" /> Annuler
                         </>
                       ) : (
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          className="h-8 gap-1 text-muted-foreground hover:text-foreground"
-                          onClick={() =>
-                            isAdding ? closeForm() : openAddForm(day)
-                          }
-                        >
-                          {isAdding ? (
-                            <>
-                              <X className="h-4 w-4" /> Annuler
-                            </>
-                          ) : (
-                            <>
-                              <Plus className="h-4 w-4" /> Ajouter
-                            </>
-                          )}
-                        </Button>
+                        <>
+                          <Plus className="h-3.5 w-3.5" /> Ajouter
+                        </>
                       )}
-                    </div>
+                    </Button>
                   </div>
 
-                  {/* Inline form for this day */}
+                  {/* Liste des créneaux du jour */}
+                  {daySchedules.length === 0 && !isAdding ? (
+                    <div className="px-4 py-3">
+                      <span className="text-sm text-muted-foreground italic">
+                        Fermé
+                      </span>
+                    </div>
+                  ) : (
+                    <div className="divide-y divide-border/50">
+                      {daySchedules.map(schedule => {
+                        const isEditingThis =
+                          editingSchedule?.id === schedule.id
+                        return (
+                          <div key={schedule.id}>
+                            {/* Ligne du créneau */}
+                            <div
+                              className={`flex items-center justify-between px-4 py-3 transition-colors ${isEditingThis ? "bg-primary/5" : ""}`}
+                            >
+                              <div className="flex flex-wrap items-center gap-2 min-w-0">
+                                <Badge
+                                  variant="secondary"
+                                  className="flex items-center gap-1 text-xs"
+                                >
+                                  <Clock className="h-3 w-3" />
+                                  {formatTime(schedule.start_hour)} –{" "}
+                                  {formatTime(schedule.end_hour)}
+                                </Badge>
+                                {schedule.happy_hour_start &&
+                                  schedule.happy_hour_end && (
+                                    <Badge
+                                      variant="outline"
+                                      className="flex items-center gap-1 text-xs text-amber-600 border-amber-400"
+                                    >
+                                      <Coffee className="h-3 w-3" />
+                                      Happy Hour{" "}
+                                      {formatTime(
+                                        schedule.happy_hour_start
+                                      )} – {formatTime(schedule.happy_hour_end)}
+                                    </Badge>
+                                  )}
+                              </div>
+                              <div className="flex items-center gap-1 shrink-0">
+                                <Button
+                                  variant="ghost"
+                                  size="icon"
+                                  className="h-7 w-7 text-muted-foreground hover:text-foreground"
+                                  onClick={() =>
+                                    isEditingThis
+                                      ? closeForm()
+                                      : openEditForm(schedule)
+                                  }
+                                >
+                                  {isEditingThis ? (
+                                    <X className="h-3.5 w-3.5" />
+                                  ) : (
+                                    <Pencil className="h-3.5 w-3.5" />
+                                  )}
+                                </Button>
+                                <Button
+                                  variant="ghost"
+                                  size="icon"
+                                  className="h-7 w-7 text-destructive hover:bg-destructive/10"
+                                  onClick={() => handleDelete(schedule.id)}
+                                  disabled={isDeleting === schedule.id}
+                                >
+                                  {isDeleting === schedule.id ? (
+                                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                                  ) : (
+                                    <Trash2 className="h-3.5 w-3.5" />
+                                  )}
+                                </Button>
+                              </div>
+                            </div>
+
+                            {/* Formulaire d'édition inline */}
+                            <AnimatePresence>
+                              {isEditingThis && (
+                                <motion.div
+                                  key={`edit-${schedule.id}`}
+                                  initial={{
+                                    height: 0,
+                                    opacity: 0,
+                                    overflow: "hidden",
+                                  }}
+                                  animate={{
+                                    height: "auto",
+                                    opacity: 1,
+                                    overflow: "visible",
+                                  }}
+                                  exit={{
+                                    height: 0,
+                                    opacity: 0,
+                                    overflow: "hidden",
+                                  }}
+                                  transition={{ duration: 0.2 }}
+                                >
+                                  <ScheduleForm
+                                    form={form}
+                                    setForm={setForm}
+                                    isSaving={isSaving}
+                                    onSubmit={handleUpdate}
+                                    onCancel={closeForm}
+                                    submitLabel="Enregistrer"
+                                    formKey={schedule.id}
+                                  />
+                                </motion.div>
+                              )}
+                            </AnimatePresence>
+                          </div>
+                        )
+                      })}
+                    </div>
+                  )}
+
+                  {/* Formulaire d'ajout inline */}
                   <AnimatePresence>
-                    {isThisFormOpen && (
+                    {isAdding && (
                       <motion.div
-                        key={`form-${day}`}
+                        key={`add-${day}`}
                         initial={{ height: 0, opacity: 0, overflow: "hidden" }}
                         animate={{
                           height: "auto",
@@ -321,117 +447,17 @@ export function SchedulesTab({ barId }: SchedulesTabProps) {
                         exit={{ height: 0, opacity: 0, overflow: "hidden" }}
                         transition={{ duration: 0.2 }}
                       >
-                        <Card className="ml-4 border-primary/30">
-                          <CardHeader className="pb-3">
-                            <CardTitle className="text-base">
-                              {isEditing
-                                ? `Modifier — ${label}`
-                                : `Ajouter un horaire — ${label}`}
-                            </CardTitle>
-                          </CardHeader>
-                          <CardContent className="space-y-4">
-                            {/* Open hours */}
-                            <div className="grid grid-cols-2 gap-4">
-                              <div className="space-y-2">
-                                <Label htmlFor={`start-${day}`}>
-                                  Heure d'ouverture{" "}
-                                  <span className="text-destructive">*</span>
-                                </Label>
-                                <Input
-                                  id={`start-${day}`}
-                                  type="time"
-                                  value={form.start_hour}
-                                  onChange={e =>
-                                    setForm(f => ({
-                                      ...f,
-                                      start_hour: e.target.value,
-                                    }))
-                                  }
-                                />
-                              </div>
-                              <div className="space-y-2">
-                                <Label htmlFor={`end-${day}`}>
-                                  Heure de fermeture{" "}
-                                  <span className="text-destructive">*</span>
-                                </Label>
-                                <Input
-                                  id={`end-${day}`}
-                                  type="time"
-                                  value={form.end_hour}
-                                  onChange={e =>
-                                    setForm(f => ({
-                                      ...f,
-                                      end_hour: e.target.value,
-                                    }))
-                                  }
-                                />
-                              </div>
-                            </div>
-
-                            {/* Happy hours */}
-                            <div className="grid grid-cols-2 gap-4">
-                              <div className="space-y-2">
-                                <Label htmlFor={`hh-start-${day}`}>
-                                  Début happy hour{" "}
-                                  <span className="text-muted-foreground text-xs">
-                                    (optionnel)
-                                  </span>
-                                </Label>
-                                <Input
-                                  id={`hh-start-${day}`}
-                                  type="time"
-                                  value={form.happy_hour_start}
-                                  onChange={e =>
-                                    setForm(f => ({
-                                      ...f,
-                                      happy_hour_start: e.target.value,
-                                    }))
-                                  }
-                                />
-                              </div>
-                              <div className="space-y-2">
-                                <Label htmlFor={`hh-end-${day}`}>
-                                  Fin happy hour{" "}
-                                  <span className="text-muted-foreground text-xs">
-                                    (optionnel)
-                                  </span>
-                                </Label>
-                                <Input
-                                  id={`hh-end-${day}`}
-                                  type="time"
-                                  value={form.happy_hour_end}
-                                  onChange={e =>
-                                    setForm(f => ({
-                                      ...f,
-                                      happy_hour_end: e.target.value,
-                                    }))
-                                  }
-                                />
-                              </div>
-                            </div>
-
-                            <div className="flex justify-end gap-2 pt-2">
-                              <Button variant="outline" onClick={closeForm}>
-                                Annuler
-                              </Button>
-                              <Button
-                                onClick={
-                                  isEditing ? handleUpdate : handleCreate
-                                }
-                                disabled={isSaving}
-                              >
-                                {isSaving && (
-                                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                                )}
-                                {isSaving
-                                  ? "Enregistrement..."
-                                  : isEditing
-                                    ? "Enregistrer"
-                                    : "Confirmer"}
-                              </Button>
-                            </div>
-                          </CardContent>
-                        </Card>
+                        <div className="border-t border-primary/30 bg-primary/5">
+                          <ScheduleForm
+                            form={form}
+                            setForm={setForm}
+                            isSaving={isSaving}
+                            onSubmit={handleCreate}
+                            onCancel={closeForm}
+                            submitLabel="Confirmer"
+                            formKey={`add-${day}`}
+                          />
+                        </div>
                       </motion.div>
                     )}
                   </AnimatePresence>
