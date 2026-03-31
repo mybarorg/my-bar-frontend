@@ -46,7 +46,12 @@ export default function EventDetailsPage() {
   }, [id, user])
 
   const handleRegister = async () => {
-    if (!user || !event) return
+    if (!event) return
+    if (!user) {
+      navigate("/login", { state: { from: `/events/${id}` } })
+      return
+    }
+
     setIsSubmitting(true)
     try {
       const res = await apiService.userEvents.userEventControllerCreateV1({
