@@ -13,6 +13,7 @@ import {
   Loader2,
   Image as ImageIcon,
   CalendarDays,
+  Beer,
 } from "lucide-react"
 import { apiService } from "@/services/api"
 import { BarResDto } from "@/api/models/BarResDto"
@@ -27,6 +28,7 @@ import { DashboardTab } from "./bar-management/tabs/DashboardTab"
 import { SettingsTab } from "./bar-management/tabs/SettingsTab"
 import { ImagesTab } from "./bar-management/tabs/ImagesTab"
 import { EventsTab } from "./bar-management/tabs/EventsTab"
+import { MenuTab } from "./bar-management/tabs/MenuTab"
 
 export default function BarManagementPage() {
   const { barId } = useParams<{ barId: string }>()
@@ -124,6 +126,10 @@ export default function BarManagementPage() {
               <CalendarDays className="h-4 w-4" />
               Événements
             </TabsTrigger>
+            <TabsTrigger value="menu" className="gap-2 shrink-0">
+              <Beer className="h-4 w-4" />
+              Carte
+            </TabsTrigger>
             <TabsTrigger value="images" className="gap-2 shrink-0">
               <ImageIcon className="h-4 w-4" />
               Photos
@@ -140,6 +146,10 @@ export default function BarManagementPage() {
 
           <TabsContent value="events">
             <EventsTab barId={bar.id} />
+          </TabsContent>
+
+          <TabsContent value="menu">
+            <MenuTab barId={bar.id} />
           </TabsContent>
 
           <TabsContent value="images">
