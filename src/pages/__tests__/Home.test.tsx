@@ -22,6 +22,22 @@ vi.mock("@/hooks/useAuth", () => ({
   useAuth: vi.fn(),
 }))
 
+// Mock du hook useGeolocation
+vi.mock("@/hooks/useGeolocation", () => ({
+  useGeolocation: () => ({
+    permissionStatus: "granted",
+  }),
+}))
+
+// Mock de Capacitor Preferences
+vi.mock("@capacitor/preferences", () => ({
+  Preferences: {
+    get: vi.fn().mockResolvedValue({ value: null }),
+    set: vi.fn(),
+    remove: vi.fn(),
+  },
+}))
+
 // Mock de l'API service
 vi.mock("@/services/api", () => ({
   apiService: {

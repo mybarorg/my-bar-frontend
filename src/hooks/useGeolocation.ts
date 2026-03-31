@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from "react"
 import { Geolocation } from "@capacitor/geolocation"
 import { Capacitor } from "@capacitor/core"
+import { Preferences } from "@capacitor/preferences"
 
 export interface Position {
   latitude: number
@@ -26,6 +27,13 @@ export function useGeolocation() {
 
   const checkPermissions = useCallback(async () => {
     try {
+      // Check fallback first
+      const fallbackStr = await Preferences.get({ key: "city_fallback" })
+      if (fallbackStr.value) {
+        setState(prev => ({ ...prev, permissionStatus: "granted" }))
+        return true
+      }
+
       const permissions = await Geolocation.checkPermissions()
       setState(prev => ({
         ...prev,
@@ -71,13 +79,27 @@ export function useGeolocation() {
     setState(prev => ({ ...prev, loading: true, error: null }))
 
     try {
-      // Vérifier les permissions d'abord (without calling the state-setting version if we can help it, but here we reuse the stable one)
-      // Note: we can't easily access the latest checkPermissions from here if it's memoized without adding it to deps
-      // But checkPermissions has no deps, so it's fine.
+      // Check for global city fallback first
+      const fallbackStr = await Preferences.get({ key: "city_fallback" })
+      if (fallbackStr.value) {
+        const city = JSON.parse(fallbackStr.value)
+        const mockPosition: Position = {
+          latitude: city.lat,
+          longitude: city.lng,
+          accuracy: 100,
+          timestamp: Date.now(),
+        }
+        setState(prev => ({
+          ...prev,
+          position: mockPosition,
+          loading: false,
+          error: null,
+          permissionStatus: "granted", // Mock granted
+        }))
+        return mockPosition
+      }
 
-      // However, to avoid circular deps if we had any, we could just call Geolocation directly, but let's trust the logic.
-      // Since checkPermissions is [] dep, we can include it.
-
+      // Vérifier les permissions d'abord
       const permissions = await Geolocation.checkPermissions()
       const hasPermission = permissions.location === "granted"
 
@@ -143,7 +165,26 @@ export function useGeolocation() {
   }, [])
 
   const watchPosition = useCallback(
-    (callback: (position: Position) => void) => {
+    async (callback: (position: Position) => void) => {
+      // Check for global city fallback first
+      const fallbackStr = await Preferences.get({ key: "city_fallback" })
+      if (fallbackStr.value) {
+        const city = JSON.parse(fallbackStr.value)
+        const mockPosition: Position = {
+          latitude: city.lat,
+          longitude: city.lng,
+          accuracy: 100,
+          timestamp: Date.now(),
+        }
+        setState(prev => ({
+          ...prev,
+          position: mockPosition,
+          permissionStatus: "granted",
+        }))
+        callback(mockPosition)
+        return "mock-watch-id"
+      }
+
       return Geolocation.watchPosition(
         {
           enableHighAccuracy: true,
@@ -173,6 +214,7 @@ export function useGeolocation() {
   )
 
   const clearWatch = (watchId: string) => {
+    if (watchId === "mock-watch-id") return
     Geolocation.clearWatch({ id: watchId })
   }
 
