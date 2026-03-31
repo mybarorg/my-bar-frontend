@@ -67,6 +67,7 @@
     "i18next-http-backend": "^3.0.2",
     "lucide-react": "^0.482.0",
     "motion": "^12.23.15",
+    "radix-ui": "^1.4.3",
     "react": "^19.0.0",
     "react-day-picker": "^9.11.0",
     "react-device-detect": "^2.2.3",

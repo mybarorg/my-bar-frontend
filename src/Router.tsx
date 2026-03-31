@@ -11,6 +11,7 @@ import MapPage from "./pages/MapPage"
 import ProfilePage from "./pages/ProfilePage"
 import SearchPage from "./pages/SearchPage"
 import BarPage from "./pages/BarPage"
+import BarMenuPage from "./pages/BarMenuPage"
 import ReviewsPage from "./pages/ReviewsPage"
 import ReviewFormPage from "./pages/ReviewFormPage"
 import EventsPage from "./pages/EventsPage"
@@ -32,6 +33,7 @@ export default function Router() {
         <Route path="/map" element={<MapPage />} />
         <Route path="/map/:barId" element={<MapPage />} />
         <Route path="/bar/:id" element={<BarPage />} />
+        <Route path="/bar/:id/menu" element={<BarMenuPage />} />
         <Route path="/bar/:id/reviews" element={<ReviewsPage />} />
         <Route path="/bar/:id/review/new" element={<ReviewFormPage />} />
         <Route path="/events/:id" element={<EventDetailsPage />} />
