@@ -15,6 +15,7 @@ import {
   CalendarDays,
   Clock,
   Beer,
+  Sparkles,
 } from "lucide-react"
 import { apiService } from "@/services/api"
 import { BarResDto } from "@/api/models/BarResDto"
@@ -31,6 +32,7 @@ import { ImagesTab } from "./bar-management/tabs/ImagesTab"
 import { EventsTab } from "./bar-management/tabs/EventsTab"
 import { MenuTab } from "./bar-management/tabs/MenuTab"
 import { SchedulesTab } from "./bar-management/tabs/SchedulesTab"
+import { AmbiancesTab } from "./bar-management/tabs/AmbiancesTab"
 
 export default function BarManagementPage() {
   const { barId } = useParams<{ barId: string }>()
@@ -132,6 +134,10 @@ export default function BarManagementPage() {
               <Beer className="h-4 w-4" />
               Carte
             </TabsTrigger>
+            <TabsTrigger value="ambiances" className="gap-2 shrink-0">
+              <Sparkles className="h-4 w-4" />
+              Ambiances
+            </TabsTrigger>
             <TabsTrigger value="schedules" className="gap-2 shrink-0">
               <Clock className="h-4 w-4" />
               Horaires
@@ -156,6 +162,10 @@ export default function BarManagementPage() {
 
           <TabsContent value="menu">
             <MenuTab barId={bar.id} />
+          </TabsContent>
+
+          <TabsContent value="ambiances">
+            <AmbiancesTab barId={bar.id} />
           </TabsContent>
 
           <TabsContent value="schedules">

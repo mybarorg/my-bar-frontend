@@ -10,6 +10,7 @@ import { AuthService } from './services/AuthService';
 import { BarFavoritesService } from './services/BarFavoritesService';
 import { BarMembersService } from './services/BarMembersService';
 import { BarMenuItemsService } from './services/BarMenuItemsService';
+import { BarMoodsService } from './services/BarMoodsService';
 import { BarsService } from './services/BarsService';
 import { EventsService } from './services/EventsService';
 import { HealthService } from './services/HealthService';
@@ -28,6 +29,7 @@ export class ApiClient {
     public readonly barFavorites: BarFavoritesService;
     public readonly barMembers: BarMembersService;
     public readonly barMenuItems: BarMenuItemsService;
+    public readonly barMoods: BarMoodsService;
     public readonly bars: BarsService;
     public readonly events: EventsService;
     public readonly health: HealthService;
@@ -57,6 +59,7 @@ export class ApiClient {
         this.barFavorites = new BarFavoritesService(this.request);
         this.barMembers = new BarMembersService(this.request);
         this.barMenuItems = new BarMenuItemsService(this.request);
+        this.barMoods = new BarMoodsService(this.request);
         this.bars = new BarsService(this.request);
         this.events = new EventsService(this.request);
         this.health = new HealthService(this.request);

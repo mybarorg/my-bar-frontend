@@ -37,8 +37,7 @@ export class MenuItemsService {
         });
     }
     /**
-     * Get all menu items
-     * @returns any OK
+     * @returns any Paginated list of MenuItemResDto
      * @throws ApiError
      */
     public menuItemControllerFindAllV1({
@@ -46,11 +45,13 @@ export class MenuItemsService {
         page = 1,
         q,
         order,
+        search,
     }: {
         limit?: number,
         page?: number,
         q?: string,
         order?: Order,
+        search?: string,
     }): CancelablePromise<OffsetPaginatedDto> {
         return this.httpRequest.request({
             method: 'GET',
@@ -60,14 +61,7 @@ export class MenuItemsService {
                 'page': page,
                 'q': q,
                 'order': order,
-            },
-            errors: {
-                400: `Bad Request`,
-                401: `Unauthorized`,
-                403: `Forbidden`,
-                404: `Not Found`,
-                422: `Unprocessable Entity`,
-                500: `Internal Server Error`,
+                'search': search,
             },
         });
     }
@@ -164,12 +158,14 @@ export class MenuItemsService {
         page = 1,
         q,
         order,
+        search,
     }: {
         categoryId: string,
         limit?: number,
         page?: number,
         q?: string,
         order?: Order,
+        search?: string,
     }): CancelablePromise<OffsetPaginatedDto> {
         return this.httpRequest.request({
             method: 'GET',
@@ -182,6 +178,7 @@ export class MenuItemsService {
                 'page': page,
                 'q': q,
                 'order': order,
+                'search': search,
             },
             errors: {
                 400: `Bad Request`,

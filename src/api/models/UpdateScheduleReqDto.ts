@@ -9,6 +9,6 @@ export type UpdateScheduleReqDto = {
     end_hour?: string;
     happy_hour_start?: string;
     happy_hour_end?: string;
-    day_id: string;
+    day_id?: string;
 };
 

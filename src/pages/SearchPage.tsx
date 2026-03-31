@@ -194,7 +194,7 @@ export default function SearchPage() {
       transition={{ duration: 0.3 }}
     >
       {/* Header */}
-      <div className="sticky top-0 z-10 bg-background/80 backdrop-blur-md border-b border-border/50">
+      <div className="sticky top-0 z-10 bg-background border-b border-border/50">
         <div className="flex items-center gap-2 p-4 pb-2">
           <Button
             variant="ghost"
