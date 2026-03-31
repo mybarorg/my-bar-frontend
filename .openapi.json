@@ -1658,6 +1658,13 @@
             "required": false,
             "in": "query",
             "schema": { "type": "string" }
+          },
+          {
+            "name": "categories",
+            "required": false,
+            "in": "query",
+            "each": true,
+            "schema": { "type": "array", "items": { "type": "string" } }
           }
         ],
         "responses": {
@@ -1746,6 +1753,13 @@
             "required": false,
             "in": "query",
             "schema": { "type": "string" }
+          },
+          {
+            "name": "categories",
+            "required": false,
+            "in": "query",
+            "each": true,
+            "schema": { "type": "array", "items": { "type": "string" } }
           }
         ],
         "responses": {
@@ -2005,8 +2019,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "array",
-                  "items": { "$ref": "#/components/schemas/ScheduleResDto" }
+                  "$ref": "#/components/schemas/WeeklyScheduleResDto"
                 }
               }
             }
@@ -7346,32 +7359,105 @@
         },
         "required": ["name", "address", "phone", "ownerId"]
       },
-      "ScheduleResDto": {
+      "HappyHourScheduleDto": {
         "type": "object",
         "properties": {
-          "id": { "type": "string" },
-          "name": { "type": "string" },
-          "description": { "type": "string" },
-          "start_hour": { "type": "string" },
-          "end_hour": { "type": "string" },
-          "happy_hour_start": { "type": "string" },
-          "happy_hour_end": { "type": "string" },
-          "day": { "type": "number" },
-          "bar_id": { "type": "string" },
-          "bar": { "$ref": "#/components/schemas/BarResDto" },
-          "createdAt": { "format": "date-time", "type": "string" },
-          "updatedAt": { "format": "date-time", "type": "string" }
+          "0": {
+            "description": "Happy hours du dimanche",
+            "example": [],
+            "type": "array",
+            "items": { "type": "string" }
+          },
+          "1": {
+            "description": "Happy hours du lundi",
+            "example": ["18h à 20h"],
+            "type": "array",
+            "items": { "type": "string" }
+          },
+          "2": {
+            "description": "Happy hours du mardi",
+            "example": [],
+            "type": "array",
+            "items": { "type": "string" }
+          },
+          "3": {
+            "description": "Happy hours du mercredi",
+            "example": [],
+            "type": "array",
+            "items": { "type": "string" }
+          },
+          "4": {
+            "description": "Happy hours du jeudi",
+            "example": [],
+            "type": "array",
+            "items": { "type": "string" }
+          },
+          "5": {
+            "description": "Happy hours du vendredi",
+            "example": [],
+            "type": "array",
+            "items": { "type": "string" }
+          },
+          "6": {
+            "description": "Happy hours du samedi",
+            "example": [],
+            "type": "array",
+            "items": { "type": "string" }
+          }
         },
-        "required": [
-          "id",
-          "start_hour",
-          "end_hour",
-          "day",
-          "bar_id",
-          "bar",
-          "createdAt",
-          "updatedAt"
-        ]
+        "required": ["0", "1", "2", "3", "4", "5", "6"]
+      },
+      "WeeklyScheduleResDto": {
+        "type": "object",
+        "properties": {
+          "0": {
+            "description": "Horaires du dimanche",
+            "example": ["12h à 15h"],
+            "type": "array",
+            "items": { "type": "string" }
+          },
+          "1": {
+            "description": "Horaires du lundi",
+            "example": ["12h00 à 15h00", "18h00 à 22h00"],
+            "type": "array",
+            "items": { "type": "string" }
+          },
+          "2": {
+            "description": "Horaires du mardi",
+            "example": [],
+            "type": "array",
+            "items": { "type": "string" }
+          },
+          "3": {
+            "description": "Horaires du mercredi",
+            "example": [],
+            "type": "array",
+            "items": { "type": "string" }
+          },
+          "4": {
+            "description": "Horaires du jeudi",
+            "example": [],
+            "type": "array",
+            "items": { "type": "string" }
+          },
+          "5": {
+            "description": "Horaires du vendredi",
+            "example": [],
+            "type": "array",
+            "items": { "type": "string" }
+          },
+          "6": {
+            "description": "Horaires du samedi",
+            "example": [],
+            "type": "array",
+            "items": { "type": "string" }
+          },
+          "happy_hour": {
+            "description": "Horaires des happy hours (clés de 0 à 6 pour les jours de la semaine)",
+            "allOf": [{ "$ref": "#/components/schemas/HappyHourScheduleDto" }]
+          }
+        },
+        "required": ["0", "1", "2", "3", "4", "5", "6", "happy_hour"]
       },
       "UpdateBarReqDto": {
         "type": "object",
@@ -7426,6 +7512,33 @@
           "rating": { "type": "number" },
           "comment": { "type": "string" }
         }
+      },
+      "ScheduleResDto": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string" },
+          "name": { "type": "string" },
+          "description": { "type": "string" },
+          "start_hour": { "type": "string" },
+          "end_hour": { "type": "string" },
+          "happy_hour_start": { "type": "string" },
+          "happy_hour_end": { "type": "string" },
+          "day": { "type": "number" },
+          "bar_id": { "type": "string" },
+          "bar": { "$ref": "#/components/schemas/BarResDto" },
+          "createdAt": { "format": "date-time", "type": "string" },
+          "updatedAt": { "format": "date-time", "type": "string" }
+        },
+        "required": [
+          "id",
+          "start_hour",
+          "end_hour",
+          "day",
+          "bar_id",
+          "bar",
+          "createdAt",
+          "updatedAt"
+        ]
       },
       "CreateScheduleReqDto": {
         "type": "object",
@@ -7484,7 +7597,8 @@
           "isFinished": { "type": "boolean" },
           "createdAt": { "format": "date-time", "type": "string" },
           "updatedAt": { "format": "date-time", "type": "string" },
-          "distance": { "type": "number" }
+          "distance": { "type": "number" },
+          "favoritePicture": { "type": "string" }
         },
         "required": [
           "id",

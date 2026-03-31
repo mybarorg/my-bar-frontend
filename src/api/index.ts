@@ -38,6 +38,7 @@ export type { ErrorDto } from './models/ErrorDto';
 export type { EventResDto } from './models/EventResDto';
 export type { GoogleAuthReqDto } from './models/GoogleAuthReqDto';
 export type { GoogleAuthResDto } from './models/GoogleAuthResDto';
+export type { HappyHourScheduleDto } from './models/HappyHourScheduleDto';
 export type { LightBarMemberResDto } from './models/LightBarMemberResDto';
 export type { LoginReqDto } from './models/LoginReqDto';
 export type { LoginResDto } from './models/LoginResDto';
@@ -70,6 +71,7 @@ export type { UserFavoriteResDto } from './models/UserFavoriteResDto';
 export type { UserFavoriteToggleResDto } from './models/UserFavoriteToggleResDto';
 export type { UserResDto } from './models/UserResDto';
 export type { ValidateQrReqDto } from './models/ValidateQrReqDto';
+export type { WeeklyScheduleResDto } from './models/WeeklyScheduleResDto';
 
 export { AttachmentsService } from './services/AttachmentsService';
 export { AuthService } from './services/AuthService';
