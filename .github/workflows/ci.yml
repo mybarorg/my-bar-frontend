@@ -28,3 +28,6 @@ jobs:
 
       - name: Run Tests
         run: npm run test -- --run
+
+      - name: Build
+        run: npm run build
