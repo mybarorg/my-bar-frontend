@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react"
-import { useNavigate } from "react-router-dom"
+import { useNavigate, useLocation } from "react-router-dom"
 import { Search } from "@/components/Search"
 import {
   Sheet,
@@ -22,7 +22,9 @@ import { Preferences } from "@capacitor/preferences"
 
 export default function SearchPage() {
   const navigate = useNavigate()
-  const [query, setQuery] = useState("")
+  const location = useLocation()
+  const initialQuery = location.state?.query || ""
+  const [query, setQuery] = useState(initialQuery)
   const [debouncedQuery, setDebouncedQuery] = useState("")
   const [bars, setBars] = useState<BarResDto[]>([])
   const [events, setEvents] = useState<EventResDto[]>([])

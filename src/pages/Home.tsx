@@ -5,7 +5,6 @@ import { useAuth } from "@/hooks/useAuth"
 // Wait, I should not use ... I need to write exactly. Let's do it right.
 import { Search } from "@/components/Search"
 import { CategorySection } from "@/components/home/CategorySection"
-import { QuickFilters } from "@/components/home/QuickFilters"
 import { BarsHorizontalList } from "@/components/home/BarsHorizontalList"
 import { EventsHorizontalList } from "@/components/home/EventsHorizontalList"
 import { QRCodeSection } from "@/components/home/QRCodeSection"
@@ -53,9 +52,6 @@ export default function Home() {
 
       {/* 2. Categories */}
       <CategorySection />
-
-      {/* 3. Quick Filters */}
-      <QuickFilters onFilterClick={id => console.log("Filter clicked:", id)} />
 
       <BarsHorizontalList
         title="Liste des bars"

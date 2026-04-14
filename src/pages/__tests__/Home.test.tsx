@@ -64,18 +64,6 @@ vi.mock("@/components/home/CategorySection", () => ({
   CategorySection: () => <div data-testid="category-section">Categories</div>,
 }))
 
-vi.mock("@/components/home/QuickFilters", () => ({
-  QuickFilters: ({
-    onFilterClick,
-  }: {
-    onFilterClick: (id: string) => void
-  }) => (
-    <div data-testid="quick-filters" onClick={() => onFilterClick("filter-1")}>
-      Quick Filters
-    </div>
-  ),
-}))
-
 vi.mock("@/components/home/BarsHorizontalList", () => ({
   BarsHorizontalList: ({
     title,
@@ -205,7 +193,6 @@ describe("Home Page", () => {
       await waitFor(() => {
         expect(screen.getByTestId("search-component")).toBeInTheDocument()
         expect(screen.getByTestId("category-section")).toBeInTheDocument()
-        expect(screen.getByTestId("quick-filters")).toBeInTheDocument()
         expect(screen.getAllByTestId("bars-horizontal-list")).toHaveLength(3)
       })
     })
@@ -342,28 +329,6 @@ describe("Home Page", () => {
       await user.click(viewAllButton)
 
       expect(mockNavigate).toHaveBeenCalledWith("/events")
-    })
-
-    it("should trigger filter click console log", async () => {
-      const user = userEvent.setup()
-      const consoleLogSpy = vi
-        .spyOn(console, "log")
-        .mockImplementation(() => {})
-
-      render(
-        <BrowserRouter>
-          <Home />
-        </BrowserRouter>
-      )
-
-      await waitFor(() => {
-        expect(screen.getByTestId("quick-filters")).toBeInTheDocument()
-      })
-
-      await user.click(screen.getByTestId("quick-filters"))
-
-      expect(consoleLogSpy).toHaveBeenCalledWith("Filter clicked:", "filter-1")
-      consoleLogSpy.mockRestore()
     })
 
     it("should navigate to map page when clicking 'View All' on nearby bars list", async () => {
