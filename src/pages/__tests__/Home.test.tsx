@@ -95,16 +95,21 @@ vi.mock("@/components/home/BarsHorizontalList", () => ({
   ),
 }))
 
-vi.mock("@/components/home/EventCard", () => ({
-  EventCard: ({
-    event,
-    onClick,
+vi.mock("@/components/home/EventsHorizontalList", () => ({
+  EventsHorizontalList: ({
+    title,
+    onViewAll,
   }: {
-    event: { id: number; title: string }
-    onClick: () => void
+    title: string
+    onViewAll?: () => void
   }) => (
-    <div data-testid={`event-card-${event.id}`} onClick={onClick}>
-      {event.title}
+    <div data-testid="events-horizontal-list">
+      <span>{title}</span>
+      {onViewAll && (
+        <button data-testid={`view-all-${title}`} onClick={onViewAll}>
+          View All
+        </button>
+      )}
     </div>
   ),
 }))
@@ -316,7 +321,7 @@ describe("Home Page", () => {
       expect(mockNavigate).toHaveBeenCalledWith("/map")
     })
 
-    it("should navigate to event details when clicking on an event card", async () => {
+    it("should navigate to events page when clicking 'View All' on events list", async () => {
       const user = userEvent.setup()
 
       render(
@@ -326,13 +331,17 @@ describe("Home Page", () => {
       )
 
       await waitFor(() => {
-        expect(screen.getByTestId("event-card-1")).toBeInTheDocument()
+        expect(
+          screen.getByTestId("view-all-Événements à proximité")
+        ).toBeInTheDocument()
       })
 
-      const eventCard = screen.getByTestId("event-card-1")
-      await user.click(eventCard)
+      const viewAllButton = screen.getByTestId(
+        "view-all-Événements à proximité"
+      )
+      await user.click(viewAllButton)
 
-      expect(mockNavigate).toHaveBeenCalledWith("/events/1")
+      expect(mockNavigate).toHaveBeenCalledWith("/events")
     })
 
     it("should trigger filter click console log", async () => {
@@ -377,25 +386,6 @@ describe("Home Page", () => {
 
       expect(mockNavigate).toHaveBeenCalledWith("/map")
     })
-
-    it("should navigate to event details when clicking on a secondary event card", async () => {
-      const user = userEvent.setup()
-
-      render(
-        <BrowserRouter>
-          <Home />
-        </BrowserRouter>
-      )
-
-      await waitFor(() => {
-        expect(screen.getByTestId("event-card-2")).toBeInTheDocument()
-      })
-
-      const eventCard = screen.getByTestId("event-card-2")
-      await user.click(eventCard)
-
-      expect(mockNavigate).toHaveBeenCalledWith("/events/2")
-    })
   })
 
   describe("Events Display", () => {
@@ -414,7 +404,7 @@ describe("Home Page", () => {
       })
     })
 
-    it("should display featured event (first event large)", async () => {
+    it("should display events section with EventsHorizontalList", async () => {
       render(
         <BrowserRouter>
           <Home />
@@ -422,37 +412,8 @@ describe("Home Page", () => {
       )
 
       await waitFor(() => {
-        expect(screen.getByTestId("event-card-1")).toBeInTheDocument()
-        expect(screen.getByText("Soirée Jazz & Wine")).toBeInTheDocument()
-      })
-    })
-
-    it("should display other events in horizontal list", async () => {
-      render(
-        <BrowserRouter>
-          <Home />
-        </BrowserRouter>
-      )
-
-      await waitFor(() => {
-        expect(screen.getByTestId("horizontal-list")).toBeInTheDocument()
-        expect(screen.getByText("Prochainement")).toBeInTheDocument()
-        expect(screen.getByTestId("event-card-2")).toBeInTheDocument()
-        expect(screen.getByTestId("event-card-3")).toBeInTheDocument()
-      })
-    })
-
-    it("should display events section title", async () => {
-      render(
-        <BrowserRouter>
-          <Home />
-        </BrowserRouter>
-      )
-
-      await waitFor(() => {
-        expect(
-          screen.getByText("Événements à ne pas manquer")
-        ).toBeInTheDocument()
+        expect(screen.getByTestId("events-horizontal-list")).toBeInTheDocument()
+        expect(screen.getByText("Événements à proximité")).toBeInTheDocument()
       })
     })
   })

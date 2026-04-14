@@ -125,9 +125,17 @@ export default function EventDetailsPage() {
   return (
     <div className="min-h-screen bg-background pb-24">
       {/* Hero Header */}
-      <div className="relative h-48 w-full bg-gradient-to-br from-primary/20 via-primary/10 to-background flex items-center justify-center">
-        <div className="absolute inset-0 bg-gradient-to-br from-primary/30 to-transparent" />
-        <Calendar className="h-16 w-16 text-primary/60 relative z-10" />
+      <div className="relative h-48 w-full bg-gradient-to-br from-primary/20 via-primary/10 to-background flex items-center justify-center overflow-hidden">
+        {event.favoritePicture || bar?.favoritePicture ? (
+          <img
+            src={event.favoritePicture || bar?.favoritePicture}
+            alt={event.title}
+            className="absolute inset-0 w-full h-full object-cover"
+          />
+        ) : (
+          <Calendar className="h-16 w-16 text-primary/60 relative z-10" />
+        )}
+        <div className="absolute inset-0 bg-gradient-to-br from-black/50 via-black/20 to-transparent" />
 
         <div className="absolute top-0 left-0 p-4 z-20">
           <Button

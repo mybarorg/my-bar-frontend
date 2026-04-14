@@ -6,67 +6,14 @@ import { useAuth } from "@/hooks/useAuth"
 import { Search } from "@/components/Search"
 import { CategorySection } from "@/components/home/CategorySection"
 import { QuickFilters } from "@/components/home/QuickFilters"
-import { HorizontalList } from "@/components/home/HorizontalList"
 import { BarsHorizontalList } from "@/components/home/BarsHorizontalList"
-import { EventCard } from "@/components/home/EventCard"
+import { EventsHorizontalList } from "@/components/home/EventsHorizontalList"
 import { QRCodeSection } from "@/components/home/QRCodeSection"
-
-import { Event } from "@/types/event"
 import { useNavigate } from "react-router-dom"
 import { CitySelector, type CityData } from "@/components/CitySelector"
 import { Preferences } from "@capacitor/preferences"
 import { MapPin } from "lucide-react"
 import { useGeolocation } from "@/hooks/useGeolocation"
-
-// Mock Data
-
-const mockEvents: Event[] = [
-  {
-    id: 1,
-    title: "Soirée Jazz & Wine",
-    barName: "L'Adress",
-    date: "2024-12-15",
-    time: "20:00",
-    image:
-      "https://images.unsplash.com/photo-1514525253440-b393452e3383?q=80&w=2000&auto=format&fit=crop",
-    tag: "Prochainement",
-    description: "Une soirée détente avec jazz live.",
-    startTime: "20:00",
-    barId: 2,
-    type: "Concert",
-    location: "Amiens",
-  },
-  {
-    id: 2,
-    title: "Happy Hour Étudiant",
-    barName: "Le Baobar",
-    date: "2024-12-12",
-    time: "18:00",
-    image:
-      "https://images.unsplash.com/photo-1575444758702-4a6b9222336e?q=80&w=2070&auto=format&fit=crop",
-    tag: "Liké",
-    description: "Prix réduits pour les étudiants.",
-    startTime: "18:00",
-    barId: 1,
-    type: "Soirée",
-    location: "Amiens",
-  },
-  {
-    id: 3,
-    title: "Match PSG - OM",
-    barName: "My Pub",
-    date: "2024-12-20",
-    time: "21:00",
-    image:
-      "https://images.unsplash.com/photo-1518091043644-c1d4457512c6?q=80&w=1931&auto=format&fit=crop",
-    tag: "Sport",
-    description: "Diffusion du match sur écran géant.",
-    startTime: "21:00",
-    barId: 3,
-    type: "Sport",
-    location: "Amiens",
-  },
-]
 
 export default function Home() {
   const { isLoading: authLoading } = useAuth()
@@ -174,39 +121,13 @@ export default function Home() {
       <QRCodeSection />
 
       {/* 5. Events Section */}
-      <div className="space-y-4">
-        <div className="flex items-center justify-between">
-          <h2 className="text-xl font-bold tracking-tight">
-            Événements à ne pas manquer
-          </h2>
-          <span className="text-xs text-muted-foreground cursor-pointer hover:text-primary">
-            Voir tout
-          </span>
-        </div>
+      <EventsHorizontalList
+        title="Événements à proximité"
+        isNearToMe={true}
+        isSoon={false}
+        onViewAll={() => navigate("/events")}
+      />
 
-        <div className="space-y-4">
-          {/* Featured Event (First one large) */}
-          <div className="w-full">
-            <EventCard
-              event={mockEvents[0]}
-              onClick={() => navigate(`/events/${mockEvents[0].id}`)}
-            />
-          </div>
-
-          {/* Horizontal List for other events */}
-          <HorizontalList title="Prochainement">
-            {mockEvents.slice(1).map(event => (
-              <EventCard
-                key={event.id}
-                event={event}
-                onClick={() => navigate(`/events/${event.id}`)}
-              />
-            ))}
-          </HorizontalList>
-        </div>
-      </div>
-
-      {/* 6. Another Bar List (e.g., Recently Viewed or Suggestions) */}
       {/* 6. Another Bar List (e.g., Recently Viewed or Suggestions) */}
       {/* 6. Another Bar List (e.g., Recently Viewed or Suggestions) */}
       <BarsHorizontalList title="Recommandés pour vous" />
