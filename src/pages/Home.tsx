@@ -15,7 +15,7 @@ import { MapPin } from "lucide-react"
 import { useGeolocation } from "@/hooks/useGeolocation"
 
 export default function Home() {
-  const { isLoading: authLoading } = useAuth()
+  const { isLoading: authLoading, isAuthenticated } = useAuth()
   const { permissionStatus } = useGeolocation()
   const navigate = useNavigate()
 
@@ -53,10 +53,7 @@ export default function Home() {
       {/* 2. Categories */}
       <CategorySection />
 
-      <BarsHorizontalList
-        title="Liste des bars"
-        onViewAll={() => navigate("/map")}
-      />
+      <BarsHorizontalList title="Liste des bars" />
 
       {/* 4. Horizontal Lists - Bars */}
       {permissionStatus === "denied" && !selectedCity && (
@@ -109,7 +106,6 @@ export default function Home() {
             selectedCity ? `Bars à ${selectedCity.name}` : "Bars à proximité"
           }
           isNearToMe={true}
-          onViewAll={() => navigate("/map")}
         />
       )}
 
@@ -124,8 +120,10 @@ export default function Home() {
         onViewAll={() => navigate("/events")}
       />
 
-      {/* 6. Another Bar List (e.g., Recently Viewed or Suggestions) */}
-      {/* 6. Another Bar List (e.g., Recently Viewed or Suggestions) */}
+      {/* 6. Other Bar Lists */}
+      {isAuthenticated && (
+        <BarsHorizontalList title="Vos bars favoris" liked={true} />
+      )}
       <BarsHorizontalList title="Recommandés pour vous" />
     </div>
   )

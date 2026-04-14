@@ -3,6 +3,9 @@ import { Geolocation } from "@capacitor/geolocation"
 import { Capacitor } from "@capacitor/core"
 import { Preferences } from "@capacitor/preferences"
 
+let globalPositionPromise: Promise<Position | null> | null = null
+let globalPositionCacheTime: number = 0
+
 export interface Position {
   latitude: number
   longitude: number
@@ -118,18 +121,36 @@ export function useGeolocation() {
         }
       }
 
-      const position = await Geolocation.getCurrentPosition({
+      if (
+        globalPositionPromise &&
+        Date.now() - globalPositionCacheTime < 60000
+      ) {
+        const cachedPosition = await globalPositionPromise
+        if (cachedPosition) {
+          setState(prev => ({
+            ...prev,
+            position: cachedPosition,
+            loading: false,
+            error: null,
+            permissionStatus: "granted",
+          }))
+          return cachedPosition
+        }
+      }
+
+      globalPositionPromise = Geolocation.getCurrentPosition({
         enableHighAccuracy: true,
         timeout: 10000,
         maximumAge: 300000, // 5 minutes
-      })
-
-      const newPosition: Position = {
+      }).then(position => ({
         latitude: position.coords.latitude,
         longitude: position.coords.longitude,
         accuracy: position.coords.accuracy,
         timestamp: position.timestamp,
-      }
+      }))
+      globalPositionCacheTime = Date.now()
+
+      const newPosition = await globalPositionPromise
 
       setState(prev => ({
         ...prev,
