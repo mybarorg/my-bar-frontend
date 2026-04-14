@@ -67,6 +67,57 @@ export default function BarsPage() {
     return "Liste des bars"
   }
 
+  const renderContent = () => {
+    if (loading) {
+      return (
+        <div className="flex justify-center py-10">
+          <Loader2 className="h-8 w-8 animate-spin text-primary" />
+        </div>
+      )
+    }
+
+    if (bars.length === 0) {
+      return (
+        <div className="text-center py-10 text-muted-foreground">
+          Aucun bar trouvé.
+        </div>
+      )
+    }
+
+    return (
+      <div className="space-y-6">
+        <div className="grid grid-cols-1 gap-4">
+          {bars.map(bar => (
+            <BarCard
+              key={bar.id}
+              bar={bar}
+              onClick={() => navigate(`/bar/${bar.id}`)}
+            />
+          ))}
+        </div>
+
+        {hasMore && (
+          <div className="flex justify-center pt-4">
+            <Button
+              variant="outline"
+              onClick={handleLoadMore}
+              disabled={loadingMore}
+            >
+              {loadingMore ? (
+                <>
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />{" "}
+                  Chargement...
+                </>
+              ) : (
+                "Voir plus"
+              )}
+            </Button>
+          </div>
+        )}
+      </div>
+    )
+  }
+
   return (
     <div className="min-h-screen bg-background pb-24">
       {/* Header */}
@@ -84,48 +135,7 @@ export default function BarsPage() {
         </div>
       </div>
 
-      <div className="p-4 safe-area-pb">
-        {loading ? (
-          <div className="flex justify-center py-10">
-            <Loader2 className="h-8 w-8 animate-spin text-primary" />
-          </div>
-        ) : bars.length === 0 ? (
-          <div className="text-center py-10 text-muted-foreground">
-            Aucun bar trouvé.
-          </div>
-        ) : (
-          <div className="space-y-6">
-            <div className="grid grid-cols-1 gap-4">
-              {bars.map(bar => (
-                <BarCard
-                  key={bar.id}
-                  bar={bar}
-                  onClick={() => navigate(`/bar/${bar.id}`)}
-                />
-              ))}
-            </div>
-
-            {hasMore && (
-              <div className="flex justify-center pt-4">
-                <Button
-                  variant="outline"
-                  onClick={handleLoadMore}
-                  disabled={loadingMore}
-                >
-                  {loadingMore ? (
-                    <>
-                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />{" "}
-                      Chargement...
-                    </>
-                  ) : (
-                    "Voir plus"
-                  )}
-                </Button>
-              </div>
-            )}
-          </div>
-        )}
-      </div>
+      <div className="p-4 safe-area-pb">{renderContent()}</div>
     </div>
   )
 }
