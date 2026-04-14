@@ -66,6 +66,11 @@ export function CompactBarCard({ bar, onClick }: CompactBarCardProps) {
           >
             {bar.is_open ? "Ouvert" : "Fermé"}
           </span>
+          {bar.is_happy_hour && (
+            <span className="text-amber-600 font-medium shrink-0 ml-1">
+              • Happy Hour
+            </span>
+          )}
         </div>
       </div>
     </div>

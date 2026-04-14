@@ -339,16 +339,24 @@ export default function BarPage() {
           <CardContent className="p-4">
             <div className="flex items-center justify-between mb-4">
               <h3 className="font-semibold">Horaires</h3>
-              <span
-                className={cn(
-                  "text-xs font-semibold px-2 py-0.5 rounded-full",
-                  isOpen
-                    ? "bg-green-100 text-green-700"
-                    : "bg-red-100 text-red-600"
+              <div className="flex items-center gap-2">
+                <span
+                  className={cn(
+                    "text-xs font-semibold px-2 py-0.5 rounded-full",
+                    isOpen
+                      ? "bg-green-100 text-green-700"
+                      : "bg-red-100 text-red-600"
+                  )}
+                >
+                  {isOpen ? "Ouvert" : "Fermé"}
+                </span>
+                {bar.is_happy_hour && (
+                  <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-amber-100 text-amber-700 flex items-center gap-1">
+                    <Coffee className="h-3 w-3" />
+                    Happy Hour
+                  </span>
                 )}
-              >
-                {isOpen ? "Ouvert" : "Fermé"}
-              </span>
+              </div>
             </div>
 
             {schedules.length === 0 ? (
