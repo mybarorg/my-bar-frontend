@@ -19,9 +19,11 @@ export function QRCodeSection() {
         return
       }
       try {
-        const _count =
+        const res =
           await apiService.userEvents.userEventControllerCountUpcomingV1()
-        setCount(_count)
+        const upcomingCount =
+          typeof res === "number" ? res : (res as { count?: number }).count || 0
+        setCount(upcomingCount)
       } catch (error) {
         console.error(error)
       } finally {

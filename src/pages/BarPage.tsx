@@ -15,6 +15,8 @@ import {
   ChevronRight,
   Loader2,
   Beer,
+  Clock,
+  Coffee,
 } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
@@ -28,9 +30,25 @@ import {
 import { apiService } from "@/services/api"
 import { BarResDto } from "@/api/models/BarResDto"
 import { RatingResDto } from "@/api/models/RatingResDto"
+import { ScheduleResDto } from "@/api/models/ScheduleResDto"
 import { OffsetPaginatedDto } from "@/api/models/OffsetPaginatedDto"
 import { toast } from "sonner"
 import { writeToClipboard } from "@/lib/clipboard"
+
+const DAYS = [
+  { day: 1, label: "Lundi", short: "Lun" },
+  { day: 2, label: "Mardi", short: "Mar" },
+  { day: 3, label: "Mercredi", short: "Mer" },
+  { day: 4, label: "Jeudi", short: "Jeu" },
+  { day: 5, label: "Vendredi", short: "Ven" },
+  { day: 6, label: "Samedi", short: "Sam" },
+  { day: 0, label: "Dimanche", short: "Dim" },
+]
+
+function formatTime(time: string | undefined | null): string {
+  if (!time) return ""
+  return time.slice(0, 5)
+}
 
 export default function BarPage() {
   const { id } = useParams<{ id: string }>()
@@ -42,6 +60,7 @@ export default function BarPage() {
   const [gallery, setGallery] = useState<string[]>([])
   const [isLoading, setIsLoading] = useState(true)
   const [isFavorite, setIsFavorite] = useState(false)
+  const [schedules, setSchedules] = useState<ScheduleResDto[]>([])
 
   useEffect(() => {
     const fetchBarData = async () => {
@@ -64,6 +83,20 @@ export default function BarPage() {
         const fetchedRatings = ratingsResponse.data as unknown as RatingResDto[]
         setRatings(fetchedRatings)
 
+        // Fetch Schedules
+        try {
+          const schedulesRes =
+            await apiService.schedules.scheduleControllerFindAllV1({
+              limit: 100,
+              page: 1,
+            })
+          const all =
+            (schedulesRes as unknown as { data: ScheduleResDto[] }).data ?? []
+          setSchedules(all.filter(s => s.bar_id === id))
+        } catch {
+          // silently ignore if schedules fail
+        }
+
         // Fetch Gallery
         try {
           const attachments =
@@ -77,7 +110,6 @@ export default function BarPage() {
           }
         } catch (err) {
           console.error("Failed to load gallery", err)
-          // Fallback to favorite picture if gallery fetch fails
           if (barData.favoritePicture) {
             setGallery([barData.favoritePicture])
           }
@@ -148,11 +180,9 @@ export default function BarPage() {
     }
   }
 
-  // Mocks/Defaults for missing fields in BarResDto
   const bgImage = bar.favoritePicture
   const isOpen = bar.is_open
-  const hours: { [key: string]: string } = { Lundi: "18h - 00h" } // Mocked
-  // Gallery is now managed by state
+  const todayIndex = new Date().getDay() // 0=Sun, 1=Mon...
 
   // Tags are missing in DTO, using static fallback
   const tags = bar?.favorites
@@ -271,30 +301,89 @@ export default function BarPage() {
               <h3 className="font-semibold">Horaires</h3>
               <span
                 className={cn(
-                  "text-sm font-medium",
-                  isOpen ? "text-green-500" : "text-red-500"
+                  "text-xs font-semibold px-2 py-0.5 rounded-full",
+                  isOpen
+                    ? "bg-green-100 text-green-700"
+                    : "bg-red-100 text-red-600"
                 )}
               >
                 {isOpen ? "Ouvert" : "Fermé"}
               </span>
             </div>
-            <div className="space-y-2 text-sm">
-              {hours ? (
-                Object.entries(hours).map(([days, hours]) => (
-                  <div
-                    key={days}
-                    className="flex justify-between text-muted-foreground"
-                  >
-                    <span>{days}</span>
-                    <span>{hours}</span>
-                  </div>
-                ))
-              ) : (
-                <p className="text-muted-foreground">
-                  Horaires non disponibles
-                </p>
-              )}
-            </div>
+
+            {schedules.length === 0 ? (
+              <p className="text-sm text-muted-foreground">
+                Horaires non renseignés
+              </p>
+            ) : (
+              <div className="space-y-1">
+                {DAYS.map(({ day, label }) => {
+                  const daySchedules = schedules.filter(s => s.day === day)
+                  const isToday = day === todayIndex
+
+                  return (
+                    <div
+                      key={day}
+                      className={cn(
+                        "flex items-start justify-between gap-2 rounded-lg px-2 py-1.5 text-sm",
+                        isToday && "bg-primary/8 font-medium"
+                      )}
+                    >
+                      <span
+                        className={cn(
+                          "w-24 shrink-0",
+                          isToday
+                            ? "text-foreground font-semibold"
+                            : "text-muted-foreground"
+                        )}
+                      >
+                        {label}
+                        {isToday && (
+                          <span className="ml-1.5 text-[10px] font-medium text-primary">
+                            • auj.
+                          </span>
+                        )}
+                      </span>
+
+                      {daySchedules.length === 0 ? (
+                        <span className="text-muted-foreground italic text-xs">
+                          Fermé
+                        </span>
+                      ) : (
+                        <div className="flex flex-col items-end gap-1">
+                          {daySchedules.map(s => (
+                            <div
+                              key={s.id}
+                              className="flex flex-col items-end gap-0.5"
+                            >
+                              <span
+                                className={cn(
+                                  "flex items-center gap-1",
+                                  isToday
+                                    ? "text-foreground"
+                                    : "text-muted-foreground"
+                                )}
+                              >
+                                <Clock className="h-3 w-3 shrink-0" />
+                                {formatTime(s.start_hour)} –{" "}
+                                {formatTime(s.end_hour)}
+                              </span>
+                              {s.happy_hour_start && s.happy_hour_end && (
+                                <span className="flex items-center gap-1 text-xs text-amber-600">
+                                  <Coffee className="h-3 w-3 shrink-0" />
+                                  HH {formatTime(s.happy_hour_start)} –{" "}
+                                  {formatTime(s.happy_hour_end)}
+                                </span>
+                              )}
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  )
+                })}
+              </div>
+            )}
           </CardContent>
         </Card>
 

@@ -1,7 +1,14 @@
 import { useState, useEffect } from "react"
-import { useNavigate } from "react-router-dom"
+import { useNavigate, useLocation } from "react-router-dom"
 import { Search } from "@/components/Search"
-import { ArrowLeft, MapPin, Clock, Loader2 } from "lucide-react"
+import {
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from "@/components/ui/sheet"
+import { ArrowLeft, MapPin, Clock, Loader2, Filter, X } from "lucide-react"
 import { motion } from "motion/react"
 import { Button } from "@/components/ui/button"
 import { CompactBarCard } from "@/components/CompactBarCard"
@@ -9,16 +16,36 @@ import { EventApiCard } from "@/components/events/EventApiCard"
 import { apiService } from "@/services/api"
 import type { BarResDto } from "@/api/models/BarResDto"
 import type { EventResDto } from "@/api/models/EventResDto"
+import type { MenuCategoryResDto } from "@/api/models/MenuCategoryResDto"
+import type { MenuItemResDto } from "@/api/models/MenuItemResDto"
 import { Preferences } from "@capacitor/preferences"
 
 export default function SearchPage() {
   const navigate = useNavigate()
-  const [query, setQuery] = useState("")
+  const location = useLocation()
+  const initialQuery = location.state?.query || ""
+  const [query, setQuery] = useState(initialQuery)
   const [debouncedQuery, setDebouncedQuery] = useState("")
   const [bars, setBars] = useState<BarResDto[]>([])
   const [events, setEvents] = useState<EventResDto[]>([])
   const [loading, setLoading] = useState(false)
   const [recentSearches, setRecentSearches] = useState<string[]>([])
+  const [availableCategories, setAvailableCategories] = useState<
+    MenuCategoryResDto[]
+  >([])
+  const [selectedCategories, setSelectedCategories] = useState<string[]>([])
+  const [availableMenuItems, setAvailableMenuItems] = useState<
+    MenuItemResDto[]
+  >([])
+  const [selectedMenuItems, setSelectedMenuItems] = useState<string[]>([])
+
+  const [filterQuery, setFilterQuery] = useState("")
+  const [debouncedFilterQuery, setDebouncedFilterQuery] = useState("")
+
+  const activeFiltersCount =
+    selectedCategories.length + selectedMenuItems.length
+  const hasFilters = activeFiltersCount > 0
+  const allSelectedFilters = [...selectedCategories, ...selectedMenuItems]
 
   // Load recent searches on mount
   useEffect(() => {
@@ -57,7 +84,54 @@ export default function SearchPage() {
     return () => clearTimeout(timer)
   }, [])
 
-  // Debounce query
+  // Load categories and menu items
+  useEffect(() => {
+    const fetchFilters = async () => {
+      try {
+        const [catRes, itemRes] = await Promise.all([
+          apiService.menuCategories.menuCategoryControllerFindAllV1({
+            limit: 15,
+            page: 1,
+            isMood: true,
+            q: debouncedFilterQuery || undefined,
+          }),
+          apiService.menuItems.menuItemControllerFindAllV1({
+            limit: 15,
+            page: 1,
+            q: debouncedFilterQuery || undefined,
+          }),
+        ])
+        setAvailableCategories(catRes.data as MenuCategoryResDto[])
+        const itemsPaginated = itemRes as unknown as { data: MenuItemResDto[] }
+        setAvailableMenuItems(itemsPaginated.data ?? [])
+      } catch (error) {
+        console.error("Failed to fetch filters:", error)
+      }
+    }
+    fetchFilters()
+  }, [debouncedFilterQuery])
+
+  const toggleCategory = (id: string) => {
+    setSelectedCategories(prev =>
+      prev.includes(id) ? prev.filter(c => c !== id) : [...prev, id]
+    )
+  }
+
+  const toggleMenuItem = (id: string) => {
+    setSelectedMenuItems(prev =>
+      prev.includes(id) ? prev.filter(c => c !== id) : [...prev, id]
+    )
+  }
+
+  // Debounce filter query
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedFilterQuery(filterQuery)
+    }, 500)
+    return () => clearTimeout(timer)
+  }, [filterQuery])
+
+  // Debounce main search query
   useEffect(() => {
     const timer = setTimeout(() => {
       setDebouncedQuery(query)
@@ -68,7 +142,7 @@ export default function SearchPage() {
   // Fetch results when debounced query changes
   useEffect(() => {
     const fetchResults = async () => {
-      if (!debouncedQuery.trim()) {
+      if (!debouncedQuery.trim() && !hasFilters) {
         setBars([])
         setEvents([])
         return
@@ -76,19 +150,26 @@ export default function SearchPage() {
 
       setLoading(true)
       try {
+        const barsPromise = apiService.bars.barControllerFindAllBarsV1({
+          search: debouncedQuery || undefined,
+          isNearToMe: false,
+          recommended: false,
+          limit: 10,
+          categories: hasFilters ? allSelectedFilters : undefined,
+        })
+
+        const eventsPromise = hasFilters
+          ? Promise.resolve({ data: [] })
+          : apiService.events.eventControllerFindManyV1({
+              search: debouncedQuery || undefined,
+              isNearToMe: false,
+              isSoon: false,
+              limit: 10,
+            })
+
         const [barsRes, eventsRes] = await Promise.all([
-          apiService.bars.barControllerFindAllBarsV1({
-            search: debouncedQuery,
-            isNearToMe: false,
-            recommended: false,
-            limit: 10,
-          }),
-          apiService.events.eventControllerFindManyV1({
-            search: debouncedQuery,
-            isNearToMe: false,
-            isSoon: false,
-            limit: 10,
-          }),
+          barsPromise,
+          eventsPromise,
         ])
 
         const barsPaginated = barsRes as unknown as { data: BarResDto[] }
@@ -104,7 +185,7 @@ export default function SearchPage() {
     }
 
     fetchResults()
-  }, [debouncedQuery])
+  }, [debouncedQuery, selectedCategories, selectedMenuItems])
 
   return (
     <motion.div
@@ -115,8 +196,8 @@ export default function SearchPage() {
       transition={{ duration: 0.3 }}
     >
       {/* Header */}
-      <div className="sticky top-0 z-10 bg-background/80 backdrop-blur-md border-b border-border/50">
-        <div className="flex items-center gap-2 p-4">
+      <div className="sticky top-0 z-10 bg-background border-b border-border/50">
+        <div className="flex items-center gap-2 p-4 pb-2">
           <Button
             variant="ghost"
             size="icon"
@@ -133,12 +214,140 @@ export default function SearchPage() {
               className="shadow-none"
             />
           </div>
+          <Sheet>
+            <SheetTrigger asChild>
+              <Button
+                variant={hasFilters ? "default" : "outline"}
+                size="icon"
+                className="shrink-0 relative"
+              >
+                <Filter className="h-5 w-5" />
+                {hasFilters && (
+                  <span className="absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-primary text-[10px] text-primary-foreground border-2 border-background">
+                    {activeFiltersCount}
+                  </span>
+                )}
+              </Button>
+            </SheetTrigger>
+            <SheetContent
+              side="bottom"
+              className="h-[80vh] flex flex-col p-4 rounded-t-2xl"
+            >
+              <SheetHeader className="mb-4">
+                <SheetTitle>Filtres de recherche</SheetTitle>
+              </SheetHeader>
+
+              <div className="mb-4">
+                <Search
+                  value={filterQuery}
+                  onChange={setFilterQuery}
+                  placeholder="Rechercher ambiance, boisson..."
+                  className="shadow-sm border-gray-200"
+                />
+              </div>
+
+              <div className="flex-1 overflow-y-auto space-y-6 px-1 hide-scrollbar">
+                {/* Categories / Ambiance Section */}
+                {availableCategories.length > 0 && (
+                  <div className="space-y-3">
+                    <h3 className="font-semibold text-sm text-foreground">
+                      Ambiance et style
+                    </h3>
+                    <div className="flex flex-wrap gap-2">
+                      {availableCategories.map(cat => (
+                        <Button
+                          key={cat.id}
+                          variant={
+                            selectedCategories.includes(cat.id)
+                              ? "default"
+                              : "outline"
+                          }
+                          size="sm"
+                          className="rounded-full"
+                          onClick={() => toggleCategory(cat.id)}
+                        >
+                          {cat.icon && <span className="mr-1">{cat.icon}</span>}
+                          {cat.name}
+                        </Button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {/* Menu Items Section */}
+                {availableMenuItems.length > 0 && (
+                  <div className="space-y-3">
+                    <h3 className="font-semibold text-sm text-foreground">
+                      À la carte / Consommations
+                    </h3>
+                    <div className="flex flex-wrap gap-2">
+                      {availableMenuItems.map(item => (
+                        <Button
+                          key={item.id}
+                          variant={
+                            selectedMenuItems.includes(item.id)
+                              ? "default"
+                              : "outline"
+                          }
+                          size="sm"
+                          className="rounded-full relative p-2 px-4"
+                          onClick={() => toggleMenuItem(item.id)}
+                        >
+                          {item.name}
+                        </Button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+            </SheetContent>
+          </Sheet>
         </div>
+
+        {/* Categories Horizontal Scroll */}
+        {hasFilters && (
+          <div className="px-4 pb-3 flex gap-2 overflow-x-auto hide-scrollbar">
+            {selectedCategories.map(id => {
+              const cat = availableCategories.find(c => c.id === id)
+              if (!cat) return null
+              return (
+                <Button
+                  key={id}
+                  variant="default"
+                  size="sm"
+                  className="rounded-full shrink-0 h-8 pr-2"
+                  onClick={() => toggleCategory(id)}
+                >
+                  {cat.icon && <span className="mr-1">{cat.icon}</span>}
+                  {cat.name}
+                  <X className="h-3 w-3 ml-1.5 opacity-70" />
+                </Button>
+              )
+            })}
+
+            {selectedMenuItems.map(id => {
+              const item = availableMenuItems.find(m => m.id === id)
+              if (!item) return null
+              return (
+                <Button
+                  key={id}
+                  variant="default"
+                  size="sm"
+                  className="rounded-full shrink-0 h-8 pr-2"
+                  onClick={() => toggleMenuItem(id)}
+                >
+                  {item.name}
+                  <X className="h-3 w-3 ml-1.5 opacity-70" />
+                </Button>
+              )
+            })}
+          </div>
+        )}
       </div>
 
       {/* Content */}
       <div className="flex-1 overflow-y-auto p-4 safe-area-pb">
-        {!debouncedQuery.trim() ? (
+        {!debouncedQuery.trim() && !hasFilters ? (
           <div className="space-y-6">
             {/* Search Nearby */}
             <motion.div
@@ -193,7 +402,10 @@ export default function SearchPage() {
               </div>
             ) : bars.length === 0 && events.length === 0 ? (
               <div className="text-center py-10 text-muted-foreground">
-                Aucun résultat trouvé pour "{debouncedQuery}"
+                Aucun résultat trouvé{" "}
+                {debouncedQuery
+                  ? `pour "${debouncedQuery}"`
+                  : "pour ces critères"}
               </div>
             ) : (
               <div className="space-y-6">

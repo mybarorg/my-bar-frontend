@@ -1,6 +1,9 @@
 import { Card, CardContent } from "@/components/ui/card"
+import { useNavigate } from "react-router-dom"
 
 export function CategorySection() {
+  const navigate = useNavigate()
+
   const categories = [
     {
       id: "beers",
@@ -28,6 +31,9 @@ export function CategorySection() {
         <Card
           key={category.id}
           className="overflow-hidden border-0 shadow-none bg-transparent cursor-pointer group relative aspect-[4/5] rounded-2xl"
+          onClick={() =>
+            navigate("/search", { state: { query: category.label } })
+          }
         >
           <div className="absolute inset-0">
             <img

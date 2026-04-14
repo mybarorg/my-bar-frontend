@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react"
+import { useState, useEffect, useRef } from "react"
 import {
   Card,
   CardContent,
@@ -23,6 +23,7 @@ import {
   Clock,
   PlayCircle,
   CheckCircle2,
+  ScanLine,
 } from "lucide-react"
 import { apiService } from "@/services/api"
 import type { EventResDto } from "@/api/models/EventResDto"
@@ -32,6 +33,7 @@ import { toast } from "sonner"
 import { format } from "date-fns"
 import { fr } from "date-fns/locale"
 import { motion, AnimatePresence } from "framer-motion"
+import { QrScannerSheet } from "../components/QrScannerSheet"
 
 interface EventsTabProps {
   barId: string
@@ -56,8 +58,11 @@ export function EventsTab({ barId }: EventsTabProps) {
   const [isLoading, setIsLoading] = useState(true)
   const [showCreateForm, setShowCreateForm] = useState(false)
   const [isCreating, setIsCreating] = useState(false)
+  const [imageFile, setImageFile] = useState<File | null>(null)
+  const fileInputRef = useRef<HTMLInputElement>(null)
   const [editingEvent, setEditingEvent] = useState<EventResDto | null>(null)
   const [isUpdating, setIsUpdating] = useState(false)
+  const [scanningEvent, setScanningEvent] = useState<EventResDto | null>(null)
 
   // Form State
   const [title, setTitle] = useState("")
@@ -78,6 +83,8 @@ export function EventsTab({ barId }: EventsTabProps) {
     setStartTime("20:00")
     setFinishDate("")
     setFinishTime("23:00")
+    setImageFile(null)
+    if (fileInputRef.current) fileInputRef.current.value = ""
   }
 
   const closeForm = () => {
@@ -156,7 +163,28 @@ export function EventsTab({ barId }: EventsTabProps) {
         startDate: combineDateTime(startDate, startTime),
         finishDate: combineDateTime(finishDate, finishTime),
       }
-      await apiService.events.eventControllerCreateV1({ requestBody: payload })
+      const newEvent = await apiService.events.eventControllerCreateV1({
+        requestBody: payload,
+      })
+
+      if (imageFile && newEvent) {
+        try {
+          await apiService.attachments.attachmentControllerCreate({
+            formData: {
+              file: imageFile,
+              objectId: newEvent.id,
+              objectTypeName: "event",
+              isFavorite: true, // Making it favorite by default for the cover image
+            },
+          })
+        } catch (imgError) {
+          console.error("Failed to upload image", imgError)
+          toast.error(
+            "L'événement a été créé, mais l'image n'a pas pu être envoyée."
+          )
+        }
+      }
+
       toast.success("Événement créé avec succès")
       closeForm()
       fetchEvents()
@@ -188,8 +216,28 @@ export function EventsTab({ barId }: EventsTabProps) {
         id: editingEvent.id,
         requestBody: payload,
       })
+
+      if (imageFile) {
+        try {
+          await apiService.attachments.attachmentControllerCreate({
+            formData: {
+              file: imageFile,
+              objectId: editingEvent.id,
+              objectTypeName: "event",
+              isFavorite: true,
+            },
+          })
+        } catch (imgError) {
+          console.error("Failed to upload image", imgError)
+          toast.error(
+            "L'événement a été modifié, mais l'image n'a pas pu être envoyée."
+          )
+        }
+      }
+
       toast.success("Événement modifié avec succès")
       setEvents(prev => prev.map(ev => (ev.id === updated.id ? updated : ev)))
+      fetchEvents() // refresh completely to get updated image/data correctly
       closeForm()
     } catch (error) {
       console.error("Update event failed", error)
@@ -358,6 +406,46 @@ export function EventsTab({ barId }: EventsTabProps) {
                           rows={3}
                         />
                       </div>
+
+                      {/* Image */}
+                      <div className="space-y-2 md:col-span-2">
+                        <Label htmlFor="image">
+                          Image de l'événement (Optionnelle)
+                        </Label>
+                        <div className="flex items-center gap-4">
+                          <Input
+                            id="image"
+                            type="file"
+                            accept="image/*"
+                            ref={fileInputRef}
+                            onChange={e => {
+                              const file = e.target.files?.[0]
+                              if (file) setImageFile(file)
+                            }}
+                            className="file:text-foreground file:bg-secondary file:border-0 hover:file:bg-secondary/80 file:rounded-md file:px-2 cursor-pointer"
+                          />
+                          {imageFile && (
+                            <Button
+                              type="button"
+                              variant="ghost"
+                              size="icon"
+                              className="shrink-0"
+                              onClick={() => {
+                                setImageFile(null)
+                                if (fileInputRef.current)
+                                  fileInputRef.current.value = ""
+                              }}
+                            >
+                              <X className="h-4 w-4" />
+                            </Button>
+                          )}
+                        </div>
+                        {editingEvent && !imageFile && (
+                          <p className="text-xs text-muted-foreground">
+                            Laissez vide pour conserver l'image actuelle.
+                          </p>
+                        )}
+                      </div>
                     </div>
 
                     <div className="flex justify-end pt-4">
@@ -490,6 +578,15 @@ export function EventsTab({ barId }: EventsTabProps) {
                           {/* Action buttons */}
                           <div className="flex items-center gap-1 shrink-0 -mt-1 -mr-1">
                             <Button
+                              variant="default"
+                              size="sm"
+                              className="h-8 gap-1.5 px-3 text-xs font-semibold"
+                              onClick={() => setScanningEvent(event)}
+                            >
+                              <ScanLine className="h-3.5 w-3.5" />
+                              Scanner
+                            </Button>
+                            <Button
                               variant="ghost"
                               size="icon"
                               className="h-8 w-8 text-muted-foreground hover:text-foreground hover:bg-secondary"
@@ -556,6 +653,14 @@ export function EventsTab({ barId }: EventsTabProps) {
           </div>
         )}
       </CardContent>
+
+      <QrScannerSheet
+        open={scanningEvent !== null}
+        onOpenChange={v => {
+          if (!v) setScanningEvent(null)
+        }}
+        eventTitle={scanningEvent?.title ?? ""}
+      />
     </Card>
   )
 }

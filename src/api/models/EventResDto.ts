@@ -19,5 +19,6 @@ export type EventResDto = {
     createdAt: string;
     updatedAt: string;
     distance?: number;
+    favoritePicture?: string;
 };
 

@@ -1654,10 +1654,29 @@
             "schema": { "type": "boolean" }
           },
           {
+            "name": "liked",
+            "required": false,
+            "in": "query",
+            "schema": { "type": "boolean" }
+          },
+          {
+            "name": "user_id",
+            "required": false,
+            "in": "query",
+            "schema": { "format": "uuid", "type": "string" }
+          },
+          {
             "name": "search",
             "required": false,
             "in": "query",
             "schema": { "type": "string" }
+          },
+          {
+            "name": "categories",
+            "required": false,
+            "in": "query",
+            "each": true,
+            "schema": { "type": "array", "items": { "type": "string" } }
           }
         ],
         "responses": {
@@ -1742,10 +1761,29 @@
             "schema": { "type": "boolean" }
           },
           {
+            "name": "liked",
+            "required": false,
+            "in": "query",
+            "schema": { "type": "boolean" }
+          },
+          {
+            "name": "user_id",
+            "required": false,
+            "in": "query",
+            "schema": { "format": "uuid", "type": "string" }
+          },
+          {
             "name": "search",
             "required": false,
             "in": "query",
             "schema": { "type": "string" }
+          },
+          {
+            "name": "categories",
+            "required": false,
+            "in": "query",
+            "each": true,
+            "schema": { "type": "array", "items": { "type": "string" } }
           }
         ],
         "responses": {
@@ -2005,8 +2043,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "array",
-                  "items": { "$ref": "#/components/schemas/ScheduleResDto" }
+                  "$ref": "#/components/schemas/WeeklyScheduleResDto"
                 }
               }
             }
@@ -4262,6 +4299,12 @@
             "schema": { "$ref": "#/components/schemas/Order" }
           },
           {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "schema": { "type": "string" }
+          },
+          {
             "name": "is_eatable",
             "required": false,
             "in": "query",
@@ -4597,11 +4640,17 @@
             "required": false,
             "in": "query",
             "schema": { "$ref": "#/components/schemas/Order" }
+          },
+          {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "schema": { "type": "string" }
           }
         ],
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "Paginated list of MenuItemResDto",
             "content": {
               "application/json": {
                 "schema": {
@@ -4622,58 +4671,8 @@
                 }
               }
             }
-          },
-          "400": {
-            "description": "Bad Request",
-            "content": {
-              "application/json": {
-                "schema": { "$ref": "#/components/schemas/ErrorDto" }
-              }
-            }
-          },
-          "401": {
-            "description": "Unauthorized",
-            "content": {
-              "application/json": {
-                "schema": { "$ref": "#/components/schemas/ErrorDto" }
-              }
-            }
-          },
-          "403": {
-            "description": "Forbidden",
-            "content": {
-              "application/json": {
-                "schema": { "$ref": "#/components/schemas/ErrorDto" }
-              }
-            }
-          },
-          "404": {
-            "description": "Not Found",
-            "content": {
-              "application/json": {
-                "schema": { "$ref": "#/components/schemas/ErrorDto" }
-              }
-            }
-          },
-          "422": {
-            "description": "Unprocessable Entity",
-            "content": {
-              "application/json": {
-                "schema": { "$ref": "#/components/schemas/ErrorDto" }
-              }
-            }
-          },
-          "500": {
-            "description": "Internal Server Error",
-            "content": {
-              "application/json": {
-                "schema": { "$ref": "#/components/schemas/ErrorDto" }
-              }
-            }
           }
         },
-        "security": [{ "bearer": [] }],
-        "summary": "Get all menu items",
         "tags": ["menu-items"]
       }
     },
@@ -4929,6 +4928,12 @@
             "required": false,
             "in": "query",
             "schema": { "$ref": "#/components/schemas/Order" }
+          },
+          {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "schema": { "type": "string" }
           },
           {
             "name": "categoryId",
@@ -7034,6 +7039,799 @@
         "summary": "Remove a favorite",
         "tags": ["bar-favorites"]
       }
+    },
+    "/api/v1/bar-moods": {
+      "post": {
+        "operationId": "BarMoodController_create_v1",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/CreateBarMoodReqDto" }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "OK",
+            "paginationType": "offset",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/BarMoodResDto" }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorDto" }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorDto" }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorDto" }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorDto" }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorDto" }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorDto" }
+              }
+            }
+          }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "Add a mood category to a bar",
+        "tags": ["bar-moods"]
+      },
+      "get": {
+        "operationId": "BarMoodController_findAll_v1",
+        "parameters": [
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "min": 1,
+            "int": true,
+            "schema": { "default": 10, "type": "number" }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "min": 1,
+            "int": true,
+            "schema": { "default": 1, "type": "number" }
+          },
+          {
+            "name": "q",
+            "required": false,
+            "in": "query",
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "order",
+            "required": false,
+            "in": "query",
+            "schema": { "$ref": "#/components/schemas/Order" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Paginated list of BarMoodResDto",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "title": "PaginatedResponseOfBarMoodResDto",
+                  "allOf": [
+                    { "$ref": "#/components/schemas/OffsetPaginatedDto" },
+                    {
+                      "properties": {
+                        "data": {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/BarMoodResDto"
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "tags": ["bar-moods"]
+      }
+    },
+    "/api/v1/bar-moods/bar/{barId}": {
+      "get": {
+        "operationId": "BarMoodController_findByBar_v1",
+        "parameters": [
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "min": 1,
+            "int": true,
+            "schema": { "default": 10, "type": "number" }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "min": 1,
+            "int": true,
+            "schema": { "default": 1, "type": "number" }
+          },
+          {
+            "name": "q",
+            "required": false,
+            "in": "query",
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "order",
+            "required": false,
+            "in": "query",
+            "schema": { "$ref": "#/components/schemas/Order" }
+          },
+          {
+            "name": "barId",
+            "required": true,
+            "in": "path",
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "title": "PaginatedResponseOfBarMoodResDto",
+                  "allOf": [
+                    { "$ref": "#/components/schemas/OffsetPaginatedDto" },
+                    {
+                      "properties": {
+                        "data": {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/BarMoodResDto"
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorDto" }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorDto" }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorDto" }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorDto" }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorDto" }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorDto" }
+              }
+            }
+          }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "Get all moods for a specific bar",
+        "tags": ["bar-moods"]
+      }
+    },
+    "/api/v1/bar-moods/{id}": {
+      "get": {
+        "operationId": "BarMoodController_findOne_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "paginationType": "offset",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/BarMoodResDto" }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorDto" }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorDto" }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorDto" }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorDto" }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorDto" }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorDto" }
+              }
+            }
+          }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "Get bar mood by id",
+        "tags": ["bar-moods"]
+      },
+      "delete": {
+        "operationId": "BarMoodController_delete_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": { "description": "OK", "paginationType": "offset" },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorDto" }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorDto" }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorDto" }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorDto" }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorDto" }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorDto" }
+              }
+            }
+          }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "Delete bar mood",
+        "tags": ["bar-moods"]
+      }
+    },
+    "/api/v1/bar-likes/{barId}": {
+      "post": {
+        "operationId": "BarLikeController_create_v1",
+        "parameters": [
+          {
+            "name": "barId",
+            "required": true,
+            "in": "path",
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "OK",
+            "paginationType": "offset",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/BarLikeResDto" }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorDto" }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorDto" }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorDto" }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorDto" }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorDto" }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorDto" }
+              }
+            }
+          }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "Like a bar",
+        "tags": ["bar-likes"]
+      }
+    },
+    "/api/v1/bar-likes/me": {
+      "get": {
+        "operationId": "BarLikeController_findMyLikes_v1",
+        "parameters": [
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "min": 1,
+            "int": true,
+            "schema": { "default": 10, "type": "number" }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "min": 1,
+            "int": true,
+            "schema": { "default": 1, "type": "number" }
+          },
+          {
+            "name": "q",
+            "required": false,
+            "in": "query",
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "order",
+            "required": false,
+            "in": "query",
+            "schema": { "$ref": "#/components/schemas/Order" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "title": "PaginatedResponseOfBarLikeResDto",
+                  "allOf": [
+                    { "$ref": "#/components/schemas/OffsetPaginatedDto" },
+                    {
+                      "properties": {
+                        "data": {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/BarLikeResDto"
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorDto" }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorDto" }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorDto" }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorDto" }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorDto" }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorDto" }
+              }
+            }
+          }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "Get my liked bars",
+        "tags": ["bar-likes"]
+      }
+    },
+    "/api/v1/bar-likes/{barId}/toggle": {
+      "post": {
+        "operationId": "BarLikeController_toggle_v1",
+        "parameters": [
+          {
+            "name": "barId",
+            "required": true,
+            "in": "path",
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "paginationType": "offset",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/BarLikeToggleResDto" }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorDto" }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorDto" }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorDto" }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorDto" }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorDto" }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorDto" }
+              }
+            }
+          }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "Toggle liking a bar (like or unlike)",
+        "tags": ["bar-likes"]
+      }
+    },
+    "/api/v1/bar-likes/{id}": {
+      "get": {
+        "operationId": "BarLikeController_findOne_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "paginationType": "offset",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/BarLikeResDto" }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorDto" }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorDto" }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorDto" }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorDto" }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorDto" }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorDto" }
+              }
+            }
+          }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "Get like by id",
+        "tags": ["bar-likes"]
+      },
+      "delete": {
+        "operationId": "BarLikeController_delete_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": { "description": "OK", "paginationType": "offset" },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorDto" }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorDto" }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorDto" }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorDto" }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorDto" }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorDto" }
+              }
+            }
+          }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "Remove a like by id",
+        "tags": ["bar-likes"]
+      }
     }
   },
   "info": {
@@ -7346,32 +8144,105 @@
         },
         "required": ["name", "address", "phone", "ownerId"]
       },
-      "ScheduleResDto": {
+      "HappyHourScheduleDto": {
         "type": "object",
         "properties": {
-          "id": { "type": "string" },
-          "name": { "type": "string" },
-          "description": { "type": "string" },
-          "start_hour": { "type": "string" },
-          "end_hour": { "type": "string" },
-          "happy_hour_start": { "type": "string" },
-          "happy_hour_end": { "type": "string" },
-          "day": { "type": "number" },
-          "bar_id": { "type": "string" },
-          "bar": { "$ref": "#/components/schemas/BarResDto" },
-          "createdAt": { "format": "date-time", "type": "string" },
-          "updatedAt": { "format": "date-time", "type": "string" }
+          "0": {
+            "description": "Happy hours du dimanche",
+            "example": [],
+            "type": "array",
+            "items": { "type": "string" }
+          },
+          "1": {
+            "description": "Happy hours du lundi",
+            "example": ["18h à 20h"],
+            "type": "array",
+            "items": { "type": "string" }
+          },
+          "2": {
+            "description": "Happy hours du mardi",
+            "example": [],
+            "type": "array",
+            "items": { "type": "string" }
+          },
+          "3": {
+            "description": "Happy hours du mercredi",
+            "example": [],
+            "type": "array",
+            "items": { "type": "string" }
+          },
+          "4": {
+            "description": "Happy hours du jeudi",
+            "example": [],
+            "type": "array",
+            "items": { "type": "string" }
+          },
+          "5": {
+            "description": "Happy hours du vendredi",
+            "example": [],
+            "type": "array",
+            "items": { "type": "string" }
+          },
+          "6": {
+            "description": "Happy hours du samedi",
+            "example": [],
+            "type": "array",
+            "items": { "type": "string" }
+          }
         },
-        "required": [
-          "id",
-          "start_hour",
-          "end_hour",
-          "day",
-          "bar_id",
-          "bar",
-          "createdAt",
-          "updatedAt"
-        ]
+        "required": ["0", "1", "2", "3", "4", "5", "6"]
+      },
+      "WeeklyScheduleResDto": {
+        "type": "object",
+        "properties": {
+          "0": {
+            "description": "Horaires du dimanche",
+            "example": ["12h à 15h"],
+            "type": "array",
+            "items": { "type": "string" }
+          },
+          "1": {
+            "description": "Horaires du lundi",
+            "example": ["12h00 à 15h00", "18h00 à 22h00"],
+            "type": "array",
+            "items": { "type": "string" }
+          },
+          "2": {
+            "description": "Horaires du mardi",
+            "example": [],
+            "type": "array",
+            "items": { "type": "string" }
+          },
+          "3": {
+            "description": "Horaires du mercredi",
+            "example": [],
+            "type": "array",
+            "items": { "type": "string" }
+          },
+          "4": {
+            "description": "Horaires du jeudi",
+            "example": [],
+            "type": "array",
+            "items": { "type": "string" }
+          },
+          "5": {
+            "description": "Horaires du vendredi",
+            "example": [],
+            "type": "array",
+            "items": { "type": "string" }
+          },
+          "6": {
+            "description": "Horaires du samedi",
+            "example": [],
+            "type": "array",
+            "items": { "type": "string" }
+          },
+          "happy_hour": {
+            "description": "Horaires des happy hours (clés de 0 à 6 pour les jours de la semaine)",
+            "allOf": [{ "$ref": "#/components/schemas/HappyHourScheduleDto" }]
+          }
+        },
+        "required": ["0", "1", "2", "3", "4", "5", "6", "happy_hour"]
       },
       "UpdateBarReqDto": {
         "type": "object",
@@ -7427,6 +8298,33 @@
           "comment": { "type": "string" }
         }
       },
+      "ScheduleResDto": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string" },
+          "name": { "type": "string" },
+          "description": { "type": "string" },
+          "start_hour": { "type": "string" },
+          "end_hour": { "type": "string" },
+          "happy_hour_start": { "type": "string" },
+          "happy_hour_end": { "type": "string" },
+          "day": { "type": "number" },
+          "bar_id": { "type": "string" },
+          "bar": { "$ref": "#/components/schemas/BarResDto" },
+          "createdAt": { "format": "date-time", "type": "string" },
+          "updatedAt": { "format": "date-time", "type": "string" }
+        },
+        "required": [
+          "id",
+          "start_hour",
+          "end_hour",
+          "day",
+          "bar_id",
+          "bar",
+          "createdAt",
+          "updatedAt"
+        ]
+      },
       "CreateScheduleReqDto": {
         "type": "object",
         "properties": {
@@ -7450,9 +8348,8 @@
           "end_hour": { "type": "string" },
           "happy_hour_start": { "type": "string" },
           "happy_hour_end": { "type": "string" },
-          "day_id": { "type": "string", "format": "uuid" }
-        },
-        "required": ["day_id"]
+          "day_id": { "type": "string" }
+        }
       },
       "CreateEventReqDto": {
         "type": "object",
@@ -7484,7 +8381,8 @@
           "isFinished": { "type": "boolean" },
           "createdAt": { "format": "date-time", "type": "string" },
           "updatedAt": { "format": "date-time", "type": "string" },
-          "distance": { "type": "number" }
+          "distance": { "type": "number" },
+          "favoritePicture": { "type": "string" }
         },
         "required": [
           "id",
@@ -7811,6 +8709,47 @@
           "favorite": { "$ref": "#/components/schemas/BarFavoriteResDto" }
         },
         "required": ["favorited"]
+      },
+      "CreateBarMoodReqDto": {
+        "type": "object",
+        "properties": {
+          "barId": { "type": "string", "format": "uuid" },
+          "categoryId": { "type": "string", "format": "uuid" }
+        },
+        "required": ["barId", "categoryId"]
+      },
+      "BarMoodResDto": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string" },
+          "barId": { "type": "string" },
+          "categoryId": { "type": "string" },
+          "bar": { "$ref": "#/components/schemas/BarResDto" },
+          "category": { "$ref": "#/components/schemas/MenuCategoryResDto" },
+          "createdAt": { "format": "date-time", "type": "string" },
+          "updatedAt": { "format": "date-time", "type": "string" }
+        },
+        "required": ["id", "barId", "categoryId", "createdAt", "updatedAt"]
+      },
+      "BarLikeResDto": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string" },
+          "userId": { "type": "string" },
+          "barId": { "type": "string" },
+          "bar": { "$ref": "#/components/schemas/BarResDto" },
+          "createdAt": { "format": "date-time", "type": "string" },
+          "updatedAt": { "format": "date-time", "type": "string" }
+        },
+        "required": ["id", "userId", "barId", "createdAt", "updatedAt"]
+      },
+      "BarLikeToggleResDto": {
+        "type": "object",
+        "properties": {
+          "liked": { "type": "boolean" },
+          "like": { "$ref": "#/components/schemas/BarLikeResDto" }
+        },
+        "required": ["liked"]
       },
       "AdminLoginReqDto": {
         "type": "object",

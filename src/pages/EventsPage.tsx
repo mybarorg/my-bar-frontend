@@ -3,7 +3,7 @@ import { Search } from "lucide-react"
 import { Input } from "@/components/ui/input"
 import { useNavigate } from "react-router-dom"
 import { EventsHorizontalList } from "@/components/home/EventsHorizontalList"
-import { QRCodeSection } from "@/components/home/QRCodeSection"
+import { MyEventsHorizontalList } from "@/components/home/MyEventsHorizontalList"
 
 export default function EventsPage() {
   const [searchQuery, setSearchQuery] = useState("")
@@ -29,7 +29,8 @@ export default function EventsPage() {
       </div>
 
       <div className="p-5 space-y-8">
-        <QRCodeSection />
+        {/* Mes billets */}
+        <MyEventsHorizontalList />
 
         {/* Prochainement */}
         <EventsHorizontalList

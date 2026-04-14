@@ -7,8 +7,8 @@ import type { CreateBarReqDto } from '../models/CreateBarReqDto';
 import type { CursorPaginatedDto } from '../models/CursorPaginatedDto';
 import type { OffsetPaginatedDto } from '../models/OffsetPaginatedDto';
 import type { Order } from '../models/Order';
-import type { ScheduleResDto } from '../models/ScheduleResDto';
 import type { UpdateBarReqDto } from '../models/UpdateBarReqDto';
+import type { WeeklyScheduleResDto } from '../models/WeeklyScheduleResDto';
 import type { CancelablePromise } from '../core/CancelablePromise';
 import type { BaseHttpRequest } from '../core/BaseHttpRequest';
 export class BarsService {
@@ -87,7 +87,10 @@ export class BarsService {
         order,
         userPositionLat,
         userPositionLong,
+        liked,
+        userId,
         search,
+        categories,
     }: {
         isNearToMe: boolean,
         recommended: boolean,
@@ -97,7 +100,10 @@ export class BarsService {
         order?: Order,
         userPositionLat?: number,
         userPositionLong?: number,
+        liked?: boolean,
+        userId?: string,
         search?: string,
+        categories?: Array<string>,
     }): CancelablePromise<OffsetPaginatedDto> {
         return this.httpRequest.request({
             method: 'GET',
@@ -111,7 +117,10 @@ export class BarsService {
                 'user_position_lat': userPositionLat,
                 'user_position_long': userPositionLong,
                 'recommended': recommended,
+                'liked': liked,
+                'user_id': userId,
                 'search': search,
+                'categories': categories,
             },
         });
     }
@@ -129,7 +138,10 @@ export class BarsService {
         q,
         userPositionLat,
         userPositionLong,
+        liked,
+        userId,
         search,
+        categories,
     }: {
         isNearToMe: boolean,
         recommended: boolean,
@@ -139,7 +151,10 @@ export class BarsService {
         q?: string,
         userPositionLat?: number,
         userPositionLong?: number,
+        liked?: boolean,
+        userId?: string,
         search?: string,
+        categories?: Array<string>,
     }): CancelablePromise<CursorPaginatedDto> {
         return this.httpRequest.request({
             method: 'GET',
@@ -153,7 +168,10 @@ export class BarsService {
                 'user_position_lat': userPositionLat,
                 'user_position_long': userPositionLong,
                 'recommended': recommended,
+                'liked': liked,
+                'user_id': userId,
                 'search': search,
+                'categories': categories,
             },
         });
     }
@@ -271,14 +289,14 @@ export class BarsService {
     }
     /**
      * Get weekly opening hours for a bar
-     * @returns ScheduleResDto
+     * @returns WeeklyScheduleResDto
      * @throws ApiError
      */
     public barControllerGetWeeklySchedulesV1({
         id,
     }: {
         id: string,
-    }): CancelablePromise<Array<ScheduleResDto>> {
+    }): CancelablePromise<WeeklyScheduleResDto> {
         return this.httpRequest.request({
             method: 'GET',
             url: '/api/v1/bars/{id}/schedules',
