@@ -11,11 +11,6 @@ export default function BarsPage() {
   const [searchParams] = useSearchParams()
   const liked = searchParams.get("liked") === "true"
   const recommended = searchParams.get("recommended") === "true"
-  const title = liked
-    ? "Vos bars favoris"
-    : recommended
-      ? "Recommandés pour vous"
-      : "Liste des bars"
 
   const [bars, setBars] = useState<BarResDto[]>([])
   const [loading, setLoading] = useState(true)
@@ -24,7 +19,7 @@ export default function BarsPage() {
   const [loadingMore, setLoadingMore] = useState(false)
 
   const fetchBars = async (pageNum: number, isLoadMore = false) => {
-    if (!isLoadMore) setLoading(true)
+    if (isLoadMore === false) setLoading(true)
     else setLoadingMore(true)
 
     try {
@@ -48,7 +43,7 @@ export default function BarsPage() {
     } catch (error) {
       console.error("Failed to fetch bars:", error)
     } finally {
-      if (!isLoadMore) setLoading(false)
+      if (isLoadMore === false) setLoading(false)
       else setLoadingMore(false)
     }
   }
@@ -66,6 +61,12 @@ export default function BarsPage() {
     }
   }
 
+  const getTitle = () => {
+    if (liked) return "Vos bars favoris"
+    if (recommended) return "Recommandés pour vous"
+    return "Liste des bars"
+  }
+
   return (
     <div className="min-h-screen bg-background pb-24">
       {/* Header */}
@@ -79,7 +80,7 @@ export default function BarsPage() {
           >
             <ArrowLeft className="h-5 w-5" />
           </Button>
-          <h1 className="text-xl font-bold">{title}</h1>
+          <h1 className="text-xl font-bold">{getTitle()}</h1>
         </div>
       </div>
 
