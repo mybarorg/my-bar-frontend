@@ -8,6 +8,7 @@ import { AxiosHttpRequest } from './core/AxiosHttpRequest';
 import { AttachmentsService } from './services/AttachmentsService';
 import { AuthService } from './services/AuthService';
 import { BarFavoritesService } from './services/BarFavoritesService';
+import { BarLikesService } from './services/BarLikesService';
 import { BarMembersService } from './services/BarMembersService';
 import { BarMenuItemsService } from './services/BarMenuItemsService';
 import { BarMoodsService } from './services/BarMoodsService';
@@ -27,6 +28,7 @@ export class ApiClient {
     public readonly attachments: AttachmentsService;
     public readonly auth: AuthService;
     public readonly barFavorites: BarFavoritesService;
+    public readonly barLikes: BarLikesService;
     public readonly barMembers: BarMembersService;
     public readonly barMenuItems: BarMenuItemsService;
     public readonly barMoods: BarMoodsService;
@@ -57,6 +59,7 @@ export class ApiClient {
         this.attachments = new AttachmentsService(this.request);
         this.auth = new AuthService(this.request);
         this.barFavorites = new BarFavoritesService(this.request);
+        this.barLikes = new BarLikesService(this.request);
         this.barMembers = new BarMembersService(this.request);
         this.barMenuItems = new BarMenuItemsService(this.request);
         this.barMoods = new BarMoodsService(this.request);

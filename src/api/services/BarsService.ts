@@ -87,6 +87,8 @@ export class BarsService {
         order,
         userPositionLat,
         userPositionLong,
+        liked,
+        userId,
         search,
         categories,
     }: {
@@ -98,6 +100,8 @@ export class BarsService {
         order?: Order,
         userPositionLat?: number,
         userPositionLong?: number,
+        liked?: boolean,
+        userId?: string,
         search?: string,
         categories?: Array<string>,
     }): CancelablePromise<OffsetPaginatedDto> {
@@ -113,6 +117,8 @@ export class BarsService {
                 'user_position_lat': userPositionLat,
                 'user_position_long': userPositionLong,
                 'recommended': recommended,
+                'liked': liked,
+                'user_id': userId,
                 'search': search,
                 'categories': categories,
             },
@@ -132,6 +138,8 @@ export class BarsService {
         q,
         userPositionLat,
         userPositionLong,
+        liked,
+        userId,
         search,
         categories,
     }: {
@@ -143,6 +151,8 @@ export class BarsService {
         q?: string,
         userPositionLat?: number,
         userPositionLong?: number,
+        liked?: boolean,
+        userId?: string,
         search?: string,
         categories?: Array<string>,
     }): CancelablePromise<CursorPaginatedDto> {
@@ -158,6 +168,8 @@ export class BarsService {
                 'user_position_lat': userPositionLat,
                 'user_position_long': userPositionLong,
                 'recommended': recommended,
+                'liked': liked,
+                'user_id': userId,
                 'search': search,
                 'categories': categories,
             },
