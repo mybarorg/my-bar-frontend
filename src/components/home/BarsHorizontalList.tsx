@@ -5,17 +5,20 @@ import { HorizontalList } from "./HorizontalList"
 import { BarCard } from "@/components/BarCard"
 import { apiService } from "@/services/api"
 import { useGeolocation } from "@/hooks/useGeolocation"
+import { UserResDto } from "@/api"
 
 interface BarsHorizontalListProps {
   title: string
   isNearToMe?: boolean
   liked?: boolean
+  user?: UserResDto
 }
 
 export function BarsHorizontalList({
   title,
   isNearToMe = false,
   liked = false,
+  user,
 }: BarsHorizontalListProps) {
   const navigate = useNavigate()
   const { getCurrentPosition } = useGeolocation()
@@ -59,6 +62,10 @@ export function BarsHorizontalList({
           limit: 10,
           isNearToMe,
           recommended: false,
+          liked,
+          ...(liked && {
+            userId: user?.id,
+          }),
           userPositionLat,
           userPositionLong,
         })

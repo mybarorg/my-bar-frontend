@@ -43,7 +43,19 @@ const EMPTY_FORM = {
 
 function formatTime(time: string | undefined | null): string {
   if (!time) return ""
-  return time.slice(0, 5)
+  try {
+    // Normalise l'offset court "+00" → "+00:00" pour être valide en ISO 8601
+    const normalized = time.replace(/([+-]\d{2})$/, "$1:00")
+    // Utiliser la date du jour (et non 1970-01-01) pour appliquer le bon décalage DST
+    const today = new Date().toISOString().slice(0, 10)
+    const date = new Date(`${today}T${normalized}`)
+    if (isNaN(date.getTime())) return time.slice(0, 5)
+    const hours = String(date.getHours()).padStart(2, "0")
+    const minutes = String(date.getMinutes()).padStart(2, "0")
+    return `${hours}:${minutes}`
+  } catch {
+    return time.slice(0, 5)
+  }
 }
 
 function formatTimeWithOffset(time: string): string {

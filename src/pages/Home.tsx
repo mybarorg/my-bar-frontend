@@ -15,7 +15,7 @@ import { MapPin } from "lucide-react"
 import { useGeolocation } from "@/hooks/useGeolocation"
 
 export default function Home() {
-  const { isLoading: authLoading, isAuthenticated } = useAuth()
+  const { isLoading: authLoading, isAuthenticated, user } = useAuth()
   const { permissionStatus } = useGeolocation()
   const navigate = useNavigate()
 
@@ -122,7 +122,11 @@ export default function Home() {
 
       {/* 6. Other Bar Lists */}
       {isAuthenticated && (
-        <BarsHorizontalList title="Vos bars favoris" liked={true} />
+        <BarsHorizontalList
+          title="Vos bars favoris"
+          liked={true}
+          user={user ?? undefined}
+        />
       )}
       <BarsHorizontalList title="Recommandés pour vous" />
     </div>
