@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react"
-import { Calendar, MapPin, Search, Loader2 } from "lucide-react"
+import { Calendar, MapPin, Search, Loader2, ArrowLeft } from "lucide-react"
 import { Input } from "@/components/ui/input"
 import { useNavigate, useSearchParams } from "react-router-dom"
 import { EventsHorizontalList } from "@/components/home/EventsHorizontalList"
@@ -110,7 +110,18 @@ export default function EventsPage() {
       {/* Header */}
       <div className="sticky top-0 z-20 bg-background/80 backdrop-blur-md border-b p-4 space-y-4">
         <div className="flex items-center justify-between">
-          <h1 className="text-2xl font-bold">Événements</h1>
+          <div className="flex items-center gap-3">
+            <Button
+              variant="ghost"
+              size="icon"
+              className="h-8 w-8"
+              onClick={() => navigate(-1)}
+              aria-label="Retour"
+            >
+              <ArrowLeft className="h-4 w-4" />
+            </Button>
+            <h1 className="text-2xl font-bold">Événements</h1>
+          </div>
         </div>
 
         <div className="relative">
