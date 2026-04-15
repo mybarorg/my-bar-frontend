@@ -39,6 +39,7 @@ export default function ProfilePage() {
   const [preferencesSuccess, setPreferencesSuccess] = useState<string | null>(
     null
   )
+  const [isPreferencesOpen, setIsPreferencesOpen] = useState(false)
 
   const profileItems: profileItemType[] = [
     {
@@ -243,86 +244,99 @@ export default function ProfilePage() {
       {/* Section préférences utilisateur */}
       <Card>
         <CardHeader>
-          <CardTitle>Préférences</CardTitle>
-          <CardDescription>
-            Modifiez vos goûts à tout moment après l&apos;onboarding.
-          </CardDescription>
+          <div className="flex items-start justify-between gap-3">
+            <div>
+              <CardTitle>Préférences</CardTitle>
+              <CardDescription>
+                Modifiez vos goûts à tout moment après l&apos;onboarding.
+              </CardDescription>
+            </div>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setIsPreferencesOpen(previous => !previous)}
+            >
+              {isPreferencesOpen ? "Replier" : "Déplier"}
+            </Button>
+          </div>
         </CardHeader>
-        <CardContent className="space-y-4">
-          {isLoadingPreferences && (
-            <div className="flex items-center gap-2 text-muted-foreground text-sm">
-              <Loader2 className="h-4 w-4 animate-spin" />
-              Chargement des préférences...
-            </div>
-          )}
-
-          {preferencesError && (
-            <p className="text-sm text-destructive">{preferencesError}</p>
-          )}
-          {preferencesSuccess && (
-            <p className="text-sm text-green-600">{preferencesSuccess}</p>
-          )}
-
-          {!isLoadingPreferences && !hasPreferences && !preferencesError && (
-            <p className="text-sm text-muted-foreground">
-              Aucune catégorie disponible pour le moment.
-            </p>
-          )}
-
-          {!isLoadingPreferences && drinkCategories.length > 0 && (
-            <div className="space-y-2">
-              <p className="text-sm font-medium">Boissons</p>
-              <div className="flex flex-wrap gap-2">
-                {drinkCategories.map(category => {
-                  const isSelected = selectedCategoryIds.includes(category.id)
-                  const isSaving = isSavingCategoryId === category.id
-                  return (
-                    <Button
-                      key={category.id}
-                      variant={isSelected ? "default" : "outline"}
-                      size="sm"
-                      disabled={isSaving}
-                      onClick={() => togglePreference(category.id)}
-                    >
-                      {isSaving ? (
-                        <Loader2 className="h-3 w-3 mr-1 animate-spin" />
-                      ) : null}
-                      {category.icon ? `${category.icon} ` : ""}
-                      {category.name}
-                    </Button>
-                  )
-                })}
+        {isPreferencesOpen && (
+          <CardContent className="space-y-4">
+            {isLoadingPreferences && (
+              <div className="flex items-center gap-2 text-muted-foreground text-sm">
+                <Loader2 className="h-4 w-4 animate-spin" />
+                Chargement des préférences...
               </div>
-            </div>
-          )}
+            )}
 
-          {!isLoadingPreferences && moodCategories.length > 0 && (
-            <div className="space-y-2">
-              <p className="text-sm font-medium">Ambiances</p>
-              <div className="flex flex-wrap gap-2">
-                {moodCategories.map(category => {
-                  const isSelected = selectedCategoryIds.includes(category.id)
-                  const isSaving = isSavingCategoryId === category.id
-                  return (
-                    <Button
-                      key={category.id}
-                      variant={isSelected ? "default" : "outline"}
-                      size="sm"
-                      disabled={isSaving}
-                      onClick={() => togglePreference(category.id)}
-                    >
-                      {isSaving ? (
-                        <Loader2 className="h-3 w-3 mr-1 animate-spin" />
-                      ) : null}
-                      {category.icon ? `${category.icon} ` : ""}
-                      {category.name}
-                    </Button>
-                  )
-                })}
+            {preferencesError && (
+              <p className="text-sm text-destructive">{preferencesError}</p>
+            )}
+            {preferencesSuccess && (
+              <p className="text-sm text-green-600">{preferencesSuccess}</p>
+            )}
+
+            {!isLoadingPreferences && !hasPreferences && !preferencesError && (
+              <p className="text-sm text-muted-foreground">
+                Aucune catégorie disponible pour le moment.
+              </p>
+            )}
+
+            {!isLoadingPreferences && drinkCategories.length > 0 && (
+              <div className="space-y-2">
+                <p className="text-sm font-medium">Boissons</p>
+                <div className="flex flex-wrap gap-2">
+                  {drinkCategories.map(category => {
+                    const isSelected = selectedCategoryIds.includes(category.id)
+                    const isSaving = isSavingCategoryId === category.id
+                    return (
+                      <Button
+                        key={category.id}
+                        variant={isSelected ? "default" : "outline"}
+                        size="sm"
+                        disabled={isSaving}
+                        onClick={() => togglePreference(category.id)}
+                      >
+                        {isSaving ? (
+                          <Loader2 className="h-3 w-3 mr-1 animate-spin" />
+                        ) : null}
+                        {category.icon ? `${category.icon} ` : ""}
+                        {category.name}
+                      </Button>
+                    )
+                  })}
+                </div>
               </div>
-            </div>
-          )}
-        </CardContent>
+            )}
+
+            {!isLoadingPreferences && moodCategories.length > 0 && (
+              <div className="space-y-2">
+                <p className="text-sm font-medium">Ambiances</p>
+                <div className="flex flex-wrap gap-2">
+                  {moodCategories.map(category => {
+                    const isSelected = selectedCategoryIds.includes(category.id)
+                    const isSaving = isSavingCategoryId === category.id
+                    return (
+                      <Button
+                        key={category.id}
+                        variant={isSelected ? "default" : "outline"}
+                        size="sm"
+                        disabled={isSaving}
+                        onClick={() => togglePreference(category.id)}
+                      >
+                        {isSaving ? (
+                          <Loader2 className="h-3 w-3 mr-1 animate-spin" />
+                        ) : null}
+                        {category.icon ? `${category.icon} ` : ""}
+                        {category.name}
+                      </Button>
+                    )
+                  })}
+                </div>
+              </div>
+            )}
+          </CardContent>
+        )}
       </Card>
 
       {/* Section déconnexion */}

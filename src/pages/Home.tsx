@@ -117,7 +117,7 @@ export default function Home() {
         title="Événements à proximité"
         isNearToMe={true}
         isSoon={false}
-        onViewAll={() => navigate("/events")}
+        onViewAll={() => navigate("/events?scope=near")}
       />
 
       {/* 6. Other Bar Lists */}
