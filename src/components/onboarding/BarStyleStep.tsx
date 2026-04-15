@@ -197,49 +197,49 @@ export function BarStyleStep({ onNext }: BarStyleStepProps) {
       )}
 
       {!isLoading && !error && categories.length > 0 && (
-        <>
-          <div className="flex flex-wrap gap-2 flex-1 overflow-y-auto pb-4">
-            {categories.map(category => (
-              <motion.button
-                key={category.id}
-                whileTap={{ scale: 0.95 }}
-                onClick={() => toggle(category.id)}
-                className={`inline-flex items-center gap-2 px-4 py-2 rounded-full border transition-all
+        <div className="flex flex-wrap gap-2 flex-1 overflow-y-auto pb-4">
+          {categories.map(category => (
+            <motion.button
+              key={category.id}
+              whileTap={{ scale: 0.95 }}
+              onClick={() => toggle(category.id)}
+              className={`inline-flex items-center gap-2 px-4 py-2 rounded-full border transition-all
                             ${
                               selected.includes(category.id)
                                 ? "border-primary bg-primary text-primary-foreground shadow-sm"
                                 : "border-gray-300 bg-white hover:border-gray-400 hover:bg-gray-50"
                             }`}
-              >
-                {category.icon && (
-                  <span className="text-lg">{category.icon}</span>
-                )}
-                <span className="text-sm font-medium">{category.name}</span>
-              </motion.button>
-            ))}
-          </div>
+            >
+              {category.icon && (
+                <span className="text-lg">{category.icon}</span>
+              )}
+              <span className="text-sm font-medium">{category.name}</span>
+            </motion.button>
+          ))}
+        </div>
+      )}
 
-          <div className="pt-4 mt-auto">
-            <Button
-              onClick={handleSubmit}
-              className="w-full h-12 text-lg"
-              disabled={isSaving}
-            >
-              {isSaving ? (
-                <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-              ) : null}
-              Terminer ({selected.length})
-            </Button>
-            <Button
-              variant="ghost"
-              onClick={onNext}
-              className="w-full mt-2"
-              disabled={isSaving}
-            >
-              Passer
-            </Button>
-          </div>
-        </>
+      {!isLoading && !error && (
+        <div className="pt-4 mt-auto">
+          <Button
+            onClick={handleSubmit}
+            className="w-full h-12 text-lg"
+            disabled={isSaving}
+          >
+            {isSaving ? (
+              <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+            ) : null}
+            Terminer ({selected.length})
+          </Button>
+          <Button
+            variant="ghost"
+            onClick={onNext}
+            className="w-full mt-2"
+            disabled={isSaving}
+          >
+            Passer
+          </Button>
+        </div>
       )}
     </div>
   )
