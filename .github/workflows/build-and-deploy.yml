@@ -1,10 +1,8 @@
 name: Deploy frontend (dev) to GCP
 
 on:
-  workflow_run:
-    workflows: ["CI Checks"]
+  push:
     branches: [dev]
-    types: [completed]
 
 concurrency:
   group: deploy-dev
@@ -12,15 +10,12 @@ concurrency:
 
 jobs:
   deploy:
-    if: github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     environment: dev
 
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-        with:
-          ref: ${{ github.event.workflow_run.head_sha }}
 
       - name: Auth to GCP
         uses: google-github-actions/auth@v2
@@ -39,19 +34,19 @@ jobs:
             --build-arg VITE_API_URL=${{ vars.VITE_API_URL }} \
             --build-arg VITE_GOOGLE_CLIENT_ID=${{ secrets.VITE_GOOGLE_CLIENT_ID }} \
             --build-arg VITE_GOOGLE_MAPS_API_KEY=${{ secrets.VITE_GOOGLE_MAPS_API_KEY }} \
-            -t europe-west1-docker.pkg.dev/${{ secrets.GCP_PROJECT }}/my-bar-frontend-dev/my-bar-frontend-dev:${{ github.event.workflow_run.head_sha }} \
+            -t europe-west1-docker.pkg.dev/${{ secrets.GCP_PROJECT }}/my-bar-frontend-dev/my-bar-frontend-dev:${{ github.sha }} \
             -t europe-west1-docker.pkg.dev/${{ secrets.GCP_PROJECT }}/my-bar-frontend-dev/my-bar-frontend-dev:latest \
             .
 
       - name: Push Docker image
         run: |
-          docker push europe-west1-docker.pkg.dev/${{ secrets.GCP_PROJECT }}/my-bar-frontend-dev/my-bar-frontend-dev:${{ github.event.workflow_run.head_sha }}
+          docker push europe-west1-docker.pkg.dev/${{ secrets.GCP_PROJECT }}/my-bar-frontend-dev/my-bar-frontend-dev:${{ github.sha }}
           docker push europe-west1-docker.pkg.dev/${{ secrets.GCP_PROJECT }}/my-bar-frontend-dev/my-bar-frontend-dev:latest
 
       - name: Deploy to Cloud Run
         run: |
           gcloud run deploy my-bar-frontend-dev \
-            --image=europe-west1-docker.pkg.dev/${{ secrets.GCP_PROJECT }}/my-bar-frontend-dev/my-bar-frontend-dev:${{ github.event.workflow_run.head_sha }} \
+            --image=europe-west1-docker.pkg.dev/${{ secrets.GCP_PROJECT }}/my-bar-frontend-dev/my-bar-frontend-dev:${{ github.sha }} \
             --region=europe-west1 \
             --platform=managed \
             --allow-unauthenticated
