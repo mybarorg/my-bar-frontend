@@ -53,13 +53,13 @@ function formatTime(time: string | undefined | null): string {
 export default function BarPage() {
   const { id } = useParams<{ id: string }>()
   const navigate = useNavigate()
-  const { isLoading: isAuthLoading } = useAuth()
+  const { isLoading: isAuthLoading, isAuthenticated } = useAuth()
   const [bar, setBar] = useState<BarResDto | null>(null)
   const [ratings, setRatings] = useState<RatingResDto[]>([])
   const [averageRating, setAverageRating] = useState<number>(0)
   const [gallery, setGallery] = useState<string[]>([])
   const [isLoading, setIsLoading] = useState(true)
-  const [isFavorite, setIsFavorite] = useState(false)
+  const [isLiked, setIsLiked] = useState(false)
   const [schedules, setSchedules] = useState<ScheduleResDto[]>([])
 
   useEffect(() => {
@@ -71,6 +71,25 @@ export default function BarPage() {
         // Fetch Bar Details
         const barData = await apiService.bars.barControllerFindBarV1({ id })
         setBar(barData)
+
+        // Fetch isLiked status separately if authenticated
+        if (isAuthenticated) {
+          try {
+            const likesRes =
+              await apiService.barLikes.barLikeControllerFindMyLikesV1({
+                limit: 50,
+                page: 1,
+              })
+            const likes = likesRes.data as unknown as {
+              id: string
+              barId: string
+            }[]
+            const liked = likes.some(l => l.barId === id)
+            setIsLiked(liked)
+          } catch (err) {
+            console.error("Failed to fetch initial like status", err)
+          }
+        }
 
         // Fetch Ratings
         const ratingsResponse: OffsetPaginatedDto =
@@ -180,6 +199,25 @@ export default function BarPage() {
     }
   }
 
+  const handleToggleLike = async () => {
+    if (!id) return
+
+    try {
+      const response = await apiService.barLikes.barLikeControllerToggleV1({
+        barId: id,
+      })
+      setIsLiked(response.liked)
+      if (response.liked) {
+        toast.success("Bar ajouté à vos favoris")
+      } else {
+        toast.info("Bar retiré de vos favoris")
+      }
+    } catch (error) {
+      console.error("Failed to toggle like", error)
+      toast.error("Une erreur est survenue lors de l'ajout aux favoris")
+    }
+  }
+
   const bgImage = bar.favoritePicture
   const isOpen = bar.is_open
   const todayIndex = new Date().getDay() // 0=Sun, 1=Mon...
@@ -232,19 +270,21 @@ export default function BarPage() {
           >
             <ArrowLeft className="h-5 w-5" />
           </Button>
-          <Button
-            variant="secondary"
-            size="icon"
-            className="rounded-full bg-background/20 backdrop-blur-md hover:bg-background/40 text-white border-none"
-            onClick={() => setIsFavorite(!isFavorite)}
-          >
-            <Heart
-              className={cn(
-                "h-5 w-5",
-                isFavorite && "fill-red-500 text-red-500"
-              )}
-            />
-          </Button>
+          {isAuthenticated && (
+            <Button
+              variant="secondary"
+              size="icon"
+              className="rounded-full bg-background/20 backdrop-blur-md hover:bg-background/40 text-white border-none"
+              onClick={handleToggleLike}
+            >
+              <Heart
+                className={cn(
+                  "h-5 w-5",
+                  isLiked && "fill-red-500 text-red-500"
+                )}
+              />
+            </Button>
+          )}
         </div>
       </div>
 
@@ -299,16 +339,24 @@ export default function BarPage() {
           <CardContent className="p-4">
             <div className="flex items-center justify-between mb-4">
               <h3 className="font-semibold">Horaires</h3>
-              <span
-                className={cn(
-                  "text-xs font-semibold px-2 py-0.5 rounded-full",
-                  isOpen
-                    ? "bg-green-100 text-green-700"
-                    : "bg-red-100 text-red-600"
+              <div className="flex items-center gap-2">
+                <span
+                  className={cn(
+                    "text-xs font-semibold px-2 py-0.5 rounded-full",
+                    isOpen
+                      ? "bg-green-100 text-green-700"
+                      : "bg-red-100 text-red-600"
+                  )}
+                >
+                  {isOpen ? "Ouvert" : "Fermé"}
+                </span>
+                {bar.is_happy_hour && (
+                  <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-amber-100 text-amber-700 flex items-center gap-1">
+                    <Coffee className="h-3 w-3" />
+                    Happy Hour
+                  </span>
                 )}
-              >
-                {isOpen ? "Ouvert" : "Fermé"}
-              </span>
+              </div>
             </div>
 
             {schedules.length === 0 ? (

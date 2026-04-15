@@ -9,19 +9,33 @@ import { useGeolocation } from "@/hooks/useGeolocation"
 interface BarsHorizontalListProps {
   title: string
   isNearToMe?: boolean
-  onViewAll?: () => void
+  liked?: boolean
 }
 
 export function BarsHorizontalList({
   title,
   isNearToMe = false,
-  onViewAll,
+  liked = false,
 }: BarsHorizontalListProps) {
   const navigate = useNavigate()
   const { getCurrentPosition } = useGeolocation()
   const [bars, setBars] = useState<BarResDto[]>([])
   const [loading, setLoading] = useState(true)
   const [locationDenied, setLocationDenied] = useState(false)
+
+  const handleViewAll = () => {
+    if (isNearToMe) {
+      navigate("/map")
+    } else {
+      const searchParams = new URLSearchParams()
+      if (liked) searchParams.set("liked", "true")
+      if (title === "Recommandés pour vous")
+        searchParams.set("recommended", "true")
+
+      const query = searchParams.toString()
+      navigate(query ? `/bars?${query}` : "/bars")
+    }
+  }
 
   useEffect(() => {
     const fetchBars = async () => {
@@ -69,7 +83,7 @@ export function BarsHorizontalList({
 
   if (loading) {
     return (
-      <HorizontalList title={title} onViewAll={onViewAll}>
+      <HorizontalList title={title} onViewAll={handleViewAll}>
         {[1, 2, 3].map(i => (
           <div
             key={i}
@@ -83,7 +97,7 @@ export function BarsHorizontalList({
   if (!bars.length) return null
 
   return (
-    <HorizontalList title={title} onViewAll={onViewAll}>
+    <HorizontalList title={title} onViewAll={handleViewAll}>
       {bars.map(bar => (
         <div key={bar.id} className="min-w-[280px] w-[280px] snap-center">
           <BarCard bar={bar} onClick={() => navigate(`/bar/${bar.id}`)} />

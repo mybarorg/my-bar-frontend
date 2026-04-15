@@ -19,6 +19,7 @@ import EventDetailsPage from "./pages/EventDetailsPage"
 import MyBarsPage from "./pages/MyBarsPage"
 import BarManagementPage from "./pages/BarManagementPage"
 import MyEventsPage from "./pages/MyEventsPage"
+import BarsPage from "./pages/BarsPage"
 
 export default function Router() {
   return (
@@ -42,6 +43,7 @@ export default function Router() {
           <Route path="/events" element={<EventsPage />} />
           <Route path="/" element={<Home />} />
           <Route path="/search" element={<SearchPage />} />
+          <Route path="/bars" element={<BarsPage />} />
           <Route
             path="/my-bars"
             element={

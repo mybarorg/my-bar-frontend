@@ -67,20 +67,35 @@ vi.mock("@/components/home/CategorySection", () => ({
 vi.mock("@/components/home/BarsHorizontalList", () => ({
   BarsHorizontalList: ({
     title,
-    onViewAll,
+    isNearToMe,
+    liked,
   }: {
     title: string
-    onViewAll?: () => void
-  }) => (
-    <div data-testid="bars-horizontal-list">
-      <span>{title}</span>
-      {onViewAll && (
-        <button data-testid={`view-all-${title}`} onClick={onViewAll}>
+    isNearToMe?: boolean
+    liked?: boolean
+  }) => {
+    const handleViewAll = () => {
+      if (isNearToMe) {
+        mockNavigate("/map")
+      } else {
+        const searchParams = new URLSearchParams()
+        if (liked) searchParams.set("liked", "true")
+        if (title === "Recommandés pour vous")
+          searchParams.set("recommended", "true")
+        const query = searchParams.toString()
+        mockNavigate(query ? `/bars?${query}` : "/bars")
+      }
+    }
+
+    return (
+      <div data-testid="bars-horizontal-list">
+        <span>{title}</span>
+        <button data-testid={`view-all-${title}`} onClick={handleViewAll}>
           View All
         </button>
-      )}
-    </div>
-  ),
+      </div>
+    )
+  },
 }))
 
 vi.mock("@/components/home/EventsHorizontalList", () => ({
@@ -193,7 +208,7 @@ describe("Home Page", () => {
       await waitFor(() => {
         expect(screen.getByTestId("search-component")).toBeInTheDocument()
         expect(screen.getByTestId("category-section")).toBeInTheDocument()
-        expect(screen.getAllByTestId("bars-horizontal-list")).toHaveLength(3)
+        expect(screen.getAllByTestId("bars-horizontal-list")).toHaveLength(4)
       })
     })
 
@@ -287,7 +302,7 @@ describe("Home Page", () => {
       expect(mockNavigate).toHaveBeenCalledWith("/search")
     })
 
-    it("should navigate to map page when clicking 'View All' on bars list", async () => {
+    it("should navigate to bars page when clicking 'View All' on bars list", async () => {
       const user = userEvent.setup()
 
       render(
@@ -305,7 +320,7 @@ describe("Home Page", () => {
       const viewAllButton = screen.getByTestId("view-all-Liste des bars")
       await user.click(viewAllButton)
 
-      expect(mockNavigate).toHaveBeenCalledWith("/map")
+      expect(mockNavigate).toHaveBeenCalledWith("/bars")
     })
 
     it("should navigate to events page when clicking 'View All' on events list", async () => {

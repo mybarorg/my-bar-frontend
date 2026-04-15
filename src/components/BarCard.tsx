@@ -1,5 +1,5 @@
 import { BarResDto } from "@/api"
-import { Star, Clock, Beer } from "lucide-react"
+import { Star, Clock, Beer, Coffee } from "lucide-react"
 
 interface BarCardProps {
   bar: BarResDto
@@ -48,6 +48,11 @@ export function BarCard({ bar, onClick }: BarCardProps) {
         <div className="flex items-center gap-2 text-sm text-muted-foreground">
           <Clock className="h-3.5 w-3.5" />
           <span>{bar.is_open ? "Ouvert" : "Fermé"}</span>
+          {bar.is_happy_hour && (
+            <span className="text-amber-600 font-medium ml-1 flex items-center gap-1">
+              • <Coffee className="h-3 w-3" /> Happy Hour
+            </span>
+          )}
         </div>
       </div>
     </div>

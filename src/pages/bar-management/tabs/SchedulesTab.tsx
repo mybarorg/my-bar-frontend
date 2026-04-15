@@ -16,6 +16,7 @@ import type { ScheduleResDto } from "@/api/models/ScheduleResDto"
 import type { CreateScheduleReqDto } from "@/api/models/CreateScheduleReqDto"
 import { toast } from "sonner"
 import { motion, AnimatePresence } from "framer-motion"
+import { format, parse } from "date-fns"
 
 interface SchedulesTabProps {
   barId: string
@@ -43,6 +44,17 @@ const EMPTY_FORM = {
 function formatTime(time: string | undefined | null): string {
   if (!time) return ""
   return time.slice(0, 5)
+}
+
+function formatTimeWithOffset(time: string): string {
+  if (!time) return ""
+  try {
+    const date = parse(time, "HH:mm", new Date())
+    return format(date, "HH:mm:ssXXX")
+  } catch (err) {
+    console.error("Failed to format time with offset", err)
+    return time
+  }
 }
 
 interface ScheduleFormProps {
@@ -196,10 +208,14 @@ export function SchedulesTab({ barId }: SchedulesTabProps) {
       const payload: CreateScheduleReqDto = {
         bar_id: barId,
         day: addingDay,
-        start_hour: form.start_hour,
-        end_hour: form.end_hour,
-        happy_hour_start: form.happy_hour_start || undefined,
-        happy_hour_end: form.happy_hour_end || undefined,
+        start_hour: formatTimeWithOffset(form.start_hour),
+        end_hour: formatTimeWithOffset(form.end_hour),
+        happy_hour_start: form.happy_hour_start
+          ? formatTimeWithOffset(form.happy_hour_start)
+          : undefined,
+        happy_hour_end: form.happy_hour_end
+          ? formatTimeWithOffset(form.happy_hour_end)
+          : undefined,
         name: form.name || undefined,
         description: form.description || undefined,
       }
@@ -226,10 +242,14 @@ export function SchedulesTab({ barId }: SchedulesTabProps) {
         url: "/api/v1/schedules/{id}",
         path: { id: editingSchedule.id },
         body: {
-          start_hour: form.start_hour,
-          end_hour: form.end_hour,
-          happy_hour_start: form.happy_hour_start || undefined,
-          happy_hour_end: form.happy_hour_end || undefined,
+          start_hour: formatTimeWithOffset(form.start_hour),
+          end_hour: formatTimeWithOffset(form.end_hour),
+          happy_hour_start: form.happy_hour_start
+            ? formatTimeWithOffset(form.happy_hour_start)
+            : undefined,
+          happy_hour_end: form.happy_hour_end
+            ? formatTimeWithOffset(form.happy_hour_end)
+            : undefined,
           name: form.name || undefined,
           description: form.description || undefined,
         },
