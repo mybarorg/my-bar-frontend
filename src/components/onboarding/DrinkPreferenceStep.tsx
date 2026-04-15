@@ -5,6 +5,7 @@ import { useState, useEffect } from "react"
 import { Loader2, Search } from "lucide-react"
 import { apiService } from "@/services/api"
 import type { MenuCategoryResDto } from "@/api/models/MenuCategoryResDto"
+import type { UserFavoriteResDto } from "@/api/models/UserFavoriteResDto"
 
 interface DrinkPreferenceStepProps {
   onNext: () => void
@@ -12,8 +13,10 @@ interface DrinkPreferenceStepProps {
 
 export function DrinkPreferenceStep({ onNext }: DrinkPreferenceStepProps) {
   const [drinks, setDrinks] = useState<MenuCategoryResDto[]>([])
+  const [drinkScopeIds, setDrinkScopeIds] = useState<string[]>([])
   const [selected, setSelected] = useState<string[]>([])
   const [isLoading, setIsLoading] = useState(true)
+  const [isSaving, setIsSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [searchQuery, setSearchQuery] = useState("")
 
@@ -31,6 +34,7 @@ export function DrinkPreferenceStep({ onNext }: DrinkPreferenceStepProps) {
             limit: 100,
             page: 1,
             isCustom: false,
+            isDrinkable: true,
             hasIcon: searchQuery ? undefined : true, // Si recherche, accepte sans icône
             q: searchQuery || undefined,
           })
@@ -52,15 +56,97 @@ export function DrinkPreferenceStep({ onNext }: DrinkPreferenceStepProps) {
     return () => clearTimeout(timer)
   }, [searchQuery])
 
+  useEffect(() => {
+    const preloadSelectedPreferences = async () => {
+      try {
+        const [scopeResponse, favoritesResponse] = await Promise.all([
+          apiService.menuCategories.menuCategoryControllerFindAllV1({
+            limit: 100,
+            page: 1,
+            isCustom: false,
+            isDrinkable: true,
+          }),
+          apiService.userFavorites.userFavoriteControllerFindMyFavoritesV1({
+            limit: 200,
+            page: 1,
+          }),
+        ])
+
+        const scopeIds = (scopeResponse.data as MenuCategoryResDto[]).map(
+          category => category.id
+        )
+        setDrinkScopeIds(scopeIds)
+
+        const favoriteCategoryIds = (
+          favoritesResponse.data as UserFavoriteResDto[]
+        )
+          .map(favorite => favorite.menuCategoryId)
+          .filter((id): id is string => Boolean(id))
+
+        setSelected(favoriteCategoryIds.filter(id => scopeIds.includes(id)))
+      } catch (err) {
+        console.error(
+          "Erreur lors du préchargement des préférences boissons:",
+          err
+        )
+      }
+    }
+
+    preloadSelectedPreferences()
+  }, [])
+
   const toggle = (id: string) => {
     setSelected(prev =>
       prev.includes(id) ? prev.filter(x => x !== id) : [...prev, id]
     )
   }
 
-  const handleSubmit = () => {
-    console.log("Selected Drinks:", selected)
-    onNext()
+  const handleSubmit = async () => {
+    setError(null)
+    setIsSaving(true)
+
+    try {
+      const favoritesResponse =
+        await apiService.userFavorites.userFavoriteControllerFindMyFavoritesV1({
+          limit: 200,
+          page: 1,
+        })
+
+      const favoriteCategoryIds = (
+        favoritesResponse.data as UserFavoriteResDto[]
+      )
+        .map(favorite => favorite.menuCategoryId)
+        .filter((id): id is string => Boolean(id))
+
+      const existingInScope = favoriteCategoryIds.filter(id =>
+        drinkScopeIds.includes(id)
+      )
+      const toAdd = selected.filter(id => !existingInScope.includes(id))
+      const toRemove = existingInScope.filter(id => !selected.includes(id))
+
+      await Promise.all([
+        ...toAdd.map(menuCategoryId =>
+          apiService.userFavorites.userFavoriteControllerToggleV1({
+            requestBody: { menuCategoryId },
+          })
+        ),
+        ...toRemove.map(menuCategoryId =>
+          apiService.userFavorites.userFavoriteControllerToggleV1({
+            requestBody: { menuCategoryId },
+          })
+        ),
+      ])
+
+      onNext()
+    } catch (err) {
+      console.error(
+        "Erreur lors de la sauvegarde des préférences boissons:",
+        err
+      )
+      setError("Impossible d'enregistrer vos préférences. Veuillez réessayer.")
+    } finally {
+      setIsSaving(false)
+    }
   }
 
   return (
@@ -130,10 +216,22 @@ export function DrinkPreferenceStep({ onNext }: DrinkPreferenceStepProps) {
           </div>
 
           <div className="pt-4 mt-auto">
-            <Button onClick={handleSubmit} className="w-full h-12 text-lg">
+            <Button
+              onClick={handleSubmit}
+              className="w-full h-12 text-lg"
+              disabled={isSaving}
+            >
+              {isSaving ? (
+                <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+              ) : null}
               Continuer ({selected.length})
             </Button>
-            <Button variant="ghost" onClick={onNext} className="w-full mt-2">
+            <Button
+              variant="ghost"
+              onClick={onNext}
+              className="w-full mt-2"
+              disabled={isSaving}
+            >
               Passer
             </Button>
           </div>

@@ -10,6 +10,7 @@ interface EventsHorizontalListProps {
   isNearToMe: boolean
   isSoon: boolean
   onViewAll?: () => void
+  search?: string
 }
 
 export function EventsHorizontalList({
@@ -17,6 +18,7 @@ export function EventsHorizontalList({
   isNearToMe,
   isSoon,
   onViewAll,
+  search,
 }: EventsHorizontalListProps) {
   const { getCurrentPosition } = useGeolocation()
   const [events, setEvents] = useState<EventResDto[]>([])
@@ -47,6 +49,7 @@ export function EventsHorizontalList({
           page: 1,
           userPositionLat,
           userPositionLong,
+          search: search?.trim() ? search.trim() : undefined,
         })
 
         // Backend returns { data: EventResDto[], pagination: ... }
@@ -60,7 +63,7 @@ export function EventsHorizontalList({
     }
 
     fetchEvents()
-  }, [isNearToMe, isSoon, getCurrentPosition])
+  }, [isNearToMe, isSoon, getCurrentPosition, search])
 
   if (locationDenied) return null
 
@@ -77,7 +80,17 @@ export function EventsHorizontalList({
     )
   }
 
-  if (!events.length) return null
+  if (!events.length) {
+    if (!search?.trim()) return null
+
+    return (
+      <HorizontalList title={title} onViewAll={onViewAll}>
+        <div className="min-w-full py-6 text-sm text-muted-foreground">
+          Aucun événement trouvé pour "{search.trim()}".
+        </div>
+      </HorizontalList>
+    )
+  }
 
   return (
     <HorizontalList title={title} onViewAll={onViewAll}>

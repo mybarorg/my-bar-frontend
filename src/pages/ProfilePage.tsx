@@ -1,4 +1,5 @@
-import { LogOut, Mail, Calendar, Settings } from "lucide-react"
+import { useEffect, useMemo, useState } from "react"
+import { LogOut, Mail, Calendar, Settings, Loader2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import {
   Card,
@@ -11,6 +12,9 @@ import { Separator } from "@/components/ui/separator"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Badge } from "@/components/ui/badge"
 import { useAuth } from "@/hooks/useAuth"
+import { apiService } from "@/services/api"
+import type { MenuCategoryResDto } from "@/api/models/MenuCategoryResDto"
+import type { UserFavoriteResDto } from "@/api/models/UserFavoriteResDto"
 
 export type profileItemType = {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -22,6 +26,20 @@ export type profileItemType = {
 
 export default function ProfilePage() {
   const { user, logout } = useAuth()
+  const [drinkCategories, setDrinkCategories] = useState<MenuCategoryResDto[]>(
+    []
+  )
+  const [moodCategories, setMoodCategories] = useState<MenuCategoryResDto[]>([])
+  const [selectedCategoryIds, setSelectedCategoryIds] = useState<string[]>([])
+  const [isLoadingPreferences, setIsLoadingPreferences] = useState(false)
+  const [isSavingCategoryId, setIsSavingCategoryId] = useState<string | null>(
+    null
+  )
+  const [preferencesError, setPreferencesError] = useState<string | null>(null)
+  const [preferencesSuccess, setPreferencesSuccess] = useState<string | null>(
+    null
+  )
+  const [isPreferencesOpen, setIsPreferencesOpen] = useState(false)
 
   const profileItems: profileItemType[] = [
     {
@@ -31,6 +49,90 @@ export default function ProfilePage() {
       href: "/settings",
     },
   ]
+
+  const hasPreferences = useMemo(
+    () => drinkCategories.length > 0 || moodCategories.length > 0,
+    [drinkCategories, moodCategories]
+  )
+
+  useEffect(() => {
+    const loadPreferences = async () => {
+      if (!user?.id) return
+
+      setIsLoadingPreferences(true)
+      setPreferencesError(null)
+
+      try {
+        const [drinkResponse, moodResponse, favoriteResponse] =
+          await Promise.all([
+            apiService.menuCategories.menuCategoryControllerFindAllV1({
+              limit: 100,
+              page: 1,
+              isCustom: false,
+              isDrinkable: true,
+            }),
+            apiService.menuCategories.menuCategoryControllerFindAllV1({
+              limit: 100,
+              page: 1,
+              isCustom: false,
+              isEatable: false,
+              isDrinkable: false,
+              isMood: true,
+            }),
+            apiService.userFavorites.userFavoriteControllerFindMyFavoritesV1({
+              limit: 200,
+              page: 1,
+            }),
+          ])
+
+        setDrinkCategories(drinkResponse.data as MenuCategoryResDto[])
+        setMoodCategories(moodResponse.data as MenuCategoryResDto[])
+
+        const favoriteIds = (favoriteResponse.data as UserFavoriteResDto[])
+          .map(favorite => favorite.menuCategoryId)
+          .filter((id): id is string => Boolean(id))
+
+        setSelectedCategoryIds(favoriteIds)
+      } catch (error) {
+        console.error("Erreur lors du chargement des préférences:", error)
+        setPreferencesError(
+          "Impossible de charger vos préférences pour le moment."
+        )
+      } finally {
+        setIsLoadingPreferences(false)
+      }
+    }
+
+    loadPreferences()
+  }, [user?.id])
+
+  const togglePreference = async (categoryId: string) => {
+    setPreferencesError(null)
+    setPreferencesSuccess(null)
+    setIsSavingCategoryId(categoryId)
+
+    try {
+      const response =
+        await apiService.userFavorites.userFavoriteControllerToggleV1({
+          requestBody: { menuCategoryId: categoryId },
+        })
+
+      setSelectedCategoryIds(previous =>
+        response.favorited
+          ? Array.from(new Set([...previous, categoryId]))
+          : previous.filter(id => id !== categoryId)
+      )
+
+      setPreferencesSuccess("Préférences mises à jour.")
+    } catch (error) {
+      console.error("Erreur lors de la mise à jour des préférences:", error)
+      setPreferencesError(
+        "La mise à jour des préférences a échoué. Veuillez réessayer."
+      )
+    } finally {
+      setIsSavingCategoryId(null)
+    }
+  }
 
   const formatDate = (dateString: string) => {
     return new Date(dateString).toLocaleDateString("fr-FR", {
@@ -138,6 +240,104 @@ export default function ProfilePage() {
       </div>
 
       <Separator />
+
+      {/* Section préférences utilisateur */}
+      <Card>
+        <CardHeader>
+          <div className="flex items-start justify-between gap-3">
+            <div>
+              <CardTitle>Préférences</CardTitle>
+              <CardDescription>
+                Modifiez vos goûts à tout moment après l&apos;onboarding.
+              </CardDescription>
+            </div>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setIsPreferencesOpen(previous => !previous)}
+            >
+              {isPreferencesOpen ? "Replier" : "Déplier"}
+            </Button>
+          </div>
+        </CardHeader>
+        {isPreferencesOpen && (
+          <CardContent className="space-y-4">
+            {isLoadingPreferences && (
+              <div className="flex items-center gap-2 text-muted-foreground text-sm">
+                <Loader2 className="h-4 w-4 animate-spin" />
+                Chargement des préférences...
+              </div>
+            )}
+
+            {preferencesError && (
+              <p className="text-sm text-destructive">{preferencesError}</p>
+            )}
+            {preferencesSuccess && (
+              <p className="text-sm text-green-600">{preferencesSuccess}</p>
+            )}
+
+            {!isLoadingPreferences && !hasPreferences && !preferencesError && (
+              <p className="text-sm text-muted-foreground">
+                Aucune catégorie disponible pour le moment.
+              </p>
+            )}
+
+            {!isLoadingPreferences && drinkCategories.length > 0 && (
+              <div className="space-y-2">
+                <p className="text-sm font-medium">Boissons</p>
+                <div className="flex flex-wrap gap-2">
+                  {drinkCategories.map(category => {
+                    const isSelected = selectedCategoryIds.includes(category.id)
+                    const isSaving = isSavingCategoryId === category.id
+                    return (
+                      <Button
+                        key={category.id}
+                        variant={isSelected ? "default" : "outline"}
+                        size="sm"
+                        disabled={isSaving}
+                        onClick={() => togglePreference(category.id)}
+                      >
+                        {isSaving ? (
+                          <Loader2 className="h-3 w-3 mr-1 animate-spin" />
+                        ) : null}
+                        {category.icon ? `${category.icon} ` : ""}
+                        {category.name}
+                      </Button>
+                    )
+                  })}
+                </div>
+              </div>
+            )}
+
+            {!isLoadingPreferences && moodCategories.length > 0 && (
+              <div className="space-y-2">
+                <p className="text-sm font-medium">Ambiances</p>
+                <div className="flex flex-wrap gap-2">
+                  {moodCategories.map(category => {
+                    const isSelected = selectedCategoryIds.includes(category.id)
+                    const isSaving = isSavingCategoryId === category.id
+                    return (
+                      <Button
+                        key={category.id}
+                        variant={isSelected ? "default" : "outline"}
+                        size="sm"
+                        disabled={isSaving}
+                        onClick={() => togglePreference(category.id)}
+                      >
+                        {isSaving ? (
+                          <Loader2 className="h-3 w-3 mr-1 animate-spin" />
+                        ) : null}
+                        {category.icon ? `${category.icon} ` : ""}
+                        {category.name}
+                      </Button>
+                    )
+                  })}
+                </div>
+              </div>
+            )}
+          </CardContent>
+        )}
+      </Card>
 
       {/* Section déconnexion */}
       <Card className="border-destructive/20">

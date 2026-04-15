@@ -343,7 +343,7 @@ describe("Home Page", () => {
       )
       await user.click(viewAllButton)
 
-      expect(mockNavigate).toHaveBeenCalledWith("/events")
+      expect(mockNavigate).toHaveBeenCalledWith("/events?scope=near")
     })
 
     it("should navigate to map page when clicking 'View All' on nearby bars list", async () => {

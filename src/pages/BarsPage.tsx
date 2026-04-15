@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button"
 import { BarCard } from "@/components/BarCard"
 import { apiService } from "@/services/api"
 import type { BarResDto } from "@/api/models/BarResDto"
+import { useAuth } from "@/hooks/useAuth"
 
 export default function BarsPage() {
   const navigate = useNavigate()
@@ -17,6 +18,7 @@ export default function BarsPage() {
   const [page, setPage] = useState(1)
   const [hasMore, setHasMore] = useState(true)
   const [loadingMore, setLoadingMore] = useState(false)
+  const { user } = useAuth()
 
   const fetchBars = async (pageNum: number, isLoadMore = false) => {
     if (isLoadMore === false) setLoading(true)
@@ -29,6 +31,9 @@ export default function BarsPage() {
         isNearToMe: false,
         recommended: recommended,
         liked: liked,
+        ...(liked && {
+          userId: user?.id,
+        }),
       })
 
       const newBars = response.data as BarResDto[]
