@@ -9,9 +9,27 @@ import type { RoleResDto } from "@/api/models/RoleResDto"
 
 // Mock du hook useAuth
 const mockLogout = vi.fn()
+const { mockFindAllCategories, mockFindMyFavorites, mockToggleFavorite } =
+  vi.hoisted(() => ({
+    mockFindAllCategories: vi.fn(),
+    mockFindMyFavorites: vi.fn(),
+    mockToggleFavorite: vi.fn(),
+  }))
 
 vi.mock("@/hooks/useAuth", () => ({
   useAuth: vi.fn(),
+}))
+
+vi.mock("@/services/api", () => ({
+  apiService: {
+    menuCategories: {
+      menuCategoryControllerFindAllV1: mockFindAllCategories,
+    },
+    userFavorites: {
+      userFavoriteControllerFindMyFavoritesV1: mockFindMyFavorites,
+      userFavoriteControllerToggleV1: mockToggleFavorite,
+    },
+  },
 }))
 
 // Mock des composants UI
@@ -100,6 +118,7 @@ vi.mock("lucide-react", () => ({
   Mail: () => <svg data-testid="icon-mail" />,
   Settings: () => <svg data-testid="icon-settings" />,
   Calendar: () => <svg data-testid="icon-calendar" />,
+  Loader2: () => <svg data-testid="icon-loader" />,
 }))
 
 const mockUser: UserResDto = {
@@ -126,6 +145,9 @@ const mockUserWithoutBio: UserResDto = {
 describe("ProfilePage", () => {
   beforeEach(() => {
     vi.clearAllMocks()
+    mockFindAllCategories.mockResolvedValue({ data: [] })
+    mockFindMyFavorites.mockResolvedValue({ data: [] })
+    mockToggleFavorite.mockResolvedValue({ favorited: true })
   })
 
   describe("User Information Display", () => {
