@@ -521,8 +521,16 @@ export default function BarPage() {
                   key={idx}
                   src={img}
                   alt={`Gallery ${idx + 1}`}
-                  className="h-32 w-48 object-cover rounded-lg flex-shrink-0 cursor-pointer hover:opacity-90 transition-opacity"
+                  role="button"
+                  tabIndex={0}
+                  className="h-32 w-48 object-cover rounded-lg flex-shrink-0 cursor-pointer hover:opacity-90 transition-opacity focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
                   onClick={() => setSelectedImage(img)}
+                  onKeyDown={e => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault()
+                      setSelectedImage(img)
+                    }
+                  }}
                 />
               ))}
             </div>
@@ -631,7 +639,16 @@ export default function BarPage() {
       {selectedImage && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/95 animate-in fade-in duration-200"
+          role="button"
+          tabIndex={0}
+          aria-label="Fermer la vue"
           onClick={() => setSelectedImage(null)}
+          onKeyDown={e => {
+            if (e.key === "Enter" || e.key === " " || e.key === "Escape") {
+              e.preventDefault()
+              setSelectedImage(null)
+            }
+          }}
         >
           <div className="relative w-full h-full flex flex-col items-center justify-center">
             <button
