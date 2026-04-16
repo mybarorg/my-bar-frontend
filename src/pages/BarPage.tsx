@@ -466,25 +466,27 @@ export default function BarPage() {
           <div className="flex items-center justify-between">
             <h3 className="font-bold text-lg">La Carte</h3>
           </div>
-          <Card
-            className="border-none shadow-sm bg-secondary/20 cursor-pointer hover:bg-secondary/30 transition-colors"
+          <button
+            className="w-full text-left border-none p-0 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 rounded-xl"
             onClick={() => navigate(`/bar/${bar.id}/menu`)}
           >
-            <CardContent className="p-4 flex items-center justify-between">
-              <div className="flex items-center gap-3">
-                <div className="h-10 w-10 rounded-full bg-primary/10 flex items-center justify-center">
-                  <Beer className="h-5 w-5 text-primary" />
+            <Card className="border-none shadow-sm bg-secondary/20 cursor-pointer hover:bg-secondary/30 transition-colors">
+              <CardContent className="p-4 flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                  <div className="h-10 w-10 rounded-full bg-primary/10 flex items-center justify-center">
+                    <Beer className="h-5 w-5 text-primary" />
+                  </div>
+                  <div>
+                    <h4 className="font-semibold">Voir la carte du bar</h4>
+                    <p className="text-sm text-muted-foreground">
+                      Boissons, Cocktails, Snacks...
+                    </p>
+                  </div>
                 </div>
-                <div>
-                  <h4 className="font-semibold">Voir la carte du bar</h4>
-                  <p className="text-sm text-muted-foreground">
-                    Boissons, Cocktails, Snacks...
-                  </p>
-                </div>
-              </div>
-              <ChevronRight className="h-5 w-5 text-muted-foreground" />
-            </CardContent>
-          </Card>
+                <ChevronRight className="h-5 w-5 text-muted-foreground" />
+              </CardContent>
+            </Card>
+          </button>
         </div>
 
         {/* Events - placeholder */}
@@ -517,21 +519,17 @@ export default function BarPage() {
             <h3 className="font-bold text-lg">Galerie</h3>
             <div className="flex gap-3 overflow-x-auto pb-4 -mx-5 px-5 scrollbar-hide">
               {gallery.map((img, idx) => (
-                <img
+                <button
                   key={idx}
-                  src={img}
-                  alt={`Gallery ${idx + 1}`}
-                  role="button"
-                  tabIndex={0}
-                  className="h-32 w-48 object-cover rounded-lg flex-shrink-0 cursor-pointer hover:opacity-90 transition-opacity focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
+                  className="h-32 w-48 overflow-hidden rounded-lg flex-shrink-0 cursor-pointer hover:opacity-90 transition-opacity focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
                   onClick={() => setSelectedImage(img)}
-                  onKeyDown={e => {
-                    if (e.key === "Enter" || e.key === " ") {
-                      e.preventDefault()
-                      setSelectedImage(img)
-                    }
-                  }}
-                />
+                >
+                  <img
+                    src={img}
+                    alt={`Gallery ${idx + 1}`}
+                    className="h-full w-full object-cover"
+                  />
+                </button>
               ))}
             </div>
           </div>
@@ -637,22 +635,15 @@ export default function BarPage() {
 
       {/* Image Modal for Fullscreen View */}
       {selectedImage && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/95 animate-in fade-in duration-200"
-          role="button"
-          tabIndex={0}
-          aria-label="Fermer la vue"
-          onClick={() => setSelectedImage(null)}
-          onKeyDown={e => {
-            if (e.key === "Enter" || e.key === " " || e.key === "Escape") {
-              e.preventDefault()
-              setSelectedImage(null)
-            }
-          }}
-        >
-          <div className="relative w-full h-full flex flex-col items-center justify-center">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/95 animate-in fade-in duration-200">
+          <button
+            className="absolute inset-0 w-full h-full bg-transparent border-none cursor-default"
+            onClick={() => setSelectedImage(null)}
+            aria-label="Fermer la vue"
+          />
+          <div className="relative w-full h-full flex flex-col items-center justify-center pointer-events-none">
             <button
-              className="absolute top-4 right-4 text-white bg-white/10 p-2 rounded-full hover:bg-white/20 z-50 transition-colors backdrop-blur-md"
+              className="absolute top-4 right-4 text-white bg-white/10 p-2 rounded-full hover:bg-white/20 z-50 transition-colors backdrop-blur-md pointer-events-auto"
               onClick={e => {
                 e.stopPropagation()
                 setSelectedImage(null)
@@ -660,30 +651,32 @@ export default function BarPage() {
             >
               <X className="h-6 w-6" />
             </button>
-            <Carousel
-              opts={{
-                align: "center",
-                startIndex: Math.max(0, gallery.indexOf(selectedImage)),
-                loop: gallery.length > 1,
-              }}
-              className="w-full h-full flex items-center"
-              onClick={e => e.stopPropagation()}
-            >
-              <CarouselContent>
-                {gallery.map((img, idx) => (
-                  <CarouselItem
-                    key={idx}
-                    className="flex items-center justify-center h-[100dvh]"
-                  >
-                    <img
-                      src={img}
-                      alt={`Vue détaillée ${idx + 1}`}
-                      className="max-w-full max-h-[85dvh] object-contain"
-                    />
-                  </CarouselItem>
-                ))}
-              </CarouselContent>
-            </Carousel>
+            <div className="w-full h-full flex items-center pointer-events-auto">
+              <Carousel
+                opts={{
+                  align: "center",
+                  startIndex: Math.max(0, gallery.indexOf(selectedImage)),
+                  loop: gallery.length > 1,
+                }}
+                className="w-full h-full flex items-center"
+                onClick={e => e.stopPropagation()}
+              >
+                <CarouselContent>
+                  {gallery.map((img, idx) => (
+                    <CarouselItem
+                      key={idx}
+                      className="flex items-center justify-center h-[100dvh]"
+                    >
+                      <img
+                        src={img}
+                        alt={`Vue détaillée ${idx + 1}`}
+                        className="max-w-full max-h-[85dvh] object-contain"
+                      />
+                    </CarouselItem>
+                  ))}
+                </CarouselContent>
+              </Carousel>
+            </div>
           </div>
         </div>
       )}
