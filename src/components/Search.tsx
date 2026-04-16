@@ -26,6 +26,8 @@ export function Search({
 }: SearchProps) {
   return (
     <div
+      role="button"
+      tabIndex={0}
       className={cn(
         "floating-search",
         "relative w-full max-w-md mx-auto",

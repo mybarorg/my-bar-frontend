@@ -65,6 +65,8 @@ export function MyEventsHorizontalList() {
           return (
             <div
               key={userEvent.id}
+              role="button"
+              tabIndex={0}
               className="min-w-[280px] w-[280px] bg-card rounded-xl p-4 flex items-center gap-4 border shadow-sm hover:shadow-md transition-shadow cursor-pointer snap-center"
               onClick={() => setSelectedTicket(userEvent)}
             >

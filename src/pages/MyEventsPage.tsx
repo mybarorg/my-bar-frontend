@@ -74,6 +74,8 @@ export default function MyEventsPage() {
             return (
               <div
                 key={userEvent.id}
+                role="button"
+                tabIndex={0}
                 className="bg-card rounded-xl p-4 flex items-center gap-4 border shadow-sm hover:shadow-md transition-shadow cursor-pointer"
                 onClick={() => setSelectedTicket(userEvent)}
               >

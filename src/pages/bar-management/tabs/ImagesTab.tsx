@@ -188,6 +188,8 @@ export function ImagesTab({ barId }: ImagesTabProps) {
                   )}
                 >
                   <div
+                    role="button"
+                    tabIndex={0}
                     className="h-16 w-16 shrink-0 rounded-md overflow-hidden bg-muted cursor-pointer hover:opacity-90 active:scale-95 transition-all"
                     onClick={() => setSelectedImage(img)}
                   >

@@ -14,6 +14,8 @@ export function EventCard({ event }: EventCardProps) {
 
   return (
     <div
+      role="button"
+      tabIndex={0}
       className="group cursor-pointer space-y-2"
       onClick={() => navigate(`/events/${event.id}`)}
     >

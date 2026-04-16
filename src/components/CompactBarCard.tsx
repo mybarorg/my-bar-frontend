@@ -20,6 +20,8 @@ export function CompactBarCard({ bar, onClick }: CompactBarCardProps) {
 
   return (
     <div
+      role="button"
+      tabIndex={0}
       className="flex items-center gap-3 p-3 bg-card hover:bg-accent/50 rounded-xl cursor-pointer transition-colors border border-border/40 shadow-sm"
       onClick={handleClick}
     >
