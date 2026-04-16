@@ -664,7 +664,7 @@ export default function BarPage() {
                 <CarouselContent>
                   {gallery.map((img, idx) => (
                     <CarouselItem
-                      key={idx}
+                      key={img}
                       className="flex items-center justify-center h-[100dvh]"
                     >
                       <img
