@@ -8,7 +8,10 @@ interface BarCardProps {
 
 export function BarCard({ bar, onClick }: BarCardProps) {
   return (
-    <div className="group cursor-pointer space-y-2" onClick={onClick}>
+    <button
+      className="group cursor-pointer space-y-2 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 rounded-xl p-1 -m-1 text-left w-full bg-transparent"
+      onClick={onClick}
+    >
       {/* Image Container */}
       <div className="relative aspect-[4/3] overflow-hidden rounded-xl bg-muted">
         {bar.favoritePicture ? (
@@ -55,6 +58,6 @@ export function BarCard({ bar, onClick }: BarCardProps) {
           )}
         </div>
       </div>
-    </div>
+    </button>
   )
 }
