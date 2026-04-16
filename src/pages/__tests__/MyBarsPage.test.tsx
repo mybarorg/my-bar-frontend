@@ -60,9 +60,14 @@ vi.mock("@/components/ui/card", () => ({
     onClick?: () => void
     className?: string
   }) => (
-    <div data-testid="card" className={className} onClick={onClick}>
+    <button
+      type="button"
+      data-testid="card"
+      className={className}
+      onClick={onClick}
+    >
       {children}
-    </div>
+    </button>
   ),
   CardContent: ({ children }: { children: React.ReactNode }) => (
     <div data-testid="card-content">{children}</div>

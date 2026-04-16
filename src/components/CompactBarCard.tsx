@@ -19,8 +19,9 @@ export function CompactBarCard({ bar, onClick }: CompactBarCardProps) {
   }
 
   return (
-    <div
-      className="flex items-center gap-3 p-3 bg-card hover:bg-accent/50 rounded-xl cursor-pointer transition-colors border border-border/40 shadow-sm"
+    <button
+      type="button"
+      className="w-full text-left flex items-center gap-3 p-3 bg-card hover:bg-accent/50 rounded-xl cursor-pointer transition-colors border border-border/40 shadow-sm"
       onClick={handleClick}
     >
       {/* Image */}
@@ -73,6 +74,6 @@ export function CompactBarCard({ bar, onClick }: CompactBarCardProps) {
           )}
         </div>
       </div>
-    </div>
+    </button>
   )
 }

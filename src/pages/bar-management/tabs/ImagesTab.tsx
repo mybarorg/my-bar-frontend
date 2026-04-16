@@ -187,8 +187,9 @@ export function ImagesTab({ barId }: ImagesTabProps) {
                     img.isFavorite && "border-yellow-500/50 bg-yellow-500/5"
                   )}
                 >
-                  <div
-                    className="h-16 w-16 shrink-0 rounded-md overflow-hidden bg-muted cursor-pointer hover:opacity-90 active:scale-95 transition-all"
+                  <button
+                    type="button"
+                    className="h-16 w-16 shrink-0 rounded-md overflow-hidden bg-muted cursor-pointer hover:opacity-90 active:scale-95 transition-all appearance-none p-0"
                     onClick={() => setSelectedImage(img)}
                   >
                     <img
@@ -197,7 +198,7 @@ export function ImagesTab({ barId }: ImagesTabProps) {
                       className="h-full w-full object-cover"
                       loading="lazy"
                     />
-                  </div>
+                  </button>
 
                   <div className="flex-1 min-w-0">
                     <p className="text-sm font-medium truncate">

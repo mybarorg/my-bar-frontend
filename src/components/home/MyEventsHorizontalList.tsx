@@ -63,9 +63,10 @@ export function MyEventsHorizontalList() {
         {events.map(userEvent => {
           const date = new Date(userEvent.event.startDate)
           return (
-            <div
+            <button
+              type="button"
               key={userEvent.id}
-              className="min-w-[280px] w-[280px] bg-card rounded-xl p-4 flex items-center gap-4 border shadow-sm hover:shadow-md transition-shadow cursor-pointer snap-center"
+              className="min-w-[280px] w-[280px] text-left bg-card rounded-xl p-4 flex items-center gap-4 border shadow-sm hover:shadow-md transition-shadow cursor-pointer snap-center"
               onClick={() => setSelectedTicket(userEvent)}
             >
               {/* Date Box */}
@@ -93,7 +94,7 @@ export function MyEventsHorizontalList() {
               <div className="h-10 w-10 rounded-xl shrink-0 border border-primary/20 bg-primary/5 flex items-center justify-center text-primary">
                 <QrCode className="h-5 w-5" />
               </div>
-            </div>
+            </button>
           )
         })}
       </HorizontalList>

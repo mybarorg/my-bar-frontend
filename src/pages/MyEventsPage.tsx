@@ -72,9 +72,10 @@ export default function MyEventsPage() {
           events.map(userEvent => {
             const date = new Date(userEvent.event.startDate)
             return (
-              <div
+              <button
+                type="button"
                 key={userEvent.id}
-                className="bg-card rounded-xl p-4 flex items-center gap-4 border shadow-sm hover:shadow-md transition-shadow cursor-pointer"
+                className="w-full text-left bg-card rounded-xl p-4 flex items-center gap-4 border shadow-sm hover:shadow-md transition-shadow cursor-pointer"
                 onClick={() => setSelectedTicket(userEvent)}
               >
                 {/* Date Box */}
@@ -107,7 +108,7 @@ export default function MyEventsPage() {
                 >
                   <QrCode className="h-6 w-6 text-primary" />
                 </Button>
-              </div>
+              </button>
             )
           })
         )}

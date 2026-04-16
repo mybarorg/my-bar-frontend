@@ -25,10 +25,11 @@ export function Search({
   readOnly = false,
 }: SearchProps) {
   return (
-    <div
+    <button
+      type="button"
       className={cn(
         "floating-search",
-        "relative w-full max-w-md mx-auto",
+        "relative text-left block w-full max-w-md mx-auto",
         className
       )}
       onClick={onClick}
@@ -65,6 +66,6 @@ export function Search({
           <SearchIcon className="h-4 w-4 absolute right-4 top-1/2 transform -translate-y-1/2 text-muted-foreground pointer-events-none" />
         )}
       </div>
-    </div>
+    </button>
   )
 }

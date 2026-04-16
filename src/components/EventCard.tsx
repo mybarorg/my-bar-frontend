@@ -13,8 +13,9 @@ export function EventCard({ event }: EventCardProps) {
   const bar = bars.find(b => b.id === event.barId)
 
   return (
-    <div
-      className="group cursor-pointer space-y-2"
+    <button
+      type="button"
+      className="w-full text-left block group cursor-pointer space-y-2"
       onClick={() => navigate(`/events/${event.id}`)}
     >
       {/* Image Container */}
@@ -63,6 +64,6 @@ export function EventCard({ event }: EventCardProps) {
           </span>
         </div>
       </div>
-    </div>
+    </button>
   )
 }

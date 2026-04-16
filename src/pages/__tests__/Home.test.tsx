@@ -54,9 +54,9 @@ vi.mock("@/components/Search", () => ({
     onClick?: () => void
     placeholder: string
   }) => (
-    <div data-testid="search-component" onClick={onClick}>
+    <button type="button" data-testid="search-component" onClick={onClick}>
       {placeholder}
-    </div>
+    </button>
   ),
 }))
 
