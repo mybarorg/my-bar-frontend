@@ -17,6 +17,7 @@ import {
   Beer,
   Clock,
   Coffee,
+  X,
 } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
@@ -61,6 +62,7 @@ export default function BarPage() {
   const [isLoading, setIsLoading] = useState(true)
   const [isLiked, setIsLiked] = useState(false)
   const [schedules, setSchedules] = useState<ScheduleResDto[]>([])
+  const [selectedImage, setSelectedImage] = useState<string | null>(null)
 
   useEffect(() => {
     const fetchBarData = async () => {
@@ -218,6 +220,22 @@ export default function BarPage() {
     }
   }
 
+  const handleNavigation = () => {
+    if (bar.latitude && bar.longitude) {
+      window.open(
+        `https://www.google.com/maps/dir/?api=1&destination=${bar.latitude},${bar.longitude}`,
+        "_blank"
+      )
+    } else if (bar.address) {
+      window.open(
+        `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(bar.address)}`,
+        "_blank"
+      )
+    } else {
+      toast.error("L'adresse du bar n'est pas disponible")
+    }
+  }
+
   const bgImage = bar.favoritePicture
   const isOpen = bar.is_open
   const todayIndex = new Date().getDay() // 0=Sun, 1=Mon...
@@ -226,7 +244,7 @@ export default function BarPage() {
   const tags = bar?.favorites
 
   const actions = [
-    { icon: Navigation, label: "S'y rendre", onClick: () => {} },
+    { icon: Navigation, label: "S'y rendre", onClick: handleNavigation },
     {
       icon: Globe,
       label: "Carte",
@@ -503,7 +521,8 @@ export default function BarPage() {
                   key={idx}
                   src={img}
                   alt={`Gallery ${idx + 1}`}
-                  className="h-32 w-48 object-cover rounded-lg flex-shrink-0"
+                  className="h-32 w-48 object-cover rounded-lg flex-shrink-0 cursor-pointer hover:opacity-90 transition-opacity"
+                  onClick={() => setSelectedImage(img)}
                 />
               ))}
             </div>
@@ -607,6 +626,50 @@ export default function BarPage() {
           </div>
         </div>
       </div>
+
+      {/* Image Modal for Fullscreen View */}
+      {selectedImage && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/95 animate-in fade-in duration-200"
+          onClick={() => setSelectedImage(null)}
+        >
+          <div className="relative w-full h-full flex flex-col items-center justify-center">
+            <button
+              className="absolute top-4 right-4 text-white bg-white/10 p-2 rounded-full hover:bg-white/20 z-50 transition-colors backdrop-blur-md"
+              onClick={e => {
+                e.stopPropagation()
+                setSelectedImage(null)
+              }}
+            >
+              <X className="h-6 w-6" />
+            </button>
+            <Carousel
+              opts={{
+                align: "center",
+                startIndex: Math.max(0, gallery.indexOf(selectedImage)),
+                loop: gallery.length > 1,
+              }}
+              className="w-full h-full flex items-center"
+              onClick={e => e.stopPropagation()}
+            >
+              <CarouselContent>
+                {gallery.map((img, idx) => (
+                  <CarouselItem
+                    key={idx}
+                    className="flex items-center justify-center h-[100dvh]"
+                  >
+                    <img
+                      src={img}
+                      alt={`Vue détaillée ${idx + 1}`}
+                      className="max-w-full max-h-[85dvh] object-contain"
+                    />
+                  </CarouselItem>
+                ))}
+              </CarouselContent>
+            </Carousel>
+          </div>
+        </div>
+      )}
     </div>
   )
 }
