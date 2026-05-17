@@ -28,10 +28,10 @@ ENV PATH=$JAVA_HOME/bin:$PATH
 # ----------------------------------------------------------
 ENV NVM_DIR=/root/.nvm
 RUN curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.3/install.sh | bash && \
-    bash -c ". $NVM_DIR/nvm.sh && nvm install v20 && nvm alias default v20 && nvm use default" && \
-    ln -sf /root/.nvm/versions/node/v20*/bin/node /usr/local/bin/node && \
-    ln -sf /root/.nvm/versions/node/v20*/bin/npm /usr/local/bin/npm && \
-    ln -sf /root/.nvm/versions/node/v20*/bin/npx /usr/local/bin/npx
+    bash -c ". $NVM_DIR/nvm.sh && nvm install 22 && nvm alias default 22 && nvm use default" && \
+    ln -sf /root/.nvm/versions/node/v22*/bin/node /usr/local/bin/node && \
+    ln -sf /root/.nvm/versions/node/v22*/bin/npm /usr/local/bin/npm && \
+    ln -sf /root/.nvm/versions/node/v22*/bin/npx /usr/local/bin/npx
 
 # ----------------------------------------------------------
 # 🟢 Installation du SDK Android (cmdline-tools)
