@@ -9,34 +9,20 @@ jobs:
   deploy:
     if: github.event.pull_request.merged == true && contains(github.event.pull_request.title, 'deploy_mobile')
     runs-on: ubuntu-latest
+    
+    # Configuration du conteneur de build avec ton image Artifact Registry
+    container:
+      image: europe-west1-docker.pkg.dev/mybar-472412/my-bar-mobile:latest
+      credentials:
+        username: _json_key
+        password: ${{ secrets.GCP_SA_KEY }}
 
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
 
-      - name: Set up JDK 17
-        uses: actions/setup-java@v4
-        with:
-          java-version: '17'
-          distribution: 'temurin'
-
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.x'
-
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: 20
-          cache: 'npm'
-
-      - name: Set up Ruby
-        uses: ruby/setup-ruby@v1
-        with:
-          ruby-version: '3.3'
-          bundler-cache: true
-          working-directory: android
+      # Toutes les étapes d'installation de Java, Node, Python, Ruby ont été supprimées
+      # car tout est déjà pré-configuré et installé dans ton image de conteneur.
 
       - name: Install dependencies
         run: npm ci
@@ -47,22 +33,34 @@ jobs:
         run: |
           echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > android/app/release.keystore
 
-      - name: Create Google Play Credentials
-        env:
-          GOOGLE_PLAY_JSON_KEY: ${{ secrets.GOOGLE_PLAY_JSON_KEY }}
-        run: |
-          echo "$GOOGLE_PLAY_JSON_KEY" > play-store-credentials.json
-
       - name: Build and Sync Capacitor
+        env:
+          VITE_API_URL: ${{ vars.VITE_API_URL }}
+          VITE_GOOGLE_CLIENT_ID: ${{ secrets.VITE_GOOGLE_CLIENT_ID }}
+          VITE_GOOGLE_MAPS_API_KEY: ${{ secrets.VITE_GOOGLE_MAPS_API_KEY }}
         run: |
           npm run build
           npx cap sync android
 
-      - name: Fastlane Deploy
-        working-directory: android
+      - name: Fastlane Build APK
         env:
           ANDROID_KEYSTORE_FILE: release.keystore
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
-        run: bundle exec fastlane deploy
+          VERSION_CODE: ${{ github.run_number }}
+        run: fastlane build_apk
+
+      # Authentification pour l'accès aux services Google Cloud (dont Cloud Storage)
+      - name: Auth to GCP
+        uses: google-github-actions/auth@13214878a0d0d82626e25539d09ed03f0b0bf5d2 # v2.1.5
+        with:
+          credentials_json: ${{ secrets.GCP_SA_KEY }}
+
+      # Téléversement de l'APK de dev généré vers ton Bucket Google Cloud Storage
+      - name: Upload APK to GCS
+        uses: google-github-actions/upload-cloud-storage@87455d374465fe65842c66825a073f4e3c544b8a # v2.2.2
+        with:
+          path: android/app/build/outputs/apk/dev/release/app-dev-release.apk
+          destination: ${{ vars.GCP_APK_BUCKET }}
+          parent: false
