@@ -36,40 +36,46 @@
   --sidebar-accent-foreground: oklch(0.205 0 0);
   --sidebar-border: oklch(0.922 0 0);
   --sidebar-ring: oklch(0.708 0 0);
+  /* Alias sémantiques pour les classes flottantes */
+  --text-primary: oklch(0.145 0 0);
+  --text-muted: oklch(0.556 0 0);
 }
 
 .dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
+  --background: oklch(0.13 0.008 260);
+  --foreground: oklch(0.97 0.004 260);
+  --card: oklch(0.18 0.008 260);
+  --card-foreground: oklch(0.97 0.004 260);
+  --popover: oklch(0.18 0.008 260);
+  --popover-foreground: oklch(0.97 0.004 260);
+  --primary: oklch(0.92 0.004 260);
+  --primary-foreground: oklch(0.18 0.008 260);
+  --secondary: oklch(0.24 0.008 260);
+  --secondary-foreground: oklch(0.97 0.004 260);
+  --muted: oklch(0.24 0.008 260);
+  --muted-foreground: oklch(0.65 0.006 260);
+  --accent: oklch(0.28 0.01 260);
+  --accent-foreground: oklch(0.97 0.004 260);
+  --destructive: oklch(0.65 0.2 22.216);
   --border: oklch(1 0 0 / 10%);
   --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-  --chart-1: oklch(0.488 0.243 264.376);
-  --chart-2: oklch(0.696 0.17 162.48);
+  --ring: oklch(0.5 0.006 260);
+  --chart-1: oklch(0.55 0.22 264.376);
+  --chart-2: oklch(0.68 0.17 162.48);
   --chart-3: oklch(0.769 0.188 70.08);
   --chart-4: oklch(0.627 0.265 303.9);
   --chart-5: oklch(0.645 0.246 16.439);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
+  --sidebar: oklch(0.18 0.008 260);
+  --sidebar-foreground: oklch(0.97 0.004 260);
+  --sidebar-primary: oklch(0.55 0.22 264.376);
+  --sidebar-primary-foreground: oklch(0.97 0.004 260);
+  --sidebar-accent: oklch(0.24 0.008 260);
+  --sidebar-accent-foreground: oklch(0.97 0.004 260);
   --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
+  --sidebar-ring: oklch(0.5 0.006 260);
+  /* Alias sémantiques pour les classes flottantes */
+  --text-primary: oklch(0.97 0.004 260);
+  --text-muted: oklch(0.65 0.006 260);
 }
 
 @theme inline {
@@ -211,13 +217,16 @@
   bottom: 20px !important;
   left: 50% !important;
   transform: translateX(-50%) !important;
-  background: white;
-  border: 1px solid rgba(0, 0, 0, 0.1);
+  background: var(--card);
+  border: 1px solid var(--border);
   border-radius: 20px;
   box-shadow:
     0 8px 32px rgba(0, 0, 0, 0.1),
     0 2px 8px rgba(0, 0, 0, 0.05);
-  transition: box-shadow 0.3s ease;
+  transition:
+    box-shadow 0.3s ease,
+    background 0.3s ease,
+    border-color 0.3s ease;
   width: 70%;
   max-width: 500px;
   min-width: 280px;
@@ -231,28 +240,23 @@
 }
 
 .floating-nav:hover {
-  transform: translateX(-50%) translateY(-2px);
+  transform: translateX(-50%) translateY(-2px) !important;
   box-shadow:
     0 12px 40px rgba(0, 0, 0, 0.15),
     0 4px 12px rgba(0, 0, 0, 0.1),
-    inset 0 1px 0 rgba(255, 255, 255, 0.2);
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
 }
 
-/* Dark mode floating nav - toujours blanc */
-@media (prefers-color-scheme: dark) {
-  .floating-nav {
-    background: white;
-    border: 1px solid rgba(0, 0, 0, 0.1);
-    box-shadow:
-      0 8px 32px rgba(0, 0, 0, 0.2),
-      0 2px 8px rgba(0, 0, 0, 0.1);
-  }
+.dark .floating-nav {
+  box-shadow:
+    0 8px 32px rgba(0, 0, 0, 0.4),
+    0 2px 8px rgba(0, 0, 0, 0.25);
+}
 
-  .floating-nav:hover {
-    box-shadow:
-      0 12px 40px rgba(0, 0, 0, 0.25),
-      0 4px 12px rgba(0, 0, 0, 0.15);
-  }
+.dark .floating-nav:hover {
+  box-shadow:
+    0 12px 40px rgba(0, 0, 0, 0.5),
+    0 4px 12px rgba(0, 0, 0, 0.3);
 }
 
 /* Floating nav button animations */
@@ -268,7 +272,7 @@
   left: 50%;
   width: 0;
   height: 0;
-  background: rgba(var(--primary-rgb), 0.1);
+  background: color-mix(in srgb, var(--primary) 12%, transparent);
   border-radius: 50%;
   transform: translate(-50%, -50%);
   transition:
@@ -283,34 +287,37 @@
   height: 60px;
 }
 
-/* Prevent layout shift - removed duplicate rules */
-
 /* Mobile-specific styles for bottom navigation */
 @media (max-width: 768px) {
   .floating-nav {
-    position: fixed;
-    bottom: 16px;
-    left: 5%;
-    right: 5%;
-    transform: none;
+    bottom: 16px !important;
+    left: 50% !important;
+    right: auto;
+    transform: translateX(-50%) !important;
     width: 90%;
     min-width: 280px;
     max-width: none;
+  }
+
+  .floating-nav:hover {
+    transform: translateX(-50%) translateY(-2px) !important;
   }
 }
 
 /* Floating Search Styles */
 .floating-search {
-  background: rgba(255, 255, 255, 0.1);
+  background: color-mix(in srgb, var(--card) 85%, transparent);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  border: 1px solid var(--border);
   border-radius: 20px;
   box-shadow:
     0 8px 32px rgba(0, 0, 0, 0.1),
     0 2px 8px rgba(0, 0, 0, 0.05),
     inset 0 1px 0 rgba(255, 255, 255, 0.1);
-  transition: box-shadow 0.3s ease;
+  transition:
+    box-shadow 0.3s ease,
+    background 0.3s ease;
   will-change: transform, opacity;
 }
 
@@ -319,7 +326,7 @@
   box-shadow:
     0 12px 40px rgba(0, 0, 0, 0.15),
     0 4px 12px rgba(0, 0, 0, 0.1),
-    inset 0 1px 0 rgba(255, 255, 255, 0.2);
+    inset 0 1px 0 rgba(255, 255, 255, 0.15);
 }
 
 .floating-search:focus-within {
@@ -327,35 +334,32 @@
   box-shadow:
     0 12px 40px rgba(0, 0, 0, 0.15),
     0 4px 12px rgba(0, 0, 0, 0.1),
-    inset 0 1px 0 rgba(255, 255, 255, 0.2);
+    inset 0 1px 0 rgba(255, 255, 255, 0.15);
 }
 
-/* Dark mode floating search */
-@media (prefers-color-scheme: dark) {
-  .floating-search {
-    background: rgba(0, 0, 0, 0.3);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    box-shadow:
-      0 8px 32px rgba(0, 0, 0, 0.3),
-      0 2px 8px rgba(0, 0, 0, 0.2),
-      inset 0 1px 0 rgba(255, 255, 255, 0.05);
-  }
+.dark .floating-search {
+  background: color-mix(in srgb, var(--card) 80%, transparent);
+  border: 1px solid oklch(1 0 0 / 12%);
+  box-shadow:
+    0 8px 32px rgba(0, 0, 0, 0.35),
+    0 2px 8px rgba(0, 0, 0, 0.2),
+    inset 0 1px 0 rgba(255, 255, 255, 0.04);
+}
 
-  .floating-search:hover,
-  .floating-search:focus-within {
-    box-shadow:
-      0 12px 40px rgba(0, 0, 0, 0.4),
-      0 4px 12px rgba(0, 0, 0, 0.3),
-      inset 0 1px 0 rgba(255, 255, 255, 0.1);
-  }
+.dark .floating-search:hover,
+.dark .floating-search:focus-within {
+  box-shadow:
+    0 12px 40px rgba(0, 0, 0, 0.45),
+    0 4px 12px rgba(0, 0, 0, 0.3),
+    inset 0 1px 0 rgba(255, 255, 255, 0.07);
 }
 
 /* Floating Search Button Styles */
 .floating-search-button {
-  background: rgba(255, 255, 255, 0.1);
+  background: color-mix(in srgb, var(--card) 85%, transparent);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  border: 1px solid var(--border);
   box-shadow:
     0 8px 32px rgba(0, 0, 0, 0.1),
     0 2px 8px rgba(0, 0, 0, 0.05),
@@ -369,67 +373,60 @@
   box-shadow:
     0 12px 40px rgba(0, 0, 0, 0.15),
     0 4px 12px rgba(0, 0, 0, 0.1),
-    inset 0 1px 0 rgba(255, 255, 255, 0.2);
+    inset 0 1px 0 rgba(255, 255, 255, 0.15);
 }
 
 .floating-search-button:active {
   transform: translateY(0);
 }
 
-/* Dark mode floating search button */
-@media (prefers-color-scheme: dark) {
-  .floating-search-button {
-    background: rgba(0, 0, 0, 0.3);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    box-shadow:
-      0 8px 32px rgba(0, 0, 0, 0.3),
-      0 2px 8px rgba(0, 0, 0, 0.2),
-      inset 0 1px 0 rgba(255, 255, 255, 0.05);
-  }
+.dark .floating-search-button {
+  background: color-mix(in srgb, var(--card) 80%, transparent);
+  border: 1px solid oklch(1 0 0 / 12%);
+  box-shadow:
+    0 8px 32px rgba(0, 0, 0, 0.35),
+    0 2px 8px rgba(0, 0, 0, 0.2),
+    inset 0 1px 0 rgba(255, 255, 255, 0.04);
+}
 
-  .floating-search-button:hover {
-    box-shadow:
-      0 12px 40px rgba(0, 0, 0, 0.4),
-      0 4px 12px rgba(0, 0, 0, 0.3),
-      inset 0 1px 0 rgba(255, 255, 255, 0.1);
-  }
+.dark .floating-search-button:hover {
+  box-shadow:
+    0 12px 40px rgba(0, 0, 0, 0.45),
+    0 4px 12px rgba(0, 0, 0, 0.3),
+    inset 0 1px 0 rgba(255, 255, 255, 0.07);
 }
 
 /* Floating Filter Button Styles */
 .floating-filter-button {
-  background: rgba(255, 255, 255, 0.1);
+  background: color-mix(in srgb, var(--card) 80%, transparent);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
   border-radius: 12px;
-  border: 1px solid rgba(128, 128, 128, 0.3);
+  border: 1px solid var(--border);
   transition: all 0.3s ease;
   will-change: transform, opacity;
 }
 
 .floating-filter-button:hover {
   transform: translateY(-1px);
-  border: 1px solid rgba(128, 128, 128, 0.3);
+  border: 1px solid color-mix(in srgb, var(--border) 150%, transparent);
 }
 
-/* Dark mode floating filter button */
-@media (prefers-color-scheme: dark) {
-  .floating-filter-button {
-    background: rgba(0, 0, 0, 0.3);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    border: 1px solid rgba(128, 128, 128, 0.3);
-  }
+.dark .floating-filter-button {
+  background: color-mix(in srgb, var(--card) 75%, transparent);
+  border: 1px solid oklch(1 0 0 / 14%);
+}
 
-  .floating-filter-button:hover {
-    border: 1px solid rgba(128, 128, 128, 0.3);
-  }
+.dark .floating-filter-button:hover {
+  border: 1px solid oklch(1 0 0 / 22%);
 }
 
 /* Floating Card Styles */
 .floating-card {
-  background: rgba(255, 255, 255, 0.1);
+  background: color-mix(in srgb, var(--card) 90%, transparent);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  border: 1px solid var(--border);
   border-radius: 16px;
   box-shadow:
     0 8px 32px rgba(0, 0, 0, 0.1),
@@ -445,61 +442,55 @@
   box-shadow:
     0 12px 40px rgba(0, 0, 0, 0.15),
     0 4px 12px rgba(0, 0, 0, 0.1),
-    inset 0 1px 0 rgba(255, 255, 255, 0.2);
+    inset 0 1px 0 rgba(255, 255, 255, 0.15);
 }
 
-/* Dark mode floating card */
-@media (prefers-color-scheme: dark) {
-  .floating-card {
-    background: rgba(0, 0, 0, 0.3);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    box-shadow:
-      0 8px 32px rgba(0, 0, 0, 0.3),
-      0 2px 8px rgba(0, 0, 0, 0.2),
-      inset 0 1px 0 rgba(255, 255, 255, 0.05);
-  }
+.dark .floating-card {
+  background: color-mix(in srgb, var(--card) 85%, transparent);
+  border: 1px solid oklch(1 0 0 / 10%);
+  box-shadow:
+    0 8px 32px rgba(0, 0, 0, 0.35),
+    0 2px 8px rgba(0, 0, 0, 0.2),
+    inset 0 1px 0 rgba(255, 255, 255, 0.04);
+}
 
-  .floating-card:hover {
-    box-shadow:
-      0 12px 40px rgba(0, 0, 0, 0.4),
-      0 4px 12px rgba(0, 0, 0, 0.3),
-      inset 0 1px 0 rgba(255, 255, 255, 0.1);
-  }
+.dark .floating-card:hover {
+  box-shadow:
+    0 12px 40px rgba(0, 0, 0, 0.45),
+    0 4px 12px rgba(0, 0, 0, 0.3),
+    inset 0 1px 0 rgba(255, 255, 255, 0.07);
 }
 
 /* Floating Suggestion Button Styles */
 .floating-suggestion-button {
-  background: rgba(255, 255, 255, 0.1);
+  background: color-mix(in srgb, var(--secondary) 60%, transparent);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
-  border: 1px solid rgba(255, 255, 255, 0.2);
   border-radius: 12px;
-  border: 1px solid rgba(128, 128, 128, 0.3);
+  border: 1px solid var(--border);
   transition: all 0.3s ease;
   will-change: transform, opacity;
   padding: 8px 16px;
   font-size: 0.875rem;
   font-weight: 500;
-  color: var(--text-muted);
+  color: var(--muted-foreground);
 }
 
 .floating-suggestion-button:hover {
   transform: translateY(-1px);
-  color: var(--text-primary);
-  border: 1px solid rgba(128, 128, 128, 0.3);
+  color: var(--foreground);
+  background: color-mix(in srgb, var(--accent) 80%, transparent);
+  border: 1px solid color-mix(in srgb, var(--border) 160%, transparent);
 }
 
-/* Dark mode floating suggestion button */
-@media (prefers-color-scheme: dark) {
-  .floating-suggestion-button {
-    background: rgba(0, 0, 0, 0.3);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    border: 1px solid rgba(128, 128, 128, 0.3);
-  }
+.dark .floating-suggestion-button {
+  background: color-mix(in srgb, var(--secondary) 55%, transparent);
+  border: 1px solid oklch(1 0 0 / 12%);
+}
 
-  .floating-suggestion-button:hover {
-    border: 1px solid rgba(128, 128, 128, 0.3);
-  }
+.dark .floating-suggestion-button:hover {
+  background: color-mix(in srgb, var(--accent) 70%, transparent);
+  border: 1px solid oklch(1 0 0 / 20%);
 }
 
 /* Hide scrollbar utility */
