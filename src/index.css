@@ -135,19 +135,11 @@
       "Droid Sans",
       "Helvetica Neue",
       sans-serif;
-    overflow-x: hidden; /* Empêche le scroll horizontal */
-    /* Fix pour le scroll sur mobile Chrome */
-    -webkit-overflow-scrolling: touch;
-    touch-action: pan-y;
-    overscroll-behavior: contain;
+    overflow-x: hidden;
   }
 
   html {
-    overflow-x: hidden; /* Empêche le scroll horizontal au niveau du document */
-    /* Fix pour le scroll sur mobile Chrome */
-    -webkit-overflow-scrolling: touch;
-    touch-action: pan-y;
-    overscroll-behavior: contain;
+    overflow-x: hidden;
   }
 
   /* Safe area support for mobile devices - Removed global padding to allow full screen apps
@@ -161,11 +153,7 @@
   /* Ensure the app container respects safe areas */
   #root {
     min-height: 100vh;
-    min-height: 100dvh; /* Dynamic viewport height for mobile */
-    /* Fix pour le scroll sur mobile Chrome */
-    -webkit-overflow-scrolling: touch;
-    touch-action: pan-y;
-    overscroll-behavior: contain;
+    min-height: 100dvh;
   }
 }
 
@@ -173,7 +161,7 @@
   background: transparent;
 } */
 
-/* Fix pour le scroll sur mobile Chrome */
+/* Scroll tactile : uniquement sur petits écrans — évite les blocages de molette sur PC */
 @media (max-width: 768px) {
   html,
   body {
@@ -192,13 +180,26 @@
     overscroll-behavior: contain;
   }
 
-  /* Fix pour les conteneurs de scroll */
   .overflow-auto,
   .overflow-y-auto,
   .overflow-scroll {
     -webkit-overflow-scrolling: touch;
     touch-action: pan-y;
     overscroll-behavior: contain;
+  }
+}
+
+@media (min-width: 769px) {
+  html,
+  body {
+    overflow-y: auto;
+    overscroll-behavior: auto;
+    touch-action: auto;
+  }
+
+  #root {
+    touch-action: auto;
+    overscroll-behavior: auto;
   }
 }
 

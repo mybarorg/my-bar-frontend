@@ -29,6 +29,10 @@ vi.mock("@/hooks/useGeolocation", () => ({
   }),
 }))
 
+vi.mock("@/hooks/useMediaQuery", () => ({
+  useMediaQuery: () => false,
+}))
+
 // Mock de Capacitor Preferences
 vi.mock("@capacitor/preferences", () => ({
   Preferences: {

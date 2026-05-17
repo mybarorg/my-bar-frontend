@@ -11,6 +11,9 @@ interface EventsHorizontalListProps {
   isSoon: boolean
   onViewAll?: () => void
   search?: string
+  /** Données fournies par le parent — désactive le fetch interne */
+  events?: EventResDto[]
+  loading?: boolean
 }
 
 export function EventsHorizontalList({
@@ -19,13 +22,21 @@ export function EventsHorizontalList({
   isSoon,
   onViewAll,
   search,
+  events: eventsFromParent,
+  loading: loadingFromParent,
 }: EventsHorizontalListProps) {
   const { getCurrentPosition } = useGeolocation()
+  const controlled = eventsFromParent !== undefined
+
   const [events, setEvents] = useState<EventResDto[]>([])
-  const [loading, setLoading] = useState(true)
+  const [loading, setLoading] = useState(!controlled)
   const [locationDenied, setLocationDenied] = useState(false)
 
   useEffect(() => {
+    if (controlled) return
+
+    let cancelled = false
+
     const fetchEvents = async () => {
       try {
         let userPositionLat: number | undefined
@@ -34,8 +45,10 @@ export function EventsHorizontalList({
         if (isNearToMe) {
           const position = await getCurrentPosition()
           if (!position) {
-            setLocationDenied(true)
-            setLoading(false)
+            if (!cancelled) {
+              setLocationDenied(true)
+              setLoading(false)
+            }
             return
           }
           userPositionLat = position.latitude
@@ -52,53 +65,66 @@ export function EventsHorizontalList({
           search: search?.trim() ? search.trim() : undefined,
         })
 
-        // Backend returns { data: EventResDto[], pagination: ... }
         const paginated = response as unknown as { data: EventResDto[] }
-        setEvents(paginated.data ?? [])
+        if (!cancelled) setEvents(paginated.data ?? [])
       } catch (error) {
         console.error("Failed to fetch events:", error)
+        if (!cancelled) setEvents([])
       } finally {
-        setLoading(false)
+        if (!cancelled) setLoading(false)
       }
     }
 
-    fetchEvents()
-  }, [isNearToMe, isSoon, getCurrentPosition, search])
+    void fetchEvents()
 
-  if (locationDenied) return null
+    return () => {
+      cancelled = true
+    }
+  }, [controlled, isNearToMe, isSoon, getCurrentPosition, search])
 
-  if (loading) {
+  const displayEvents = controlled ? eventsFromParent : events
+  const displayLoading = controlled ? (loadingFromParent ?? false) : loading
+
+  if (!controlled && locationDenied) return null
+
+  if (displayLoading) {
     return (
-      <HorizontalList title={title} onViewAll={onViewAll}>
-        {[1, 2, 3].map(i => (
-          <div
-            key={i}
-            className="min-w-[260px] w-[260px] h-[200px] bg-muted/20 animate-pulse rounded-xl"
-          />
-        ))}
-      </HorizontalList>
+      <div data-testid="events-horizontal-list">
+        <HorizontalList title={title} onViewAll={onViewAll}>
+          {[1, 2, 3].map(i => (
+            <div
+              key={i}
+              className="min-w-[260px] w-[260px] h-[200px] bg-muted/20 animate-pulse rounded-xl"
+            />
+          ))}
+        </HorizontalList>
+      </div>
     )
   }
 
-  if (!events.length) {
+  if (!displayEvents.length) {
     if (!search?.trim()) return null
 
     return (
-      <HorizontalList title={title} onViewAll={onViewAll}>
-        <div className="min-w-full py-6 text-sm text-muted-foreground">
-          Aucun événement trouvé pour "{search.trim()}".
-        </div>
-      </HorizontalList>
+      <div data-testid="events-horizontal-list">
+        <HorizontalList title={title} onViewAll={onViewAll}>
+          <div className="min-w-full py-6 text-sm text-muted-foreground">
+            Aucun événement trouvé pour "{search.trim()}".
+          </div>
+        </HorizontalList>
+      </div>
     )
   }
 
   return (
-    <HorizontalList title={title} onViewAll={onViewAll}>
-      {events.map(event => (
-        <div key={event.id} className="snap-center">
-          <EventApiCard event={event} />
-        </div>
-      ))}
-    </HorizontalList>
+    <div data-testid="events-horizontal-list">
+      <HorizontalList title={title} onViewAll={onViewAll}>
+        {displayEvents.map(event => (
+          <div key={event.id} className="snap-center">
+            <EventApiCard event={event} />
+          </div>
+        ))}
+      </HorizontalList>
+    </div>
   )
 }

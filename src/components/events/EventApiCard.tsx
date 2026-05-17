@@ -3,13 +3,15 @@ import { Card, CardContent } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Calendar, MapPin, Users } from "lucide-react"
 import { useNavigate } from "react-router-dom"
+import { cn } from "@/lib/utils"
 
 interface EventApiCardProps {
   event: EventResDto
   onClick?: () => void
+  className?: string
 }
 
-export function EventApiCard({ event, onClick }: EventApiCardProps) {
+export function EventApiCard({ event, onClick, className }: EventApiCardProps) {
   const navigate = useNavigate()
 
   const handleClick = () => {
@@ -52,7 +54,10 @@ export function EventApiCard({ event, onClick }: EventApiCardProps) {
 
   return (
     <Card
-      className="min-w-[240px] w-[240px] snap-center overflow-hidden hover:shadow-md transition-all duration-300 cursor-pointer border-primary/10"
+      className={cn(
+        "min-w-[240px] w-[240px] snap-center overflow-hidden hover:shadow-md transition-all duration-300 cursor-pointer border-primary/10",
+        className
+      )}
       onClick={handleClick}
     >
       <CardContent className="p-3 space-y-2">

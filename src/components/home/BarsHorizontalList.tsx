@@ -11,20 +11,32 @@ interface BarsHorizontalListProps {
   title: string
   isNearToMe?: boolean
   liked?: boolean
+  /** Pour le fetch automatique : recommandations */
+  recommended?: boolean
   user?: UserResDto
+  /** Données fournies par le parent — désactive le fetch interne */
+  bars?: BarResDto[]
+  loading?: boolean
 }
 
 export function BarsHorizontalList({
   title,
   isNearToMe = false,
   liked = false,
+  recommended: recommendedProp,
   user,
+  bars: barsFromParent,
+  loading: loadingFromParent,
 }: BarsHorizontalListProps) {
   const navigate = useNavigate()
   const { getCurrentPosition } = useGeolocation()
+  const controlled = barsFromParent !== undefined
+
   const [bars, setBars] = useState<BarResDto[]>([])
-  const [loading, setLoading] = useState(true)
+  const [loading, setLoading] = useState(!controlled)
   const [locationDenied, setLocationDenied] = useState(false)
+
+  const recommended = recommendedProp ?? title === "Recommandés pour vous"
 
   const handleViewAll = () => {
     if (isNearToMe) {
@@ -32,8 +44,7 @@ export function BarsHorizontalList({
     } else {
       const searchParams = new URLSearchParams()
       if (liked) searchParams.set("liked", "true")
-      if (title === "Recommandés pour vous")
-        searchParams.set("recommended", "true")
+      if (recommended) searchParams.set("recommended", "true")
 
       const query = searchParams.toString()
       navigate(query ? `/bars?${query}` : "/bars")
@@ -41,6 +52,10 @@ export function BarsHorizontalList({
   }
 
   useEffect(() => {
+    if (controlled) return
+
+    let cancelled = false
+
     const fetchBars = async () => {
       try {
         let userPositionLat: number | undefined
@@ -49,8 +64,10 @@ export function BarsHorizontalList({
         if (isNearToMe) {
           const position = await getCurrentPosition()
           if (!position) {
-            setLocationDenied(true)
-            setLoading(false)
+            if (!cancelled) {
+              setLocationDenied(true)
+              setLoading(false)
+            }
             return
           }
           userPositionLat = position.latitude
@@ -61,7 +78,7 @@ export function BarsHorizontalList({
           page: 1,
           limit: 10,
           isNearToMe,
-          recommended: false,
+          recommended,
           liked,
           ...(liked && {
             userId: user?.id,
@@ -70,46 +87,54 @@ export function BarsHorizontalList({
           userPositionLong,
         })
 
-        // Adapter to match frontend Bar type
-        // Backend response.data is technically Array<Record<string, any>> in generated types
-        // We cast to unknown then to BarResDto[] to be safe and avoid lint errors
         const dtoList = response.data as unknown as BarResDto[]
-
-        setBars(dtoList)
+        if (!cancelled) setBars(dtoList)
       } catch (error) {
         console.error("Failed to fetch bars:", error)
+        if (!cancelled) setBars([])
       } finally {
-        setLoading(false)
+        if (!cancelled) setLoading(false)
       }
     }
 
-    fetchBars()
-  }, [isNearToMe, getCurrentPosition])
+    void fetchBars()
 
-  if (locationDenied) return null
+    return () => {
+      cancelled = true
+    }
+  }, [controlled, isNearToMe, liked, recommended, user?.id, getCurrentPosition])
 
-  if (loading) {
+  const displayBars = controlled ? barsFromParent : bars
+  const displayLoading = controlled ? (loadingFromParent ?? false) : loading
+
+  if (!controlled && locationDenied) return null
+
+  if (displayLoading) {
     return (
-      <HorizontalList title={title} onViewAll={handleViewAll}>
-        {[1, 2, 3].map(i => (
-          <div
-            key={i}
-            className="min-w-[280px] w-[280px] h-[300px] bg-muted/20 animate-pulse rounded-xl"
-          />
-        ))}
-      </HorizontalList>
+      <div data-testid="bars-horizontal-list">
+        <HorizontalList title={title} onViewAll={handleViewAll}>
+          {[1, 2, 3].map(i => (
+            <div
+              key={i}
+              className="min-w-[280px] w-[280px] h-[300px] bg-muted/20 animate-pulse rounded-xl"
+            />
+          ))}
+        </HorizontalList>
+      </div>
     )
   }
 
-  if (!bars.length) return null
+  if (!displayBars.length) return null
 
   return (
-    <HorizontalList title={title} onViewAll={handleViewAll}>
-      {bars.map(bar => (
-        <div key={bar.id} className="min-w-[280px] w-[280px] snap-center">
-          <BarCard bar={bar} onClick={() => navigate(`/bar/${bar.id}`)} />
-        </div>
-      ))}
-    </HorizontalList>
+    <div data-testid="bars-horizontal-list">
+      <HorizontalList title={title} onViewAll={handleViewAll}>
+        {displayBars.map(bar => (
+          <div key={bar.id} className="min-w-[280px] w-[280px] snap-center">
+            <BarCard bar={bar} onClick={() => navigate(`/bar/${bar.id}`)} />
+          </div>
+        ))}
+      </HorizontalList>
+    </div>
   )
 }
