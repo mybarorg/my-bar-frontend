@@ -21,8 +21,14 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
-      # Toutes les étapes d'installation de Java, Node, Python, Ruby ont été supprimées
-      # car tout est déjà pré-configuré et installé dans ton image de conteneur.
+      # Capacitor CLI 8 exige Node >= 22. Cette étape garantit la bonne version même si
+      # l'image build-mobile Docker n'a pas encore été reconstruite avec Node 22.
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      # Java, Ruby, SDK Android Fastlane viennent de l’image ; Node est forcé ci-dessus.
 
       - name: Install dependencies
         run: npm ci
