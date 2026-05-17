@@ -10,7 +10,7 @@ jobs:
     if: github.event.pull_request.merged == true && contains(github.event.pull_request.title, 'deploy_mobile')
     runs-on: ubuntu-latest
     environment: dev
-    
+    # test
     # Configuration du conteneur de build avec ton image Artifact Registry
     container:
       image: europe-west1-docker.pkg.dev/mybar-472412/my-bar-mobile:latest
