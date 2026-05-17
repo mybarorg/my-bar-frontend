@@ -1,6 +1,11 @@
 default_platform(:android)
 
 platform :android do
+  desc "Build APK for development"
+  lane :build_apk do
+    gradle(task: "assembleDevRelease", project_dir: "android")
+  end
+
   desc "Deploy a new version to the Google Play for preprod"
   lane :deploy do
     gradle(task: "bundleDevRelease", project_dir: "android")
