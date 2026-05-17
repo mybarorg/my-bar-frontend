@@ -12,7 +12,7 @@ jobs:
     environment: dev
     # Configuration du conteneur de build avec ton image Artifact Registry
     container:
-      image: europe-west1-docker.pkg.dev/mybar-472412/my-bar-mobile:latest
+      image: europe-west1-docker.pkg.dev/mybar-472412/my-bar-mobile/build-mobile:latest
       credentials:
         username: _json_key
         password: ${{ secrets.GCP_SA_KEY }}

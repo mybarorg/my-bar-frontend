@@ -14,17 +14,13 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     ca-certificates \
     gnupg \
     build-essential \
+    openjdk-21-jdk-headless \
     && rm -rf /var/lib/apt/lists/*
 
 # ----------------------------------------------------------
-# 🟢 Installation de Java 21 (Oracle JDK)
+# 🟢 Configuration de Java 21 (OpenJDK)
 # ----------------------------------------------------------
-WORKDIR /tmp
-RUN wget https://download.oracle.com/java/21/latest/jdk-21_linux-x64_bin.deb && \
-    dpkg -i jdk-21_linux-x64_bin.deb && \
-    rm jdk-21_linux-x64_bin.deb
-
-ENV JAVA_HOME=/usr/lib/jvm/jdk-21.0.9-oracle-x64
+ENV JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64
 ENV PATH=$JAVA_HOME/bin:$PATH
 
 # ----------------------------------------------------------
