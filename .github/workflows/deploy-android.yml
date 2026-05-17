@@ -9,6 +9,7 @@ jobs:
   deploy:
     if: github.event.pull_request.merged == true && contains(github.event.pull_request.title, 'deploy_mobile')
     runs-on: ubuntu-latest
+    environment: dev
     
     # Configuration du conteneur de build avec ton image Artifact Registry
     container:
