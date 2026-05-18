@@ -23,6 +23,7 @@ const config: CapacitorConfig = {
     allowMixedContent: true,
     webContentsDebuggingEnabled: true,
     resolveServiceWorkerRequests: false,
+    flavor: liveReload ? "dev" : "prod",
   },
   plugins: {
     // https://capacitorjs.com/docs/apis/keyboard — évite bande blanche / resize WebView avec le clavier (Android + StatusBar, iOS body vs vh).

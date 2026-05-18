@@ -54,7 +54,6 @@ export default function Login() {
       )}
 
       <LoginForm onSuccess={handleSuccess} />
-
       {/* Lien vers l'inscription */}
       <div className="text-center mt-6">
         <p className="text-sm text-muted-foreground">

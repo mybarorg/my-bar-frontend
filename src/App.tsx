@@ -107,7 +107,7 @@ export default function App() {
 
   // Native Android WebView handles input focus scrolling automatically
 
-  const appTree = (
+  return (
     <GoogleOAuthProvider clientId={googleClientId || ""}>
       <ThemeProvider>
         <AppRouter>
@@ -116,13 +116,5 @@ export default function App() {
         </AppRouter>
       </ThemeProvider>
     </GoogleOAuthProvider>
-  )
-
-  return Capacitor.isNativePlatform() ? (
-    <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
-      {appTree}
-    </div>
-  ) : (
-    appTree
   )
 }

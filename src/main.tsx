@@ -22,12 +22,6 @@ const rootEl = document.getElementById("root")!
 
 createRoot(rootEl).render(
   <StrictMode>
-    {Capacitor.isNativePlatform() ? (
-      <div className="native-root-fill flex flex-col flex-1 min-h-0 overflow-hidden">
-        <RootProviders />
-      </div>
-    ) : (
-      <RootProviders />
-    )}
+    <RootProviders />
   </StrictMode>
 )
