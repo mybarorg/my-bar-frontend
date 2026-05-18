@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react"
+import { useEffect, useMemo, useState, ElementType } from "react"
 import { LogOut, Mail, Calendar, Settings, Loader2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import {
@@ -17,8 +17,7 @@ import type { MenuCategoryResDto } from "@/api/models/MenuCategoryResDto"
 import type { UserFavoriteResDto } from "@/api/models/UserFavoriteResDto"
 
 export type profileItemType = {
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  icon: any
+  icon: ElementType
   title: string
   description: string
   href: string

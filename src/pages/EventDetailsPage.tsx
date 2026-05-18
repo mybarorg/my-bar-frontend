@@ -41,7 +41,7 @@ export default function EventDetailsPage() {
       if (!id) return
       try {
         const data = await apiService.events.eventControllerFindOneV1({ id })
-        setEvent(data as unknown as EventResDto)
+        setEvent(data as EventResDto)
 
         if (user) {
           const myEvents =
@@ -397,7 +397,7 @@ export default function EventDetailsPage() {
         {/* Description */}
         {event.description && (
           <div className="space-y-2.5">
-            <h3 className="font-extrabold text-lg text-foreground">À propos</h3>
+            <h2 className="font-extrabold text-lg text-foreground">À propos</h2>
             <p className="text-muted-foreground leading-relaxed text-sm bg-secondary/5 p-4 rounded-2xl border border-border/20">
               {event.description}
             </p>
@@ -406,9 +406,9 @@ export default function EventDetailsPage() {
 
         {event.url && (
           <div className="space-y-2">
-            <h3 className="font-extrabold text-lg text-foreground">
+            <h2 className="font-extrabold text-lg text-foreground">
               Lien de l'événement
-            </h3>
+            </h2>
             <a
               href={event.url}
               target="_blank"
@@ -422,7 +422,7 @@ export default function EventDetailsPage() {
 
         {/* Location / Bar */}
         <div className="space-y-3">
-          <h3 className="font-extrabold text-lg text-foreground">Lieu</h3>
+          <h2 className="font-extrabold text-lg text-foreground">Lieu</h2>
           <Card
             className="border border-border/50 shadow-sm bg-card cursor-pointer hover:bg-secondary/40 hover:border-primary/20 transition-all duration-300 rounded-2xl overflow-hidden active:scale-[0.99]"
             onClick={() => bar?.id && navigate(`/bar/${bar.id}`)}
@@ -442,9 +442,9 @@ export default function EventDetailsPage() {
                 </div>
               )}
               <div className="flex-1 min-w-0">
-                <h4 className="font-bold text-foreground truncate">
+                <h3 className="font-bold text-foreground truncate">
                   {bar?.name}
-                </h4>
+                </h3>
                 <div className="flex items-center gap-1.5 text-sm text-muted-foreground mt-1">
                   <MapPin className="h-3.5 w-3.5 shrink-0 text-primary/70" />
                   <span className="truncate">

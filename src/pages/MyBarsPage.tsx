@@ -10,7 +10,7 @@ import { useAuth } from "@/hooks/useAuth"
 import { useNavigate } from "react-router-dom"
 import { useEffect, useState } from "react"
 import { apiService } from "@/services/api"
-import { BarResDto } from "@/api/models/BarResDto"
+import type { BarResDto } from "@/api/models/BarResDto"
 import { Loader2, MapPin, Store, ArrowRight } from "lucide-react"
 import { motion } from "framer-motion"
 
