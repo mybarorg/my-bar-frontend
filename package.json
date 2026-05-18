@@ -28,7 +28,7 @@
     ]
   },
   "dependencies": {
-    "@capacitor-community/safe-area": "^7.0.0-beta.6",
+    "@capacitor-community/safe-area": "^8.0.1",
     "@capacitor/android": "^8.0.0",
     "@capacitor/app": "^8.0.0",
     "@capacitor/app-launcher": "^8.0.0",
@@ -41,7 +41,6 @@
     "@capacitor/keyboard": "^8.0.0",
     "@capacitor/preferences": "^8.0.0",
     "@capacitor/push-notifications": "^8.0.0",
-    "@capacitor/status-bar": "^8.0.0",
     "@capgo/capacitor-social-login": "^7.11.4",
     "@hookform/resolvers": "^5.2.2",
     "@radix-ui/react-avatar": "^1.1.3",
