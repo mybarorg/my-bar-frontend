@@ -12,6 +12,7 @@
     "format:check": "prettier --check .",
     "preview": "vite preview",
     "build:gh": "tsc -b && cross-env VITE_BASE_URL=/react-shadcn-starter/ VITE_USE_HASH_ROUTE=true vite build",
+    "cap:android:dev": "cross-env CAPACITOR_LIVE_RELOAD=true npx cap run android",
     "openapi:generate": "node src/scripts/generate-api-service.js && eslint --fix ./src/api",
     "openapi:local": "rm -rf src/api/ && npx openapi-typescript-codegen -i .openapi.json -o src/api/ -c axios --name ApiClient --useOptions && eslint --fix ./src/api",
     "prepare": "husky",
