@@ -150,14 +150,6 @@
     overscroll-behavior: contain;
   }
 
-  /* Safe area support for mobile devices - Removed global padding to allow full screen apps
-  html {
-    padding-top: env(safe-area-inset-top);
-    padding-bottom: env(safe-area-inset-bottom);
-    padding-left: env(safe-area-inset-left);
-    padding-right: env(safe-area-inset-right);
-  } */
-
   /* Ensure the app container respects safe areas */
   #root {
     min-height: 100vh;
@@ -168,10 +160,6 @@
     overscroll-behavior: contain;
   }
 }
-
-/* body {
-  background: transparent;
-} */
 
 /* Fix pour le scroll sur mobile Chrome */
 @media (max-width: 768px) {
