@@ -1,4 +1,3 @@
- 
 import { BrowserRouter, HashRouter } from "react-router"
 import { GoogleOAuthProvider } from "@react-oauth/google"
 import { ThemeProvider } from "@/contexts/ThemeContext"
@@ -6,7 +5,6 @@ import Router from "@/Router"
 import { SocialLogin } from "@capgo/capacitor-social-login"
 import { useEffect } from "react"
 import { Capacitor } from "@capacitor/core"
-import { Keyboard } from "@capacitor/keyboard"
 import { SafeArea, SystemBarsStyle } from "@capacitor-community/safe-area"
 import { PushNotifications } from "@capacitor/push-notifications"
 import { apiUrl } from "@/config/app"
@@ -107,36 +105,7 @@ export default function App() {
     // Safe Area initialize has been removed as the plugin handles it automatically in v8
   }, [])
 
-  useEffect(() => {
-    if (!Capacitor.isNativePlatform()) return
-
-    const scrollFocusedIntoView = () => {
-      const el = document.activeElement as HTMLElement | null
-      if (!el) return
-      const field =
-        el.closest?.("input:not([type=hidden]), textarea, select") ??
-        (el.matches?.('[contenteditable="true"]') ? el : null)
-      if (!field || !(field instanceof HTMLElement)) return
-      window.requestAnimationFrame(() => {
-        field.scrollIntoView({
-          block: "center",
-          inline: "nearest",
-          behavior: "auto",
-        })
-      })
-    }
-
-    document.addEventListener("focusin", scrollFocusedIntoView, true)
-
-    const keyboardRegistered = Keyboard.addListener("keyboardDidShow", () => {
-      setTimeout(scrollFocusedIntoView, 120)
-    })
-
-    return () => {
-      document.removeEventListener("focusin", scrollFocusedIntoView, true)
-      void keyboardRegistered.then(h => void h.remove())
-    }
-  }, [])
+  // Native Android WebView handles input focus scrolling automatically
 
   const appTree = (
     <GoogleOAuthProvider clientId={googleClientId || ""}>
