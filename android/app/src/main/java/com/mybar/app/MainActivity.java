@@ -19,6 +19,16 @@ public class MainActivity extends BridgeActivity implements ModifiedMainActivity
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
+
+        // Reset system bar / keyboard insets double-padding on WebView parent (fixes white/dark block above keyboard on Android 15+)
+        getBridge().getWebView().post(() -> {
+            android.view.View parent = (android.view.View) getBridge().getWebView().getParent();
+            androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(parent, (v, insets) -> {
+                v.setPadding(0, 0, 0, 0);
+                return insets;
+            });
+            getBridge().getWebView().requestApplyInsets();
+        });
     }
 
     @Override

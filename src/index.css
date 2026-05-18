@@ -217,11 +217,6 @@ html.capacitor-native #root {
   overflow: hidden;
 }
 
-/* Remplissage React sous #root pour que flex-1 atteigne le layout principal */
-html.capacitor-native .native-root-fill {
-  min-width: 0;
-}
-
 /* Tailwind min-h-screen = 100vh : ne suit pas la hauteur WebView avec clavier */
 html.capacitor-native .min-h-screen {
   min-height: 100% !important;

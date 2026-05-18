@@ -93,7 +93,6 @@ export function LoginForm({ onSuccess }: LoginFormProps) {
               <p className="text-sm text-red-600 dark:text-red-400">{error}</p>
             </div>
           )}
-
           <FormField
             control={form.control}
             name="email"
@@ -113,7 +112,7 @@ export function LoginForm({ onSuccess }: LoginFormProps) {
               </FormItem>
             )}
           />
-
+          scssqcsqcsqcqsc
           <FormField
             control={form.control}
             name="password"
@@ -133,7 +132,6 @@ export function LoginForm({ onSuccess }: LoginFormProps) {
               </FormItem>
             )}
           />
-
           <Button
             type="submit"
             className="w-full h-12 text-lg"
