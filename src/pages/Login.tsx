@@ -21,7 +21,7 @@ export default function Login() {
   }
 
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center bg-gradient-to-b from-background to-muted/20 py-8 px-4 sm:px-6 lg:px-8 relative overflow-hidden bg-white">
+    <div className="min-h-screen flex flex-col items-center justify-center bg-gradient-to-b from-background to-muted/20 py-8 px-4 sm:px-6 lg:px-8 relative overflow-x-hidden overflow-y-auto bg-white">
       {/* Images décoratives en haut - masquées sur mobile */}
       <img
         src="/beer.png"
