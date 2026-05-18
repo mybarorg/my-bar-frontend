@@ -18,7 +18,7 @@ import {
   Sparkles,
 } from "lucide-react"
 import { apiService } from "@/services/api"
-import { BarResDto } from "@/api/models/BarResDto"
+import type { BarResDto } from "@/api/models/BarResDto"
 import { toast } from "sonner"
 import {
   PageHeaderHeading,

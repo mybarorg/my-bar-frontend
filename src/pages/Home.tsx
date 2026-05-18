@@ -22,11 +22,17 @@ export default function Home() {
   const [selectedCity, setSelectedCity] = useState<CityData | null>(null)
 
   useEffect(() => {
-    Preferences.get({ key: "city_fallback" }).then(({ value }) => {
-      if (value) {
-        setSelectedCity(JSON.parse(value))
+    const fetchCityFallback = async () => {
+      try {
+        const { value } = await Preferences.get({ key: "city_fallback" })
+        if (value) {
+          setSelectedCity(JSON.parse(value) as CityData)
+        }
+      } catch (error) {
+        console.error("Failed to load city fallback from Preferences:", error)
       }
-    })
+    }
+    fetchCityFallback()
   }, [])
 
   if (authLoading) {

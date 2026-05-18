@@ -29,10 +29,10 @@ import {
   CarouselItem,
 } from "@/components/ui/carousel"
 import { apiService } from "@/services/api"
-import { BarResDto } from "@/api/models/BarResDto"
-import { RatingResDto } from "@/api/models/RatingResDto"
-import { ScheduleResDto } from "@/api/models/ScheduleResDto"
-import { OffsetPaginatedDto } from "@/api/models/OffsetPaginatedDto"
+import type { BarResDto } from "@/api/models/BarResDto"
+import type { RatingResDto } from "@/api/models/RatingResDto"
+import type { ScheduleResDto } from "@/api/models/ScheduleResDto"
+import type { OffsetPaginatedDto } from "@/api/models/OffsetPaginatedDto"
 import { toast } from "sonner"
 import { writeToClipboard } from "@/lib/clipboard"
 
@@ -356,7 +356,7 @@ export default function BarPage() {
         <Card className="border-none shadow-sm bg-secondary/20">
           <CardContent className="p-4">
             <div className="flex items-center justify-between mb-4">
-              <h3 className="font-semibold">Horaires</h3>
+              <h2 className="font-semibold">Horaires</h2>
               <div className="flex items-center gap-2">
                 <span
                   className={cn(
@@ -455,7 +455,7 @@ export default function BarPage() {
 
         {/* About - missing in DTO */}
         <div className="space-y-2">
-          <h3 className="font-bold text-lg">À propos</h3>
+          <h2 className="font-bold text-lg">À propos</h2>
           <p className="text-muted-foreground leading-relaxed">
             {"Aucune description disponible."}
           </p>
@@ -464,7 +464,7 @@ export default function BarPage() {
         {/* Bar Menu Nav Button */}
         <div className="space-y-3">
           <div className="flex items-center justify-between">
-            <h3 className="font-bold text-lg">La Carte</h3>
+            <h2 className="font-bold text-lg">La Carte</h2>
           </div>
           <button
             className="w-full text-left border-none p-0 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 rounded-xl"
@@ -477,7 +477,7 @@ export default function BarPage() {
                     <Beer className="h-5 w-5 text-primary" />
                   </div>
                   <div>
-                    <h4 className="font-semibold">Voir la carte du bar</h4>
+                    <h3 className="font-semibold">Voir la carte du bar</h3>
                     <p className="text-sm text-muted-foreground">
                       Boissons, Cocktails, Snacks...
                     </p>
@@ -491,7 +491,7 @@ export default function BarPage() {
 
         {/* Events - placeholder */}
         <div className="space-y-3">
-          <h3 className="font-bold text-lg">Événements</h3>
+          <h2 className="font-bold text-lg">Événements</h2>
           <Card className="overflow-hidden border-none shadow-sm bg-secondary/20">
             <div className="flex">
               <div className="w-20 bg-background/50 flex flex-col items-center justify-center p-2 border-r border-border/50">
@@ -502,7 +502,7 @@ export default function BarPage() {
               </div>
               <div className="p-3 flex-1 flex items-center justify-between">
                 <div>
-                  <h4 className="font-semibold">Soirée Halloween</h4>
+                  <h3 className="font-semibold">Soirée Halloween</h3>
                   <p className="text-sm text-muted-foreground">20h - 23h</p>
                 </div>
                 <Button variant="ghost" size="icon">
@@ -516,7 +516,7 @@ export default function BarPage() {
         {/* Gallery */}
         {gallery.length > 0 && (
           <div className="space-y-3">
-            <h3 className="font-bold text-lg">Galerie</h3>
+            <h2 className="font-bold text-lg">Galerie</h2>
             <div className="flex gap-3 overflow-x-auto pb-4 -mx-5 px-5 scrollbar-hide">
               {gallery.map((img, idx) => (
                 <button
@@ -538,7 +538,7 @@ export default function BarPage() {
         {/* Reviews */}
         <div className="space-y-4">
           <div className="flex items-center justify-between">
-            <h3 className="font-bold text-lg">Avis</h3>
+            <h2 className="font-bold text-lg">Avis</h2>
             <Button
               variant="ghost"
               size="sm"
@@ -615,7 +615,7 @@ export default function BarPage() {
 
         {/* Contact */}
         <div className="space-y-4 pt-4 border-t">
-          <h3 className="font-bold text-lg">Coordonnées</h3>
+          <h2 className="font-bold text-lg">Coordonnées</h2>
           <div className="space-y-3">
             {bar.phone && (
               <div className="flex items-center gap-3 text-muted-foreground">
