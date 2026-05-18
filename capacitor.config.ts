@@ -1,4 +1,5 @@
 import type { CapacitorConfig } from "@capacitor/cli"
+import { KeyboardResize } from "@capacitor/keyboard"
 
 /** Active uniquement pour `cap run` + live reload Vite ; sinon l’APK charge les fichiers bundlés depuis `dist` (pas localhost:5173). */
 const liveReload = process.env.CAPACITOR_LIVE_RELOAD === "true"
@@ -24,6 +25,11 @@ const config: CapacitorConfig = {
     resolveServiceWorkerRequests: false,
   },
   plugins: {
+    // https://capacitorjs.com/docs/apis/keyboard — évite bande blanche / resize WebView avec le clavier (Android + StatusBar, iOS body vs vh).
+    Keyboard: {
+      resize: KeyboardResize.Body,
+      resizeOnFullScreen: true,
+    },
     StatusBar: {
       style: "DEFAULT",
       backgroundColor: "#000000",

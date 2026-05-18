@@ -103,6 +103,10 @@ export default function App() {
     initializeStatusBar()
     initializePushNotifications()
 
+    if (Capacitor.isNativePlatform()) {
+      document.documentElement.classList.add("capacitor-native")
+    }
+
     // Initialize Safe Area
     if (Capacitor.isNativePlatform()) {
       import("@capacitor-community/safe-area").then(({ SafeArea }) => {
