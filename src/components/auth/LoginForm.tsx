@@ -112,7 +112,6 @@ export function LoginForm({ onSuccess }: LoginFormProps) {
               </FormItem>
             )}
           />
-          scssqcsqcsqcqsc
           <FormField
             control={form.control}
             name="password"
