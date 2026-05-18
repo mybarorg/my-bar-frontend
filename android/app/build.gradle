@@ -47,14 +47,15 @@ android {
             dimension "default"
         }
     }
+}
 
-    // Dev sans keystore (ex. CI APK) : signature debug. Si ANDROID_KEYSTORE_FILE est défini (ex. Play internal),
-    // on garde la signature release pour pouvoir publier un AAB.
-    applicationVariants.configureEach { variant ->
-        if (variant.buildType.name == "release" && variant.flavorName == "dev") {
-            if (System.getenv("ANDROID_KEYSTORE_FILE") == null) {
-                variant.signingConfig = signingConfigs.debug
-            }
+// AGP 8+ : signingConfig n'est plus modifiable via applicationVariants ; on utilise l'API variants.
+// Dev sans keystore (CI) → debug ; si ANDROID_KEYSTORE_FILE est défini (ex. Play), garde la signature release.
+androidComponents {
+    onVariants(selector().withName("devRelease")) { variant ->
+        if (System.getenv("ANDROID_KEYSTORE_FILE") == null) {
+            def app = project.extensions.getByName("android")
+            variant.signingConfig.setConfig(app.signingConfigs.getByName("debug"))
         }
     }
 }
