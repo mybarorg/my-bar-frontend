@@ -1,5 +1,8 @@
 package com.mybar.app;
 
+import android.os.Bundle;
+import androidx.activity.EdgeToEdge;
+
 import ee.forgr.capacitor.social.login.GoogleProvider;
 import ee.forgr.capacitor.social.login.SocialLoginPlugin;
 import ee.forgr.capacitor.social.login.ModifiedMainActivityForSocialLoginPlugin;
@@ -11,6 +14,12 @@ import com.getcapacitor.BridgeActivity;
 
 // ModifiedMainActivityForSocialLoginPlugin is VERY VERY important !!!!!!
 public class MainActivity extends BridgeActivity implements ModifiedMainActivityForSocialLoginPlugin {
+
+    @Override
+    public void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        EdgeToEdge.enable(this);
+    }
 
     @Override
     public void onActivityResult(int requestCode, int resultCode, Intent data) {

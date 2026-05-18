@@ -1,13 +1,13 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
+ 
 import { BrowserRouter, HashRouter } from "react-router"
 import { GoogleOAuthProvider } from "@react-oauth/google"
 import { ThemeProvider } from "@/contexts/ThemeContext"
 import Router from "@/Router"
 import { SocialLogin } from "@capgo/capacitor-social-login"
 import { useEffect } from "react"
-import { StatusBar, Style } from "@capacitor/status-bar"
 import { Capacitor } from "@capacitor/core"
 import { Keyboard } from "@capacitor/keyboard"
+import { SafeArea, SystemBarsStyle } from "@capacitor-community/safe-area"
 import { PushNotifications } from "@capacitor/push-notifications"
 import { apiUrl } from "@/config/app"
 import { Toaster } from "sonner"
@@ -41,7 +41,7 @@ export default function App() {
 
   const initializeStatusBar = async () => {
     if (Capacitor.isNativePlatform()) {
-      await StatusBar.setStyle({ style: Style.Default })
+      await SafeArea.setSystemBarsStyle({ style: SystemBarsStyle.Default })
     }
   }
 
@@ -104,23 +104,7 @@ export default function App() {
     initializeStatusBar()
     initializePushNotifications()
 
-    // Initialize Safe Area
-    if (Capacitor.isNativePlatform()) {
-      import("@capacitor-community/safe-area").then(({ SafeArea }) => {
-        ;(SafeArea as any)
-          .enable({
-            config: {
-              customColorsForSystemBars: true,
-              statusBarColor: "#00000000",
-              navigationBarColor: "#00000000",
-              offsetView: false,
-            },
-          })
-          .catch((err: any) =>
-            console.error("Error initializing Safe Area:", err)
-          )
-      })
-    }
+    // Safe Area initialize has been removed as the plugin handles it automatically in v8
   }, [])
 
   useEffect(() => {
