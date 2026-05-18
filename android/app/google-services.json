@@ -1,26 +1,43 @@
 {
   "project_info": {
-    "project_number": "246898147215",
-    "project_id": "mybar-4c26e",
-    "storage_bucket": "mybar-4c26e.firebasestorage.app"
+    "project_number": "479729038685",
+    "project_id": "mybar-472412",
+    "storage_bucket": "mybar-472412.firebasestorage.app"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:246898147215:android:d2c540a98882659973d5fa",
+        "mobilesdk_app_id": "1:479729038685:android:477f106d452aa9bc00a4b4",
         "android_client_info": {
-          "package_name": "com.mybar.app"
+          "package_name": "com.mybar.app.dev"
         }
       },
-      "oauth_client": [],
+      "oauth_client": [
+        {
+          "client_id": "479729038685-1vabc27ugk365ec5fsmls2n3odua59ii.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
       "api_key": [
         {
-          "current_key": "AIzaSyA-denpDhq1sTylQOkjS_4YiCHgtWjfObg"
+          "current_key": "AIzaSyAVBG-tul4aRxE1Qmsa0sMuGGQlD6Ex7K0"
         }
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": []
+          "other_platform_oauth_client": [
+            {
+              "client_id": "479729038685-1vabc27ugk365ec5fsmls2n3odua59ii.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "479729038685-0d4jeqdev463rj76k0ljv6al6qfchmak.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.mybar.app"
+              }
+            }
+          ]
         }
       }
     }
