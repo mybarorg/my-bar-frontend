@@ -69,14 +69,14 @@ export default function MyEventsPage() {
             </Button>
           </div>
         ) : (
-          events.map(userEvent => {
-            const date = new Date(userEvent.event.startDate)
+          events.map(evt => {
+            const date = new Date(evt.event.startDate)
             return (
               <button
                 type="button"
-                key={userEvent.id}
+                key={evt.id}
                 className="w-full text-left bg-card rounded-xl p-4 flex items-center gap-4 border shadow-sm hover:shadow-md transition-shadow cursor-pointer"
-                onClick={() => setSelectedTicket(userEvent)}
+                onClick={() => setSelectedTicket(evt)}
               >
                 {/* Date Box */}
                 <div className="flex flex-col items-center justify-center bg-muted/50 rounded-lg w-16 h-16 shrink-0 border border-border/50">
@@ -91,7 +91,7 @@ export default function MyEventsPage() {
                 {/* Info */}
                 <div className="flex-1 min-w-0">
                   <h3 className="font-bold text-lg truncate mb-1">
-                    {userEvent.event.title}
+                    {evt.event.title}
                   </h3>
                   <div className="flex items-center gap-2 text-sm text-muted-foreground">
                     <Calendar className="h-3.5 w-3.5" />
@@ -104,7 +104,7 @@ export default function MyEventsPage() {
                   variant="outline"
                   size="icon"
                   className="h-12 w-12 rounded-xl shrink-0 border-primary/20 bg-primary/5 hover:bg-primary/10"
-                  onClick={() => setSelectedTicket(userEvent)}
+                  onClick={() => setSelectedTicket(evt)}
                 >
                   <QrCode className="h-6 w-6 text-primary" />
                 </Button>
@@ -116,7 +116,7 @@ export default function MyEventsPage() {
 
       {/* Ticket Detail Full Screen View (Overlay) */}
       {selectedTicket && (
-        <div className="fixed inset-0 z-[100] bg-background flex flex-col animate-in slide-in-from-bottom duration-200 safe-area-pt">
+        <section className="fixed inset-0 z-[100] bg-background flex flex-col animate-in slide-in-from-bottom duration-200 safe-area-pt">
           {/* Header */}
           <div className="flex items-center justify-between p-4 border-b">
             <h2 className="text-xl font-bold">Mon Billet</h2>
@@ -187,7 +187,7 @@ export default function MyEventsPage() {
             </div>
           </div>
           <div className="safe-area-pb" />
-        </div>
+        </section>
       )}
     </div>
   )

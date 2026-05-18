@@ -1,13 +1,12 @@
 import { useNavigate, useParams } from "react-router-dom"
-import { ArrowLeft, Star } from "lucide-react"
+import { ArrowLeft, Star, Loader2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { cn } from "@/lib/utils"
 import { useEffect, useState } from "react"
-import { BarResDto } from "@/api/models/BarResDto"
-import { RatingResDto } from "@/api/models/RatingResDto"
+import type { BarResDto } from "@/api/models/BarResDto"
+import type { RatingResDto } from "@/api/models/RatingResDto"
 import { apiService } from "@/services/api"
-import { Loader2 } from "lucide-react"
 
 export default function ReviewsPage() {
   const { id } = useParams<{ id: string }>()
