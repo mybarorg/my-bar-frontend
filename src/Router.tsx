@@ -1,4 +1,5 @@
 import { Routes, Route } from "react-router-dom"
+import { Capacitor } from "@capacitor/core"
 import { ProtectedRoute } from "./components/ProtectedRoute"
 import { ScrollToTop } from "./components/ScrollToTop"
 import Login from "./pages/Login"
@@ -22,7 +23,7 @@ import MyEventsPage from "./pages/MyEventsPage"
 import BarsPage from "./pages/BarsPage"
 
 export default function Router() {
-  return (
+  const routes = (
     <>
       <ScrollToTop />
       <Routes>
@@ -82,5 +83,16 @@ export default function Router() {
         <Route path="*" element={<NotMatch />} />
       </Routes>
     </>
+  )
+
+  return Capacitor.isNativePlatform() ? (
+    <div
+      className="flex flex-1 min-h-0 flex-col overflow-y-auto overscroll-contain"
+      data-cap-router-scroll=""
+    >
+      {routes}
+    </div>
+  ) : (
+    routes
   )
 }

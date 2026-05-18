@@ -7,6 +7,7 @@ import { SocialLogin } from "@capgo/capacitor-social-login"
 import { useEffect } from "react"
 import { StatusBar, Style } from "@capacitor/status-bar"
 import { Capacitor } from "@capacitor/core"
+import { Keyboard } from "@capacitor/keyboard"
 import { PushNotifications } from "@capacitor/push-notifications"
 import { apiUrl } from "@/config/app"
 import { Toaster } from "sonner"
@@ -103,10 +104,6 @@ export default function App() {
     initializeStatusBar()
     initializePushNotifications()
 
-    if (Capacitor.isNativePlatform()) {
-      document.documentElement.classList.add("capacitor-native")
-    }
-
     // Initialize Safe Area
     if (Capacitor.isNativePlatform()) {
       import("@capacitor-community/safe-area").then(({ SafeArea }) => {
@@ -126,7 +123,38 @@ export default function App() {
     }
   }, [])
 
-  return (
+  useEffect(() => {
+    if (!Capacitor.isNativePlatform()) return
+
+    const scrollFocusedIntoView = () => {
+      const el = document.activeElement as HTMLElement | null
+      if (!el) return
+      const field =
+        el.closest?.("input:not([type=hidden]), textarea, select") ??
+        (el.matches?.('[contenteditable="true"]') ? el : null)
+      if (!field || !(field instanceof HTMLElement)) return
+      window.requestAnimationFrame(() => {
+        field.scrollIntoView({
+          block: "center",
+          inline: "nearest",
+          behavior: "auto",
+        })
+      })
+    }
+
+    document.addEventListener("focusin", scrollFocusedIntoView, true)
+
+    const keyboardRegistered = Keyboard.addListener("keyboardDidShow", () => {
+      setTimeout(scrollFocusedIntoView, 120)
+    })
+
+    return () => {
+      document.removeEventListener("focusin", scrollFocusedIntoView, true)
+      void keyboardRegistered.then(h => void h.remove())
+    }
+  }, [])
+
+  const appTree = (
     <GoogleOAuthProvider clientId={googleClientId || ""}>
       <ThemeProvider>
         <AppRouter>
@@ -135,5 +163,13 @@ export default function App() {
         </AppRouter>
       </ThemeProvider>
     </GoogleOAuthProvider>
+  )
+
+  return Capacitor.isNativePlatform() ? (
+    <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
+      {appTree}
+    </div>
+  ) : (
+    appTree
   )
 }

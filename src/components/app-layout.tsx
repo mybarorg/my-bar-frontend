@@ -78,18 +78,31 @@ export function AppLayout() {
   }
 
   const displayBottomNavigation = isMobile || Capacitor.isNativePlatform()
+  const isNativeShell = Capacitor.isNativePlatform()
 
   return (
     <div
-      className="min-h-screen flex flex-col w-full bg-muted/50 safe-area-pt"
+      className={
+        isNativeShell
+          ? "flex min-h-0 flex-1 flex-col w-full bg-muted/50 safe-area-pt"
+          : "min-h-screen flex flex-col w-full bg-muted/50 safe-area-pt"
+      }
       style={{ touchAction: "pan-y", WebkitOverflowScrolling: "touch" }}
     >
       {!displayBottomNavigation && <AppHeader />}
       <div
-        className="w-full mx-auto md:px-8 flex flex-grow flex-col pb-24"
+        className={
+          isNativeShell
+            ? "w-full mx-auto md:px-8 flex flex-1 min-h-0 flex-col pb-24"
+            : "w-full mx-auto md:px-8 flex flex-grow flex-col pb-24"
+        }
         style={{ touchAction: "pan-y", WebkitOverflowScrolling: "touch" }}
       >
-        <div className="flex flex-grow flex-col">
+        <div
+          className={
+            isNativeShell ? "flex w-full flex-col" : "flex flex-grow flex-col"
+          }
+        >
           <Outlet />
         </div>
       </div>
