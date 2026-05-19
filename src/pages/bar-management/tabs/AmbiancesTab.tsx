@@ -10,13 +10,14 @@ import { Button } from "@/components/ui/button"
 import { Loader2 } from "lucide-react"
 import { apiService } from "@/services/api"
 import { toast } from "sonner"
+import { getOffsetPageItems } from "@/lib/pagination"
 import { Search } from "@/components/Search"
 import type { MenuCategoryResDto } from "@/api/models/MenuCategoryResDto"
 import type { BarMoodResDto } from "@/api/models/BarMoodResDto"
 
-interface AmbiancesTabProps {
+type AmbiancesTabProps = Readonly<{
   barId: string
-}
+}>
 
 export function AmbiancesTab({ barId }: AmbiancesTabProps) {
   const [availableMoods, setAvailableMoods] = useState<MenuCategoryResDto[]>([])
@@ -44,10 +45,7 @@ export function AmbiancesTab({ barId }: AmbiancesTabProps) {
             limit: 100,
             q: debouncedFilterQuery || undefined,
           })
-        const itemsPaginated = moodsRes as unknown as {
-          data: MenuCategoryResDto[]
-        }
-        setAvailableMoods(itemsPaginated.data ?? [])
+        setAvailableMoods(getOffsetPageItems<MenuCategoryResDto>(moodsRes))
       } catch (error) {
         console.error("Erreur lors de la récupération des ambiances", error)
         toast.error("Impossible de charger les ambiances")
@@ -67,10 +65,7 @@ export function AmbiancesTab({ barId }: AmbiancesTabProps) {
             barId,
             limit: 100,
           })
-        const assignedPaginated = assignedRes as unknown as {
-          data: BarMoodResDto[]
-        }
-        setAssignedMoods(assignedPaginated.data ?? [])
+        setAssignedMoods(getOffsetPageItems<BarMoodResDto>(assignedRes))
       } catch (error) {
         console.error("Erreur lors de la récupération des assigns", error)
       }
@@ -78,7 +73,48 @@ export function AmbiancesTab({ barId }: AmbiancesTabProps) {
     fetchAssigned()
   }, [barId])
 
-  const toggleMood = async (mood: MenuCategoryResDto) => {
+  const renderMoodsContent = () => {
+    if (isLoading) {
+      return (
+        <div className="flex items-center justify-center py-12">
+          <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+        </div>
+      )
+    }
+
+    if (availableMoods.length === 0) {
+      return (
+        <p className="text-sm text-muted-foreground text-center py-8">
+          Aucune ambiance ne correspond à votre recherche.
+        </p>
+      )
+    }
+
+    return (
+      <div className="flex flex-wrap gap-3 mt-4">
+        {availableMoods.map(mood => {
+          const isAssigned = assignedMoods.some(m => m.categoryId === mood.id)
+          const isToggling = loadingMoodId === mood.id
+
+          return (
+            <Button
+              key={mood.id}
+              variant={isAssigned ? "default" : "outline"}
+              className="rounded-full flex items-center gap-2 h-auto py-2"
+              onClick={() => toggleMood(mood)}
+              disabled={isToggling}
+            >
+              {isToggling && <Loader2 className="h-3 w-3 animate-spin" />}
+              {mood.icon && <span className="mr-1">{mood.icon}</span>}
+              {mood.name}
+            </Button>
+          )
+        })}
+      </div>
+    )
+  }
+
+  async function toggleMood(mood: MenuCategoryResDto) {
     if (!barId) return
 
     const existingAssignment = assignedMoods.find(m => m.categoryId === mood.id)
@@ -102,10 +138,7 @@ export function AmbiancesTab({ barId }: AmbiancesTabProps) {
               categoryId: mood.id,
             },
           })
-        setAssignedMoods(prev => [
-          ...prev,
-          newAssignment as unknown as BarMoodResDto,
-        ])
+        setAssignedMoods(prev => [...prev, newAssignment])
       }
     } catch (error) {
       console.error("Failed to toggle mood", error)
@@ -132,40 +165,7 @@ export function AmbiancesTab({ barId }: AmbiancesTabProps) {
           />
         </div>
       </CardHeader>
-      <CardContent>
-        {isLoading ? (
-          <div className="flex items-center justify-center py-12">
-            <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
-          </div>
-        ) : availableMoods.length === 0 ? (
-          <p className="text-sm text-muted-foreground text-center py-8">
-            Aucune ambiance ne correspond à votre recherche.
-          </p>
-        ) : (
-          <div className="flex flex-wrap gap-3 mt-4">
-            {availableMoods.map(mood => {
-              const isAssigned = assignedMoods.some(
-                m => m.categoryId === mood.id
-              )
-              const isToggling = loadingMoodId === mood.id
-
-              return (
-                <Button
-                  key={mood.id}
-                  variant={isAssigned ? "default" : "outline"}
-                  className="rounded-full flex items-center gap-2 h-auto py-2"
-                  onClick={() => toggleMood(mood)}
-                  disabled={isToggling}
-                >
-                  {isToggling && <Loader2 className="h-3 w-3 animate-spin" />}
-                  {mood.icon && <span className="mr-1">{mood.icon}</span>}
-                  {mood.name}
-                </Button>
-              )
-            })}
-          </div>
-        )}
-      </CardContent>
+      <CardContent>{renderMoodsContent()}</CardContent>
     </Card>
   )
 }

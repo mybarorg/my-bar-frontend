@@ -8,9 +8,9 @@ import {
 import { Star, Phone, Mail, Globe } from "lucide-react"
 import { BarResDto } from "@/api/models/BarResDto"
 
-interface DashboardTabProps {
+type DashboardTabProps = Readonly<{
   bar: BarResDto
-}
+}>
 
 export function DashboardTab({ bar }: DashboardTabProps) {
   return (

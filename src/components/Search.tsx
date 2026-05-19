@@ -1,7 +1,7 @@
 import { Search as SearchIcon, X } from "lucide-react"
 import { cn } from "@/lib/utils"
 
-interface SearchProps {
+type SearchProps = Readonly<{
   placeholder?: string
   className?: string
   value?: string
@@ -11,7 +11,7 @@ interface SearchProps {
   disabled?: boolean
   onClick?: () => void
   readOnly?: boolean
-}
+}>
 
 export function Search({
   placeholder = "Rechercher un bar, un événement...",

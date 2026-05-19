@@ -7,7 +7,7 @@ import { MyEventsHorizontalList } from "@/components/home/MyEventsHorizontalList
 import { apiService } from "@/services/api"
 import { useGeolocation } from "@/hooks/useGeolocation"
 import type { EventResDto } from "@/api/models/EventResDto"
-import type { OffsetPaginatedDto } from "@/api/models/OffsetPaginatedDto"
+import { getOffsetPageItems } from "@/lib/pagination"
 import { Card, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 
@@ -91,9 +91,8 @@ export default function EventsPage() {
           search: debouncedSearchQuery.trim() || undefined,
         })
 
-        const paginated = response as OffsetPaginatedDto
-        setEvents((paginated.data as EventResDto[]) ?? [])
-        setTotalPages(paginated.pagination?.totalPages ?? 1)
+        setEvents(getOffsetPageItems<EventResDto>(response))
+        setTotalPages(response.pagination?.totalPages ?? 1)
       } catch (fetchError) {
         console.error("Erreur lors du chargement des événements:", fetchError)
         setError("Impossible de charger les événements pour le moment.")
@@ -104,6 +103,8 @@ export default function EventsPage() {
 
     fetchListEvents()
   }, [isListMode, scope, page, debouncedSearchQuery, getCurrentPosition])
+
+  const showListResults = isListMode
 
   return (
     <div className="min-h-screen bg-background pb-24">
@@ -136,36 +137,7 @@ export default function EventsPage() {
       </div>
 
       <div className="p-5 space-y-8">
-        {!isListMode ? (
-          <>
-            {/* Mes billets */}
-            <MyEventsHorizontalList />
-
-            {/* Prochainement */}
-            <EventsHorizontalList
-              title="Prochainement"
-              isSoon={true}
-              isNearToMe={false}
-              onViewAll={() => navigate("/events?scope=soon")}
-            />
-
-            {/* Proche de vous */}
-            <EventsHorizontalList
-              title="Proche de vous"
-              isSoon={false}
-              isNearToMe={true}
-              onViewAll={() => navigate("/events?scope=near")}
-            />
-
-            {/* Tous les événements */}
-            <EventsHorizontalList
-              title="Tous les événements"
-              isSoon={false}
-              isNearToMe={false}
-              onViewAll={() => navigate("/events?scope=all")}
-            />
-          </>
-        ) : (
+        {showListResults ? (
           <div className="space-y-4">
             <h2 className="text-lg font-semibold">{listTitle}</h2>
 
@@ -249,6 +221,35 @@ export default function EventsPage() {
               </>
             )}
           </div>
+        ) : (
+          <>
+            {/* Mes billets */}
+            <MyEventsHorizontalList />
+
+            {/* Prochainement */}
+            <EventsHorizontalList
+              title="Prochainement"
+              isSoon={true}
+              isNearToMe={false}
+              onViewAll={() => navigate("/events?scope=soon")}
+            />
+
+            {/* Proche de vous */}
+            <EventsHorizontalList
+              title="Proche de vous"
+              isSoon={false}
+              isNearToMe={true}
+              onViewAll={() => navigate("/events?scope=near")}
+            />
+
+            {/* Tous les événements */}
+            <EventsHorizontalList
+              title="Tous les événements"
+              isSoon={false}
+              isNearToMe={false}
+              onViewAll={() => navigate("/events?scope=all")}
+            />
+          </>
         )}
       </div>
     </div>

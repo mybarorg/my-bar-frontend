@@ -214,11 +214,11 @@ export default function ProfilePage() {
       <div className="space-y-4">
         <h3 className="text-xl font-semibold">Paramètres</h3>
         <div className="grid gap-4">
-          {profileItems.map((item, index) => {
+          {profileItems.map(item => {
             const Icon = item.icon
             return (
               <Card
-                key={index}
+                key={item.href}
                 className="hover:shadow-md transition-shadow cursor-pointer"
               >
                 <CardHeader className="pb-3">

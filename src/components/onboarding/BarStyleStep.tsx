@@ -7,9 +7,9 @@ import { apiService } from "@/services/api"
 import type { MenuCategoryResDto } from "@/api/models/MenuCategoryResDto"
 import type { UserFavoriteResDto } from "@/api/models/UserFavoriteResDto"
 
-interface BarStyleStepProps {
+type BarStyleStepProps = Readonly<{
   onNext: () => void
-}
+}>
 
 export function BarStyleStep({ onNext }: BarStyleStepProps) {
   const [categories, setCategories] = useState<MenuCategoryResDto[]>([])

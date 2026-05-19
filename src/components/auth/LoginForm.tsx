@@ -21,9 +21,9 @@ import {
 import { Capacitor } from "@capacitor/core"
 import { GoogleNativeButton } from "@/components/ui/google-native-button"
 
-interface LoginFormProps {
+type LoginFormProps = Readonly<{
   onSuccess: () => void
-}
+}>
 
 export function LoginForm({ onSuccess }: LoginFormProps) {
   const { login, loginWithGoogle, isLoading, error, clearError } = useAuth()
@@ -169,7 +169,7 @@ export function LoginForm({ onSuccess }: LoginFormProps) {
               size="large"
               i18nIsDynamicList
               ux_mode="popup"
-              width={window.innerWidth * 0.8}
+              width={globalThis.innerWidth * 0.8}
               text="continue_with"
               shape="circle"
               logo_alignment="left"

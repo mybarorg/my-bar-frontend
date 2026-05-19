@@ -24,7 +24,7 @@ export class AxiosInterceptor {
         return config
       },
       (error: AxiosError) => {
-        return Promise.reject(error)
+        throw error
       }
     )
 
@@ -46,7 +46,7 @@ export class AxiosInterceptor {
                 return axios(originalRequest)
               })
               .catch(err => {
-                return Promise.reject(err)
+                throw err
               })
           }
 
@@ -68,19 +68,19 @@ export class AxiosInterceptor {
               AuthTokenService.clearTokens()
 
               // Rediriger vers la page de login
-              window.location.href = "/login"
-              return Promise.reject(refreshError)
+              globalThis.location.href = "/login"
+              throw refreshError
             } finally {
               this.isRefreshing = false
             }
           } else {
             AuthTokenService.clearTokens()
-            window.location.href = "/login"
-            return Promise.reject(error)
+            globalThis.location.href = "/login"
+            throw error
           }
         }
 
-        return Promise.reject(error)
+        throw error
       }
     )
   }

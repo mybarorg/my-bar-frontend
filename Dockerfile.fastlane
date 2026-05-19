@@ -48,11 +48,9 @@ RUN curl -o sdk.zip https://dl.google.com/android/repository/commandlinetools-li
 ENV ANDROID_HOME=/opt/android-sdk
 ENV PATH=$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$PATH
 
-# Accepter les licences Android automatiquement
-RUN bash -c "yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses"
-
-# Installer les composants nécessaires
-RUN bash -c "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager \
+# Accepter les licences et installer les composants Android
+RUN bash -c "yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses" && \
+    bash -c "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager \
     'platforms;android-35' \
     'build-tools;35.0.0' \
     'platform-tools'"

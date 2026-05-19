@@ -21,9 +21,9 @@ interface GeoFeature {
   geometry: { type: string; coordinates: [number, number] }
 }
 
-interface CitySelectorProps {
+type CitySelectorProps = Readonly<{
   onCitySelected: (city: CityData) => void
-}
+}>
 
 export function CitySelector({ onCitySelected }: CitySelectorProps) {
   const [query, setQuery] = useState("")

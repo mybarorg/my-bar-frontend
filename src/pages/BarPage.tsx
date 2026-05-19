@@ -35,6 +35,8 @@ import type { ScheduleResDto } from "@/api/models/ScheduleResDto"
 import type { OffsetPaginatedDto } from "@/api/models/OffsetPaginatedDto"
 import { toast } from "sonner"
 import { writeToClipboard } from "@/lib/clipboard"
+import { getOffsetPageItems } from "@/lib/pagination"
+import { ReviewStarRating } from "@/components/StarRating"
 
 const DAYS = [
   { day: 1, label: "Lundi", short: "Lun" },
@@ -82,10 +84,9 @@ export default function BarPage() {
                 limit: 50,
                 page: 1,
               })
-            const likes = likesRes.data as unknown as {
-              id: string
-              barId: string
-            }[]
+            const likes = getOffsetPageItems<{ id: string; barId: string }>(
+              likesRes
+            )
             const liked = likes.some(l => l.barId === id)
             setIsLiked(liked)
           } catch (err) {
@@ -101,7 +102,7 @@ export default function BarPage() {
             limit: 5,
           })
 
-        const fetchedRatings = ratingsResponse.data as unknown as RatingResDto[]
+        const fetchedRatings = getOffsetPageItems<RatingResDto>(ratingsResponse)
         setRatings(fetchedRatings)
 
         // Fetch Schedules
@@ -111,8 +112,7 @@ export default function BarPage() {
               limit: 100,
               page: 1,
             })
-          const all =
-            (schedulesRes as unknown as { data: ScheduleResDto[] }).data ?? []
+          const all = getOffsetPageItems<ScheduleResDto>(schedulesRes)
           setSchedules(all.filter(s => s.bar_id === id))
         } catch {
           // silently ignore if schedules fail
@@ -191,13 +191,13 @@ export default function BarPage() {
         await navigator.share({
           title: bar.name,
           text: `Découvrez ${bar.name} sur MyBar`,
-          url: window.location.href,
+          url: globalThis.location.href,
         })
       } catch (error) {
         console.error(error)
       }
     } else {
-      await writeToClipboard(window.location.href)
+      await writeToClipboard(globalThis.location.href)
     }
   }
 
@@ -222,12 +222,12 @@ export default function BarPage() {
 
   const handleNavigation = () => {
     if (bar.latitude && bar.longitude) {
-      window.open(
+      globalThis.open(
         `https://www.google.com/maps/dir/?api=1&destination=${bar.latitude},${bar.longitude}`,
         "_blank"
       )
     } else if (bar.address) {
-      window.open(
+      globalThis.open(
         `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(bar.address)}`,
         "_blank"
       )
@@ -330,9 +330,9 @@ export default function BarPage() {
 
         {/* Action Buttons */}
         <div className="flex justify-between gap-4 overflow-x-auto pb-2 scrollbar-hide">
-          {actions.map((action, idx) => (
+          {actions.map(action => (
             <button
-              key={idx}
+              key={action.label}
               onClick={action.onClick}
               disabled={action.disabled}
               className="flex flex-col items-center gap-2 min-w-[70px]"
@@ -518,15 +518,15 @@ export default function BarPage() {
           <div className="space-y-3">
             <h2 className="font-bold text-lg">Galerie</h2>
             <div className="flex gap-3 overflow-x-auto pb-4 -mx-5 px-5 scrollbar-hide">
-              {gallery.map((img, idx) => (
+              {gallery.map(img => (
                 <button
-                  key={idx}
+                  key={img}
                   className="h-32 w-48 overflow-hidden rounded-lg flex-shrink-0 cursor-pointer hover:opacity-90 transition-opacity focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
                   onClick={() => setSelectedImage(img)}
                 >
                   <img
                     src={img}
-                    alt={`Gallery ${idx + 1}`}
+                    alt={bar.name}
                     className="h-full w-full object-cover"
                   />
                 </button>
@@ -574,19 +574,7 @@ export default function BarPage() {
                             <span className="text-sm text-muted-foreground">
                               {review.rating}/5
                             </span>
-                            <div className="flex">
-                              {[...Array(5)].map((_, i) => (
-                                <Star
-                                  key={i}
-                                  className={cn(
-                                    "h-3.5 w-3.5",
-                                    i < review.rating
-                                      ? "fill-yellow-400 text-yellow-400"
-                                      : "fill-muted text-muted"
-                                  )}
-                                />
-                              ))}
-                            </div>
+                            <ReviewStarRating rating={review.rating} />
                           </div>
                         </div>
                         <p className="text-sm text-muted-foreground italic leading-relaxed">

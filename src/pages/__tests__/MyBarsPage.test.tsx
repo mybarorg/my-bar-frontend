@@ -9,8 +9,6 @@ import type { CancelablePromise } from "@/api/core/CancelablePromise"
 import type { OffsetPaginatedDto } from "@/api/models/OffsetPaginatedDto"
 import type { BarResDto } from "@/api/models/BarResDto"
 import type { UserResDto } from "@/api/models/UserResDto"
-import type { RoleResDto } from "@/api/models/RoleResDto"
-import type { LightBarMemberResDto } from "@/api/models/LightBarMemberResDto"
 
 // Mock du useNavigate
 const mockNavigate = vi.fn()
@@ -135,9 +133,7 @@ const createMockApiResponse = (
 
 const createNeverResolvingPromise =
   (): CancelablePromise<OffsetPaginatedDto> => {
-    return new Promise(
-      () => {}
-    ) as unknown as CancelablePromise<OffsetPaginatedDto>
+    return new Promise(() => {}) as CancelablePromise<OffsetPaginatedDto>
   }
 
 const mockUser: UserResDto = {
@@ -148,7 +144,7 @@ const mockUser: UserResDto = {
   role: {
     id: "role-1",
     name: "USER",
-  } as RoleResDto,
+  },
   createdAt: new Date().toISOString(),
   updatedAt: new Date().toISOString(),
   barMembers: [
@@ -158,16 +154,16 @@ const mockUser: UserResDto = {
       role: {
         id: "role-owner",
         name: "OWNER",
-      } as RoleResDto,
-    } as LightBarMemberResDto,
+      },
+    },
     {
       id: "member-2",
       barId: "bar-2",
       role: {
         id: "role-admin",
         name: "ADMIN",
-      } as RoleResDto,
-    } as LightBarMemberResDto,
+      },
+    },
   ],
   bio: undefined,
   isOnboarded: true,

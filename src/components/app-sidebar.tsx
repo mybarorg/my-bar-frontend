@@ -50,7 +50,7 @@ export function AppSidebar() {
                 <SidebarGroup>
                   <SidebarGroupContent className="gap-0">
                     <SidebarMenu>
-                      {mainMenu.map((item, index) =>
+                      {mainMenu.map(item =>
                         item.items && item.items.length > 0 ? (
                           <Collapsible
                             key={item.title}
@@ -89,7 +89,7 @@ export function AppSidebar() {
                             </SidebarMenuItem>
                           </Collapsible>
                         ) : (
-                          <SidebarMenuItem key={index}>
+                          <SidebarMenuItem key={item.url}>
                             <SidebarMenuButton asChild>
                               <Link
                                 to={item.url}

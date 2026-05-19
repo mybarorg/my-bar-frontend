@@ -1,9 +1,9 @@
 import { Button } from "@/components/ui/button"
 
-interface GoogleNativeButtonProps {
+type GoogleNativeButtonProps = Readonly<{
   onClick: () => void
   label?: string
-}
+}>
 
 export function GoogleNativeButton({
   onClick,

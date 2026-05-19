@@ -79,7 +79,7 @@ export default function Home() {
                 value: JSON.stringify(city),
               })
               setSelectedCity(city)
-              window.location.reload()
+              globalThis.location.reload()
             }}
           />
         </div>
@@ -98,7 +98,7 @@ export default function Home() {
             onClick={async () => {
               await Preferences.remove({ key: "city_fallback" })
               setSelectedCity(null)
-              window.location.reload()
+              globalThis.location.reload()
             }}
           >
             Changer

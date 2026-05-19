@@ -3,10 +3,10 @@ import { Badge } from "@/components/ui/badge"
 import { Calendar, MapPin } from "lucide-react"
 import { Event } from "@/types/event"
 
-interface EventCardProps {
+type EventCardProps = Readonly<{
   event: Event
   onClick?: () => void
-}
+}>
 
 export function EventCard({ event, onClick }: EventCardProps) {
   return (

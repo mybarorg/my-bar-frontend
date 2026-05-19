@@ -27,9 +27,9 @@ import { PriceUnit } from "@/api/models/PriceUnit"
 import { toast } from "sonner"
 import { motion, AnimatePresence } from "framer-motion"
 
-interface MenuTabProps {
+type MenuTabProps = Readonly<{
   barId: string
-}
+}>
 
 export function MenuTab({ barId }: MenuTabProps) {
   const [barItems, setBarItems] = useState<BarMenuItemResDto[]>([])
@@ -106,7 +106,7 @@ export function MenuTab({ barId }: MenuTabProps) {
             id: p.id,
             price: p.price,
             quantity: p.quantity,
-            unit: p.unit as PriceUnit,
+            unit: p.unit ?? PriceUnit.CL,
           }))
         : [{ price: 0, quantity: 0, unit: PriceUnit.CL }]
     )
@@ -207,6 +207,103 @@ export function MenuTab({ barId }: MenuTabProps) {
 
   const isEditMode = editingItem !== null
 
+  const renderBarItemsContent = () => {
+    if (isLoading) {
+      return (
+        <div className="flex flex-col items-center justify-center p-12 gap-4">
+          <Loader2 className="h-10 w-10 animate-spin text-primary" />
+          <p className="text-sm text-muted-foreground">Chargement...</p>
+        </div>
+      )
+    }
+
+    if (barItems.length === 0) {
+      return (
+        <div className="text-center py-12 border-2 border-dashed rounded-lg">
+          <div className="mx-auto h-12 w-12 text-muted-foreground/50 mb-3 flex items-center justify-center">
+            <Beer className="h-10 w-10" />
+          </div>
+          <p className="text-sm text-muted-foreground">
+            Aucun produit sur votre carte
+          </p>
+        </div>
+      )
+    }
+
+    return (
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <AnimatePresence mode="popLayout">
+          {barItems.map(item => {
+            const isCurrentlyEditing = editingItem?.id === item.id
+
+            return (
+              <motion.div
+                key={item.id}
+                layout
+                initial={{ opacity: 0, scale: 0.95 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.9 }}
+              >
+                <Card
+                  className={`h-full flex flex-col ${item.isAvailable === false ? "opacity-60" : ""} ${isCurrentlyEditing ? "ring-2 ring-primary" : ""}`}
+                >
+                  <CardHeader className="p-4 pb-2">
+                    <div className="flex justify-between items-start">
+                      <div>
+                        <CardTitle className="text-base leading-tight">
+                          {item.menuItem?.name || "Inconnu"}
+                        </CardTitle>
+                        <span className="text-xs text-muted-foreground">
+                          {item.menuItem?.category?.name}
+                        </span>
+                      </div>
+                      <div className="flex gap-1">
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className="h-7 w-7 text-muted-foreground hover:bg-secondary"
+                          onClick={() =>
+                            isCurrentlyEditing
+                              ? closeForm()
+                              : openEditForm(item)
+                          }
+                        >
+                          <Pencil className="h-3.5 w-3.5" />
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className="h-7 w-7 text-destructive hover:bg-destructive/10"
+                          onClick={() => handleDelete(item.id)}
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                        </Button>
+                      </div>
+                    </div>
+                  </CardHeader>
+                  <CardContent className="p-4 pt-2 mt-auto">
+                    <div className="flex flex-wrap gap-1.5">
+                      {item.prices?.map(price => (
+                        <Badge
+                          key={price.id}
+                          variant="secondary"
+                          className="font-mono text-xs"
+                        >
+                          {price.price}€ / {price.quantity}
+                          {price.unit?.toLowerCase() || ""}
+                        </Badge>
+                      ))}
+                    </div>
+                  </CardContent>
+                </Card>
+              </motion.div>
+            )
+          })}
+        </AnimatePresence>
+      </div>
+    )
+  }
+
   return (
     <Card className="border-none shadow-none bg-transparent">
       <CardHeader className="px-0 pt-0">
@@ -295,7 +392,9 @@ export function MenuTab({ barId }: MenuTabProps) {
                       <Label>Prix & Quantités</Label>
                       {prices.map((p, index) => (
                         <div
-                          key={index}
+                          key={
+                            p.id ?? `price-${p.unit}-${p.quantity}-${p.price}`
+                          }
                           className="flex flex-col sm:flex-row gap-2 items-center bg-secondary/20 p-3 rounded-lg border"
                         >
                           <Input
@@ -414,92 +513,7 @@ export function MenuTab({ barId }: MenuTabProps) {
         </AnimatePresence>
 
         {/* List of menu items */}
-        {isLoading ? (
-          <div className="flex flex-col items-center justify-center p-12 gap-4">
-            <Loader2 className="h-10 w-10 animate-spin text-primary" />
-            <p className="text-sm text-muted-foreground">Chargement...</p>
-          </div>
-        ) : barItems.length === 0 ? (
-          <div className="text-center py-12 border-2 border-dashed rounded-lg">
-            <div className="mx-auto h-12 w-12 text-muted-foreground/50 mb-3 flex items-center justify-center">
-              <Beer className="h-10 w-10" />
-            </div>
-            <p className="text-sm text-muted-foreground">
-              Aucun produit sur votre carte
-            </p>
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            <AnimatePresence mode="popLayout">
-              {barItems.map(item => {
-                const isCurrentlyEditing = editingItem?.id === item.id
-
-                return (
-                  <motion.div
-                    key={item.id}
-                    layout
-                    initial={{ opacity: 0, scale: 0.95 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    exit={{ opacity: 0, scale: 0.9 }}
-                  >
-                    <Card
-                      className={`h-full flex flex-col ${!item.isAvailable ? "opacity-60" : ""} ${isCurrentlyEditing ? "ring-2 ring-primary" : ""}`}
-                    >
-                      <CardHeader className="p-4 pb-2">
-                        <div className="flex justify-between items-start">
-                          <div>
-                            <CardTitle className="text-base leading-tight">
-                              {item.menuItem?.name || "Inconnu"}
-                            </CardTitle>
-                            <span className="text-xs text-muted-foreground">
-                              {item.menuItem?.category?.name}
-                            </span>
-                          </div>
-                          <div className="flex gap-1">
-                            <Button
-                              variant="ghost"
-                              size="icon"
-                              className="h-7 w-7 text-muted-foreground hover:bg-secondary"
-                              onClick={() =>
-                                isCurrentlyEditing
-                                  ? closeForm()
-                                  : openEditForm(item)
-                              }
-                            >
-                              <Pencil className="h-3.5 w-3.5" />
-                            </Button>
-                            <Button
-                              variant="ghost"
-                              size="icon"
-                              className="h-7 w-7 text-destructive hover:bg-destructive/10"
-                              onClick={() => handleDelete(item.id)}
-                            >
-                              <Trash2 className="h-3.5 w-3.5" />
-                            </Button>
-                          </div>
-                        </div>
-                      </CardHeader>
-                      <CardContent className="p-4 pt-2 mt-auto">
-                        <div className="flex flex-wrap gap-1.5">
-                          {item.prices?.map(price => (
-                            <Badge
-                              key={price.id}
-                              variant="secondary"
-                              className="font-mono text-xs"
-                            >
-                              {price.price}€ / {price.quantity}
-                              {price.unit?.toLowerCase() || ""}
-                            </Badge>
-                          ))}
-                        </div>
-                      </CardContent>
-                    </Card>
-                  </motion.div>
-                )
-              })}
-            </AnimatePresence>
-          </div>
-        )}
+        {renderBarItemsContent()}
       </CardContent>
     </Card>
   )

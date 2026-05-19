@@ -4,10 +4,10 @@ import { Badge } from "@/components/ui/badge"
 import { Calendar, MapPin, Users } from "lucide-react"
 import { useNavigate } from "react-router-dom"
 
-interface EventApiCardProps {
+type EventApiCardProps = Readonly<{
   event: EventResDto
   onClick?: () => void
-}
+}>
 
 export function EventApiCard({ event, onClick }: EventApiCardProps) {
   const navigate = useNavigate()

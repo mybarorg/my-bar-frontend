@@ -2,11 +2,11 @@ import { ReactNode } from "react"
 import { Button } from "@/components/ui/button"
 import { ArrowRight } from "lucide-react"
 
-interface HorizontalListProps {
+type HorizontalListProps = Readonly<{
   title: string
   children: ReactNode
   onViewAll?: () => void
-}
+}>
 
 export function HorizontalList({
   title,

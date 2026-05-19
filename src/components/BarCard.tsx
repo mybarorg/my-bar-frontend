@@ -1,10 +1,10 @@
 import { BarResDto } from "@/api"
 import { Star, Clock, Beer, Coffee } from "lucide-react"
 
-interface BarCardProps {
+type BarCardProps = Readonly<{
   bar: BarResDto
   onClick?: () => void
-}
+}>
 
 export function BarCard({ bar, onClick }: BarCardProps) {
   return (

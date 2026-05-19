@@ -14,10 +14,10 @@ import { apiService } from "@/services/api"
 import { BarResDto } from "@/api/models/BarResDto"
 import { toast } from "sonner"
 
-interface SettingsTabProps {
+type SettingsTabProps = Readonly<{
   bar: BarResDto
   onBarUpdated: (updatedBar: BarResDto) => void
-}
+}>
 
 export function SettingsTab({ bar, onBarUpdated }: SettingsTabProps) {
   const [formData, setFormData] = useState({

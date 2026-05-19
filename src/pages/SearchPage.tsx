@@ -19,6 +19,7 @@ import type { EventResDto } from "@/api/models/EventResDto"
 import type { MenuCategoryResDto } from "@/api/models/MenuCategoryResDto"
 import type { MenuItemResDto } from "@/api/models/MenuItemResDto"
 import { Preferences } from "@capacitor/preferences"
+import { getOffsetPageItems } from "@/lib/pagination"
 
 export default function SearchPage() {
   const navigate = useNavigate()
@@ -102,8 +103,7 @@ export default function SearchPage() {
           }),
         ])
         setAvailableCategories(catRes.data as MenuCategoryResDto[])
-        const itemsPaginated = itemRes as unknown as { data: MenuItemResDto[] }
-        setAvailableMenuItems(itemsPaginated.data ?? [])
+        setAvailableMenuItems(getOffsetPageItems<MenuItemResDto>(itemRes))
       } catch (error) {
         console.error("Failed to fetch filters:", error)
       }
@@ -172,11 +172,8 @@ export default function SearchPage() {
           eventsPromise,
         ])
 
-        const barsPaginated = barsRes as unknown as { data: BarResDto[] }
-        setBars(barsPaginated.data ?? [])
-
-        const eventsPaginated = eventsRes as unknown as { data: EventResDto[] }
-        setEvents(eventsPaginated.data ?? [])
+        setBars(getOffsetPageItems<BarResDto>(barsRes))
+        setEvents(getOffsetPageItems<EventResDto>(eventsRes))
       } catch (error) {
         console.error("Failed to search:", error)
       } finally {
@@ -186,6 +183,73 @@ export default function SearchPage() {
 
     fetchResults()
   }, [debouncedQuery, selectedCategories, selectedMenuItems])
+
+  const renderSearchResults = () => {
+    if (loading) {
+      return (
+        <div className="flex justify-center p-8">
+          <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+        </div>
+      )
+    }
+
+    if (bars.length === 0 && events.length === 0) {
+      return (
+        <div className="text-center py-10 text-muted-foreground">
+          Aucun résultat trouvé{" "}
+          {debouncedQuery ? `pour "${debouncedQuery}"` : "pour ces critères"}
+        </div>
+      )
+    }
+
+    return (
+      <div className="space-y-6">
+        {events.length > 0 && (
+          <div className="space-y-3">
+            <h3 className="text-sm font-medium text-muted-foreground">
+              Événements ({events.length})
+            </h3>
+            <div className="flex gap-3 overflow-x-auto pb-4 snap-x hide-scrollbar">
+              {events.map(event => (
+                <EventApiCard
+                  key={event.id}
+                  event={event}
+                  onClick={() => {
+                    if (event.title) {
+                      saveRecentSearch(event.title.trim())
+                    }
+                    navigate(`/events/${event.id}`)
+                  }}
+                />
+              ))}
+            </div>
+          </div>
+        )}
+
+        {bars.length > 0 && (
+          <div className="space-y-3">
+            <h3 className="text-sm font-medium text-muted-foreground">
+              Bars ({bars.length})
+            </h3>
+            <div className="grid gap-3">
+              {bars.map(bar => (
+                <CompactBarCard
+                  key={bar.id}
+                  bar={bar}
+                  onClick={() => {
+                    if (bar.name) {
+                      saveRecentSearch(bar.name.trim())
+                    }
+                    navigate(`/bar/${bar.id}`)
+                  }}
+                />
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
+    )
+  }
 
   return (
     <motion.div
@@ -375,9 +439,9 @@ export default function SearchPage() {
               </h3>
               <div className="flex flex-wrap gap-2">
                 {recentSearches.length > 0 ? (
-                  recentSearches.map((term, i) => (
+                  recentSearches.map(term => (
                     <Button
-                      key={i}
+                      key={term}
                       variant="secondary"
                       size="sm"
                       className="rounded-full"
@@ -395,66 +459,7 @@ export default function SearchPage() {
             </div>
           </div>
         ) : (
-          <div className="space-y-6 pb-6">
-            {loading ? (
-              <div className="flex justify-center p-8">
-                <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
-              </div>
-            ) : bars.length === 0 && events.length === 0 ? (
-              <div className="text-center py-10 text-muted-foreground">
-                Aucun résultat trouvé{" "}
-                {debouncedQuery
-                  ? `pour "${debouncedQuery}"`
-                  : "pour ces critères"}
-              </div>
-            ) : (
-              <div className="space-y-6">
-                {events.length > 0 && (
-                  <div className="space-y-3">
-                    <h3 className="text-sm font-medium text-muted-foreground">
-                      Événements ({events.length})
-                    </h3>
-                    <div className="flex gap-3 overflow-x-auto pb-4 snap-x hide-scrollbar">
-                      {events.map(event => (
-                        <EventApiCard
-                          key={event.id}
-                          event={event}
-                          onClick={() => {
-                            if (event.title) {
-                              saveRecentSearch(event.title.trim())
-                            }
-                            navigate(`/events/${event.id}`)
-                          }}
-                        />
-                      ))}
-                    </div>
-                  </div>
-                )}
-
-                {bars.length > 0 && (
-                  <div className="space-y-3">
-                    <h3 className="text-sm font-medium text-muted-foreground">
-                      Bars ({bars.length})
-                    </h3>
-                    <div className="grid gap-3">
-                      {bars.map(bar => (
-                        <CompactBarCard
-                          key={bar.id}
-                          bar={bar}
-                          onClick={() => {
-                            if (bar.name) {
-                              saveRecentSearch(bar.name.trim())
-                            }
-                            navigate(`/bar/${bar.id}`)
-                          }}
-                        />
-                      ))}
-                    </div>
-                  </div>
-                )}
-              </div>
-            )}
-          </div>
+          <div className="space-y-6 pb-6">{renderSearchResults()}</div>
         )}
       </div>
     </motion.div>

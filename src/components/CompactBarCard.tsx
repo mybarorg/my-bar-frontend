@@ -2,10 +2,10 @@ import { BarResDto } from "@/api/models/BarResDto"
 import { Star, MapPin, Beer } from "lucide-react"
 import { useNavigate } from "react-router-dom"
 
-interface CompactBarCardProps {
+type CompactBarCardProps = Readonly<{
   bar: BarResDto
   onClick?: () => void
-}
+}>
 
 export function CompactBarCard({ bar, onClick }: CompactBarCardProps) {
   const navigate = useNavigate()

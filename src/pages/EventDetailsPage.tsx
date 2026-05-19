@@ -24,29 +24,72 @@ import { useAuth } from "@/hooks/useAuth"
 import { writeToClipboard } from "@/lib/clipboard"
 import { toast } from "sonner"
 import { cn } from "@/lib/utils"
+import type { UserResDto } from "@/api/models/UserResDto"
 
-export default function EventDetailsPage() {
-  const { id } = useParams<{ id: string }>()
-  const navigate = useNavigate()
-  const { user } = useAuth()
+function getRegisterButtonLabel(
+  isSubmitting: boolean,
+  isFull: boolean
+): string {
+  if (isSubmitting) return "Inscription..."
+  if (isFull) return "Complet"
+  return "S'inscrire à l'événement"
+}
+
+function getProgressBarColorClass(
+  isFull: boolean,
+  progressPercent: number
+): string {
+  if (isFull || progressPercent >= 100) return "bg-red-500"
+  if (progressPercent >= 80) return "bg-amber-500"
+  return "bg-emerald-500"
+}
+
+function EventStatusBadge({ event }: Readonly<{ event: EventResDto }>) {
+  if (event.isFinished) {
+    return (
+      <Badge
+        variant="secondary"
+        className="bg-secondary text-secondary-foreground"
+      >
+        Terminé
+      </Badge>
+    )
+  }
+  if (event.isStarted) {
+    return (
+      <Badge className="bg-green-500 hover:bg-green-600 text-white">
+        En cours
+      </Badge>
+    )
+  }
+  return (
+    <Badge
+      variant="outline"
+      className="bg-background border-primary/50 text-primary"
+    >
+      À venir
+    </Badge>
+  )
+}
+
+function useEventDetails(eventId: string | undefined, user: UserResDto | null) {
   const [event, setEvent] = useState<EventResDto | null>(null)
   const [loading, setLoading] = useState(true)
-
   const [userEventId, setUserEventId] = useState<string | null>(null)
-  const [isSubmitting, setIsSubmitting] = useState(false)
-  const [selectedImage, setSelectedImage] = useState<string | null>(null)
 
   useEffect(() => {
     const fetchEventData = async () => {
-      if (!id) return
+      if (!eventId) return
       try {
-        const data = await apiService.events.eventControllerFindOneV1({ id })
-        setEvent(data as EventResDto)
+        const data = await apiService.events.eventControllerFindOneV1({
+          id: eventId,
+        })
+        setEvent(data)
 
         if (user) {
           const myEvents =
             await apiService.userEvents.userEventControllerGetMyEventsV1()
-          const userEvent = myEvents.find(ue => ue.event.id === id)
+          const userEvent = myEvents.find(ue => ue.event.id === eventId)
           if (userEvent) {
             setUserEventId(userEvent.id)
           }
@@ -59,7 +102,20 @@ export default function EventDetailsPage() {
     }
 
     fetchEventData()
-  }, [id, user])
+  }, [eventId, user])
+
+  return { event, setEvent, loading, userEventId, setUserEventId }
+}
+
+export default function EventDetailsPage() {
+  const { id } = useParams<{ id: string }>()
+  const navigate = useNavigate()
+  const { user } = useAuth()
+  const { event, setEvent, loading, userEventId, setUserEventId } =
+    useEventDetails(id, user ?? null)
+
+  const [isSubmitting, setIsSubmitting] = useState(false)
+  const [selectedImage, setSelectedImage] = useState<string | null>(null)
 
   const handleRegister = async () => {
     if (!event) return
@@ -149,11 +205,11 @@ export default function EventDetailsPage() {
 
     const blob = new Blob([icsContent], { type: "text/calendar;charset=utf-8" })
     const link = document.createElement("a")
-    link.href = window.URL.createObjectURL(blob)
+    link.href = globalThis.URL.createObjectURL(blob)
     link.setAttribute("download", `${event.title.replace(/\s+/g, "_")}.ics`)
     document.body.appendChild(link)
     link.click()
-    document.body.removeChild(link)
+    link.remove()
 
     toast.success("Événement ajouté au calendrier (téléchargement lancé)")
   }
@@ -184,19 +240,21 @@ export default function EventDetailsPage() {
   )
 
   const handleNavigation = () => {
-    if (bar?.latitude && bar?.longitude) {
-      window.open(
+    if (bar?.latitude != null && bar?.longitude != null) {
+      globalThis.open(
         `https://www.google.com/maps/dir/?api=1&destination=${bar.latitude},${bar.longitude}`,
         "_blank"
       )
-    } else if (bar?.address) {
-      window.open(
+      return
+    }
+    if (bar?.address) {
+      globalThis.open(
         `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(bar.address)}`,
         "_blank"
       )
-    } else {
-      toast.error("L'adresse du bar n'est pas disponible")
+      return
     }
+    toast.error("L'adresse du bar n'est pas disponible")
   }
 
   const handleShare = async () => {
@@ -205,13 +263,13 @@ export default function EventDetailsPage() {
         await navigator.share({
           title: event.title,
           text: `Rejoins-moi pour l'événement "${event.title}" à ${bar?.name} !`,
-          url: window.location.href,
+          url: globalThis.location.href,
         })
       } catch (error) {
         console.error(error)
       }
     } else {
-      await writeToClipboard(window.location.href)
+      await writeToClipboard(globalThis.location.href)
     }
   }
 
@@ -237,15 +295,21 @@ export default function EventDetailsPage() {
       {/* Header Image */}
       <div className="relative h-72 w-full">
         {event.favoritePicture || bar?.favoritePicture ? (
-          <img
-            src={event.favoritePicture || bar?.favoritePicture}
-            alt={event.title}
-            className="w-full h-full object-cover cursor-pointer hover:brightness-95 transition-all duration-300"
+          <button
+            type="button"
+            className="w-full h-full p-0 border-0 cursor-pointer hover:brightness-95 transition-all duration-300"
             onClick={() => {
               const img = event.favoritePicture || bar?.favoritePicture
               if (img) setSelectedImage(img)
             }}
-          />
+            aria-label="Agrandir l'image de l'événement"
+          >
+            <img
+              src={event.favoritePicture || bar?.favoritePicture}
+              alt={event.title}
+              className="w-full h-full object-cover pointer-events-none"
+            />
+          </button>
         ) : (
           <div className="flex h-full w-full items-center justify-center bg-muted">
             <Calendar className="h-12 w-12 text-muted-foreground/20 animate-pulse" />
@@ -278,25 +342,7 @@ export default function EventDetailsPage() {
         {/* Title and Badges */}
         <div>
           <div className="flex items-center gap-2 mb-3">
-            {event.isFinished ? (
-              <Badge
-                variant="secondary"
-                className="bg-secondary text-secondary-foreground"
-              >
-                Terminé
-              </Badge>
-            ) : event.isStarted ? (
-              <Badge className="bg-green-500 hover:bg-green-600 text-white">
-                En cours
-              </Badge>
-            ) : (
-              <Badge
-                variant="outline"
-                className="bg-background border-primary/50 text-primary"
-              >
-                À venir
-              </Badge>
-            )}
+            <EventStatusBadge event={event} />
           </div>
           <h1 className="text-3xl font-extrabold tracking-tight text-foreground mb-4">
             {event.title}
@@ -305,9 +351,9 @@ export default function EventDetailsPage() {
 
         {/* Action Buttons */}
         <div className="flex justify-between gap-4 overflow-x-auto pb-2 scrollbar-hide">
-          {actions.map((action, idx) => (
+          {actions.map(action => (
             <button
-              key={idx}
+              key={action.label}
               onClick={action.onClick}
               disabled={action.disabled}
               className="flex flex-col items-center gap-2 min-w-[70px] focus:outline-none"
@@ -345,11 +391,7 @@ export default function EventDetailsPage() {
             <div
               className={cn(
                 "h-full rounded-full transition-all duration-500 ease-out",
-                event.isFull || progressPercent >= 100
-                  ? "bg-red-500"
-                  : progressPercent >= 80
-                    ? "bg-amber-500"
-                    : "bg-emerald-500"
+                getProgressBarColorClass(event.isFull, progressPercent)
               )}
               style={{ width: `${progressPercent}%` }}
             />
@@ -487,12 +529,10 @@ export default function EventDetailsPage() {
             {isSubmitting ? (
               <>
                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                Inscription...
+                {getRegisterButtonLabel(true, event.isFull)}
               </>
-            ) : event.isFull ? (
-              "Complet"
             ) : (
-              "S'inscrire à l'événement"
+              getRegisterButtonLabel(false, event.isFull)
             )}
           </Button>
         )}

@@ -4,9 +4,9 @@ import { Badge } from "@/components/ui/badge"
 import { useNavigate } from "react-router-dom"
 import bars from "@/mocks/bars_mocks"
 
-interface EventCardProps {
+type EventCardProps = Readonly<{
   event: Event
-}
+}>
 
 export function EventCard({ event }: EventCardProps) {
   const navigate = useNavigate()

@@ -4,15 +4,16 @@ import { BarResDto } from "@/api/models/BarResDto"
 import { HorizontalList } from "./HorizontalList"
 import { BarCard } from "@/components/BarCard"
 import { apiService } from "@/services/api"
+import { getOffsetPageItems } from "@/lib/pagination"
 import { useGeolocation } from "@/hooks/useGeolocation"
 import { UserResDto } from "@/api"
 
-interface BarsHorizontalListProps {
+type BarsHorizontalListProps = Readonly<{
   title: string
   isNearToMe?: boolean
   liked?: boolean
   user?: UserResDto
-}
+}>
 
 export function BarsHorizontalList({
   title,
@@ -26,19 +27,19 @@ export function BarsHorizontalList({
   const [loading, setLoading] = useState(true)
   const [locationDenied, setLocationDenied] = useState(false)
 
-  const handleViewAll = () => {
-    if (isNearToMe) {
-      navigate("/map")
-    } else {
-      const searchParams = new URLSearchParams()
-      if (liked) searchParams.set("liked", "true")
-      if (title === "Recommandés pour vous")
-        searchParams.set("recommended", "true")
+  const navigateToMap = () => navigate("/map")
 
-      const query = searchParams.toString()
-      navigate(query ? `/bars?${query}` : "/bars")
-    }
+  const navigateToBarsList = () => {
+    const searchParams = new URLSearchParams()
+    if (liked) searchParams.set("liked", "true")
+    if (title === "Recommandés pour vous")
+      searchParams.set("recommended", "true")
+
+    const query = searchParams.toString()
+    navigate(query ? `/bars?${query}` : "/bars")
   }
+
+  const handleViewAll = isNearToMe ? navigateToMap : navigateToBarsList
 
   useEffect(() => {
     const fetchBars = async () => {
@@ -73,7 +74,7 @@ export function BarsHorizontalList({
         // Adapter to match frontend Bar type
         // Backend response.data is technically Array<Record<string, any>> in generated types
         // We cast to unknown then to BarResDto[] to be safe and avoid lint errors
-        const dtoList = response.data as unknown as BarResDto[]
+        const dtoList = getOffsetPageItems<BarResDto>(response)
 
         setBars(dtoList)
       } catch (error) {
@@ -93,7 +94,7 @@ export function BarsHorizontalList({
       <HorizontalList title={title} onViewAll={handleViewAll}>
         {[1, 2, 3].map(i => (
           <div
-            key={i}
+            key={`skeleton-${i}`}
             className="min-w-[280px] w-[280px] h-[300px] bg-muted/20 animate-pulse rounded-xl"
           />
         ))}
