@@ -11,10 +11,10 @@ import { Button } from "@/components/ui/button"
 import { useNavigate } from "react-router-dom"
 import { BarResDto } from "@/api"
 
-interface MapBarCardProps {
+type MapBarCardProps = Readonly<{
   bar: BarResDto
   onClose: () => void
-}
+}>
 
 export function MapBarCard({ bar, onClose }: MapBarCardProps) {
   const navigate = useNavigate()
@@ -22,7 +22,7 @@ export function MapBarCard({ bar, onClose }: MapBarCardProps) {
   const handleNavigation = () => {
     // Open native maps app
     const url = `https://www.google.com/maps/dir/?api=1&destination=${bar.latitude},${bar.longitude}`
-    window.open(url, "_blank")
+    globalThis.open(url, "_blank")
   }
 
   const handleViewDetails = () => {
@@ -116,9 +116,9 @@ export function MapBarCard({ bar, onClose }: MapBarCardProps) {
             <div className="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar">
               <Tag className="w-4 h-4 shrink-0 text-muted-foreground" />
               <div className="flex gap-1.5">
-                {bar.favorites?.map((tag, i) => (
+                {bar.favorites?.map(tag => (
                   <span
-                    key={i}
+                    key={tag}
                     className="px-2 py-0.5 bg-secondary text-secondary-foreground rounded-full text-xs whitespace-nowrap"
                   >
                     {tag}

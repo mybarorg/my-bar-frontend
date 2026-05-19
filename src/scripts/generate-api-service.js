@@ -1,8 +1,8 @@
-import http from "http"
-import https from "https"
-import { writeFile, rm } from "fs"
+import http from "node:http"
+import https from "node:https"
+import { writeFile, rm } from "node:fs"
 import { emptydir } from "fs-extra"
-import { join, dirname } from "path"
+import { join, dirname } from "node:path"
 import { generate } from "openapi-typescript-codegen"
 import { fileURLToPath } from "url"
 

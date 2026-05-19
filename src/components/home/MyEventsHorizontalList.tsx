@@ -44,7 +44,7 @@ export function MyEventsHorizontalList() {
       <HorizontalList title="Mes billets">
         {[1, 2].map(i => (
           <div
-            key={i}
+            key={`skeleton-${i}`}
             className="min-w-[280px] w-[280px] h-[100px] bg-muted/20 animate-pulse rounded-xl snap-center"
           />
         ))}

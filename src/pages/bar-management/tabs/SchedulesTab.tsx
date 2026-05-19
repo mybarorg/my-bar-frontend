@@ -17,10 +17,11 @@ import type { CreateScheduleReqDto } from "@/api/models/CreateScheduleReqDto"
 import { toast } from "sonner"
 import { motion, AnimatePresence } from "framer-motion"
 import { format, parse } from "date-fns"
+import { getOffsetPageItems } from "@/lib/pagination"
 
-interface SchedulesTabProps {
+type SchedulesTabProps = Readonly<{
   barId: string
-}
+}>
 
 const DAYS = [
   { day: 1, label: "Lundi" },
@@ -49,7 +50,7 @@ function formatTime(time: string | undefined | null): string {
     // Utiliser la date du jour (et non 1970-01-01) pour appliquer le bon décalage DST
     const today = new Date().toISOString().slice(0, 10)
     const date = new Date(`${today}T${normalized}`)
-    if (isNaN(date.getTime())) return time.slice(0, 5)
+    if (Number.isNaN(date.getTime())) return time.slice(0, 5)
     const hours = String(date.getHours()).padStart(2, "0")
     const minutes = String(date.getMinutes()).padStart(2, "0")
     return `${hours}:${minutes}`
@@ -69,7 +70,7 @@ function formatTimeWithOffset(time: string): string {
   }
 }
 
-interface ScheduleFormProps {
+type ScheduleFormProps = Readonly<{
   form: typeof EMPTY_FORM
   setForm: React.Dispatch<React.SetStateAction<typeof EMPTY_FORM>>
   isSaving: boolean
@@ -77,7 +78,7 @@ interface ScheduleFormProps {
   onCancel: () => void
   submitLabel: string
   formKey: string
-}
+}>
 
 function ScheduleForm({
   form,
@@ -174,7 +175,7 @@ export function SchedulesTab({ barId }: SchedulesTabProps) {
         limit: 100,
         page: 1,
       })
-      const all = (res as unknown as { data: ScheduleResDto[] }).data ?? []
+      const all = getOffsetPageItems<ScheduleResDto>(res)
       setSchedules(all.filter(s => s.bar_id === barId))
     } catch (error) {
       console.error("Failed to fetch schedules", error)

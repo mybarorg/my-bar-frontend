@@ -1,13 +1,13 @@
-import { useState, useEffect, ReactNode } from "react"
+import { useState, useEffect, ReactNode, useMemo, useCallback } from "react"
 import { UserResDto } from "@/api/models/UserResDto"
 import { AuthContextType } from "@/types/auth"
 import { AuthContext } from "./AuthContext"
 import { AuthTokenService } from "@/services/auth-token"
 import { apiService } from "@/services/api"
 
-interface AuthProviderProps {
+type AuthProviderProps = Readonly<{
   children: ReactNode
-}
+}>
 
 export function AuthProvider({ children }: AuthProviderProps) {
   const [user, setUser] = useState<UserResDto | null>(null)
@@ -45,18 +45,18 @@ export function AuthProvider({ children }: AuthProviderProps) {
     initializeAuth()
   }, [])
 
-  const login = (userData: UserResDto) => {
+  const login = useCallback((userData: UserResDto) => {
     setUser(userData)
     localStorage.setItem("user", JSON.stringify(userData))
-  }
+  }, [])
 
-  const logout = () => {
+  const logout = useCallback(() => {
     setUser(null)
     localStorage.removeItem("user")
     AuthTokenService.clearTokens()
-  }
+  }, [])
 
-  const refreshProfile = async () => {
+  const refreshProfile = useCallback(async () => {
     try {
       const userData = await apiService.getCurrentUser()
       setUser(userData)
@@ -64,16 +64,19 @@ export function AuthProvider({ children }: AuthProviderProps) {
     } catch (error) {
       console.error("Failed to refresh profile", error)
     }
-  }
+  }, [])
 
-  const value: AuthContextType = {
-    user,
-    isAuthenticated: !!user,
-    isLoading,
-    login,
-    logout,
-    refreshProfile,
-  }
+  const value: AuthContextType = useMemo(
+    () => ({
+      user,
+      isAuthenticated: !!user,
+      isLoading,
+      login,
+      logout,
+      refreshProfile,
+    }),
+    [user, isLoading, login, logout, refreshProfile]
+  )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
 }

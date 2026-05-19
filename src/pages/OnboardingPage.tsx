@@ -180,7 +180,7 @@ export default function OnboardingPage() {
 
             return (
               <div
-                key={i}
+                key={`onboarding-step-${i}`}
                 className={`h-2 rounded-full transition-all duration-300 ${active ? "w-8 bg-primary" : "w-2 bg-muted-foreground/30"}`}
               />
             )

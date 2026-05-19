@@ -5,7 +5,6 @@ import { BrowserRouter } from "react-router-dom"
 import ProfilePage from "../ProfilePage"
 import * as useAuthModule from "@/hooks/useAuth"
 import type { UserResDto } from "@/api/models/UserResDto"
-import type { RoleResDto } from "@/api/models/RoleResDto"
 
 // Mock du hook useAuth
 const mockLogout = vi.fn()
@@ -129,7 +128,7 @@ const mockUser: UserResDto = {
   role: {
     id: "role-1",
     name: "USER",
-  } as RoleResDto,
+  },
   createdAt: "2024-01-15T10:00:00Z",
   updatedAt: "2024-01-15T10:00:00Z",
   barMembers: [],

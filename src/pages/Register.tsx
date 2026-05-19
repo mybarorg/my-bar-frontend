@@ -266,7 +266,7 @@ export default function Register() {
                 size="large"
                 i18nIsDynamicList
                 ux_mode="popup"
-                width={window.innerWidth * 0.8}
+                width={globalThis.innerWidth * 0.8}
                 text="signup_with"
                 shape="circle"
                 logo_alignment="left"

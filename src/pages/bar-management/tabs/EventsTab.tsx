@@ -34,10 +34,11 @@ import { format } from "date-fns"
 import { fr } from "date-fns/locale"
 import { motion, AnimatePresence } from "framer-motion"
 import { QrScannerSheet } from "../components/QrScannerSheet"
+import { getOffsetPageItems } from "@/lib/pagination"
 
-interface EventsTabProps {
+type EventsTabProps = Readonly<{
   barId: string
-}
+}>
 
 // Helper: split ISO into date + time parts for form fields
 function splitDatetime(iso: string): { date: string; time: string } {
@@ -51,6 +52,214 @@ function splitDatetime(iso: string): { date: string; time: string } {
 // Helper: combine date + time parts into ISO string
 function combineDateTime(date: string, time: string): string {
   return new Date(`${date}T${time}:00`).toISOString()
+}
+
+function getFormSubmitLabel(
+  isEditMode: boolean,
+  isUpdating: boolean,
+  isCreating: boolean
+): React.ReactNode {
+  if (isEditMode) {
+    if (isUpdating) {
+      return (
+        <>
+          <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+          Modification...
+        </>
+      )
+    }
+    return "Enregistrer"
+  }
+  if (isCreating) {
+    return (
+      <>
+        <Loader2 className="mr-2 h-4 w-4 animate-spin" /> Création...
+      </>
+    )
+  }
+  return "Confirmer"
+}
+
+function renderEventsList(
+  isLoading: boolean,
+  events: EventResDto[],
+  editingEvent: EventResDto | null,
+  closeForm: () => void,
+  openEditForm: (event: EventResDto) => void,
+  setScanningEvent: (event: EventResDto) => void,
+  handleDelete: (eventId: string) => void
+) {
+  if (isLoading) {
+    return (
+      <div className="flex flex-col items-center justify-center p-12 gap-4">
+        <Loader2 className="h-10 w-10 animate-spin text-primary" />
+        <p className="text-sm text-muted-foreground">Chargement...</p>
+      </div>
+    )
+  }
+
+  if (events.length === 0) {
+    return (
+      <div className="text-center py-12 border-2 border-dashed rounded-lg">
+        <div className="mx-auto h-12 w-12 text-muted-foreground/50 mb-3 flex items-center justify-center">
+          <CalendarDays className="h-10 w-10" />
+        </div>
+        <p className="text-sm text-muted-foreground">Aucun événement à venir</p>
+      </div>
+    )
+  }
+
+  return (
+    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <AnimatePresence mode="popLayout">
+        {events
+          .sort(
+            (a, b) =>
+              new Date(a.startDate).getTime() - new Date(b.startDate).getTime()
+          )
+          .map(event => {
+            const isCurrentlyEditing = editingEvent?.id === event.id
+
+            return (
+              <motion.div
+                key={event.id}
+                layout
+                initial={{ opacity: 0, scale: 0.95 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.9 }}
+              >
+                <Card
+                  className={`h-full flex flex-col ${event.isFinished ? "opacity-60" : ""} ${isCurrentlyEditing ? "ring-2 ring-primary" : ""}`}
+                >
+                  <CardHeader className="pb-3 flex flex-row items-start justify-between space-y-0">
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center gap-2 flex-wrap mb-1">
+                        <CardTitle className="text-lg leading-tight">
+                          {event.title}
+                        </CardTitle>
+                        {event.isFull && (
+                          <Badge
+                            variant="destructive"
+                            className="text-xs shrink-0"
+                          >
+                            Complet
+                          </Badge>
+                        )}
+                        {event.isStarted && !event.isFinished && (
+                          <Badge
+                            variant="default"
+                            className="text-xs shrink-0 bg-green-600 hover:bg-green-700"
+                          >
+                            <PlayCircle className="h-3 w-3 mr-1" />
+                            En cours
+                          </Badge>
+                        )}
+                        {event.isFinished && (
+                          <Badge
+                            variant="secondary"
+                            className="text-xs shrink-0"
+                          >
+                            <CheckCircle2 className="h-3 w-3 mr-1" />
+                            Terminé
+                          </Badge>
+                        )}
+                      </div>
+
+                      <CardDescription className="flex flex-col gap-0.5 text-xs">
+                        <span className="flex items-center gap-1 font-medium text-primary/80">
+                          <CalendarDays className="h-3.5 w-3.5 shrink-0" />
+                          Début :{" "}
+                          {format(
+                            new Date(event.startDate),
+                            "EEE d MMM yyyy 'à' HH:mm",
+                            { locale: fr }
+                          )}
+                        </span>
+                        <span className="flex items-center gap-1 text-muted-foreground">
+                          <Clock className="h-3.5 w-3.5 shrink-0" />
+                          Fin :{" "}
+                          {format(
+                            new Date(event.finishDate),
+                            "EEE d MMM yyyy 'à' HH:mm",
+                            { locale: fr }
+                          )}
+                        </span>
+                      </CardDescription>
+                    </div>
+
+                    <div className="flex items-center gap-1 shrink-0 -mt-1 -mr-1">
+                      <Button
+                        variant="default"
+                        size="sm"
+                        className="h-8 gap-1.5 px-3 text-xs font-semibold"
+                        onClick={() => setScanningEvent(event)}
+                      >
+                        <ScanLine className="h-3.5 w-3.5" />
+                        Scanner
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        className="h-8 w-8 text-muted-foreground hover:text-foreground hover:bg-secondary"
+                        onClick={() =>
+                          isCurrentlyEditing ? closeForm() : openEditForm(event)
+                        }
+                        title={
+                          isCurrentlyEditing
+                            ? "Annuler l'édition"
+                            : "Modifier l'événement"
+                        }
+                      >
+                        {isCurrentlyEditing ? (
+                          <X className="h-4 w-4" />
+                        ) : (
+                          <Pencil className="h-4 w-4" />
+                        )}
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        className="h-8 w-8 text-destructive hover:bg-destructive/10"
+                        onClick={() => handleDelete(event.id)}
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </Button>
+                    </div>
+                  </CardHeader>
+
+                  <CardContent className="flex-1 pb-4">
+                    {event.description && (
+                      <p className="text-sm text-muted-foreground line-clamp-3 mb-4">
+                        {event.description}
+                      </p>
+                    )}
+
+                    <div className="flex flex-wrap gap-3 mt-auto pt-2">
+                      <div className="flex items-center text-xs text-muted-foreground bg-secondary/50 px-2 py-1 rounded-md">
+                        <Users className="h-3.5 w-3.5 mr-1" />
+                        {event.currentCapacity} / {event.capacity} participants
+                      </div>
+
+                      {event.url && (
+                        <a
+                          href={event.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="flex items-center text-xs text-blue-500 hover:text-blue-600 bg-blue-500/10 px-2 py-1 rounded-md"
+                        >
+                          <LinkIcon className="h-3.5 w-3.5 mr-1" />
+                          Lien web
+                        </a>
+                      )}
+                    </div>
+                  </CardContent>
+                </Card>
+              </motion.div>
+            )
+          })}
+      </AnimatePresence>
+    </div>
+  )
 }
 
 export function EventsTab({ barId }: EventsTabProps) {
@@ -122,8 +331,7 @@ export function EventsTab({ barId }: EventsTabProps) {
         isSoon: false,
         limit: 100,
       })
-      const resData = data as unknown as { data: EventResDto[] }
-      const allEvents = resData.data || []
+      const allEvents = getOffsetPageItems<EventResDto>(data)
       setEvents(
         allEvents.filter(e => {
           const anyEvent = e as Record<string, unknown>
@@ -453,23 +661,7 @@ export function EventsTab({ barId }: EventsTabProps) {
                         type="submit"
                         disabled={isEditMode ? isUpdating : isCreating}
                       >
-                        {isEditMode ? (
-                          isUpdating ? (
-                            <>
-                              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                              Modification...
-                            </>
-                          ) : (
-                            "Enregistrer"
-                          )
-                        ) : isCreating ? (
-                          <>
-                            <Loader2 className="mr-2 h-4 w-4 animate-spin" />{" "}
-                            Création...
-                          </>
-                        ) : (
-                          "Confirmer"
-                        )}
+                        {getFormSubmitLabel(isEditMode, isUpdating, isCreating)}
                       </Button>
                     </div>
                   </CardContent>
@@ -479,178 +671,14 @@ export function EventsTab({ barId }: EventsTabProps) {
           )}
         </AnimatePresence>
 
-        {/* List of events */}
-        {isLoading ? (
-          <div className="flex flex-col items-center justify-center p-12 gap-4">
-            <Loader2 className="h-10 w-10 animate-spin text-primary" />
-            <p className="text-sm text-muted-foreground">Chargement...</p>
-          </div>
-        ) : events.length === 0 ? (
-          <div className="text-center py-12 border-2 border-dashed rounded-lg">
-            <div className="mx-auto h-12 w-12 text-muted-foreground/50 mb-3 flex items-center justify-center">
-              <CalendarDays className="h-10 w-10" />
-            </div>
-            <p className="text-sm text-muted-foreground">
-              Aucun événement à venir
-            </p>
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <AnimatePresence mode="popLayout">
-              {events
-                .sort(
-                  (a, b) =>
-                    new Date(a.startDate).getTime() -
-                    new Date(b.startDate).getTime()
-                )
-                .map(event => {
-                  const isCurrentlyEditing = editingEvent?.id === event.id
-
-                  return (
-                    <motion.div
-                      key={event.id}
-                      layout
-                      initial={{ opacity: 0, scale: 0.95 }}
-                      animate={{ opacity: 1, scale: 1 }}
-                      exit={{ opacity: 0, scale: 0.9 }}
-                    >
-                      <Card
-                        className={`h-full flex flex-col ${event.isFinished ? "opacity-60" : ""} ${isCurrentlyEditing ? "ring-2 ring-primary" : ""}`}
-                      >
-                        <CardHeader className="pb-3 flex flex-row items-start justify-between space-y-0">
-                          <div className="flex-1 min-w-0">
-                            {/* Title + status badges */}
-                            <div className="flex items-center gap-2 flex-wrap mb-1">
-                              <CardTitle className="text-lg leading-tight">
-                                {event.title}
-                              </CardTitle>
-                              {event.isFull && (
-                                <Badge
-                                  variant="destructive"
-                                  className="text-xs shrink-0"
-                                >
-                                  Complet
-                                </Badge>
-                              )}
-                              {event.isStarted && !event.isFinished && (
-                                <Badge
-                                  variant="default"
-                                  className="text-xs shrink-0 bg-green-600 hover:bg-green-700"
-                                >
-                                  <PlayCircle className="h-3 w-3 mr-1" />
-                                  En cours
-                                </Badge>
-                              )}
-                              {event.isFinished && (
-                                <Badge
-                                  variant="secondary"
-                                  className="text-xs shrink-0"
-                                >
-                                  <CheckCircle2 className="h-3 w-3 mr-1" />
-                                  Terminé
-                                </Badge>
-                              )}
-                            </div>
-
-                            {/* Dates */}
-                            <CardDescription className="flex flex-col gap-0.5 text-xs">
-                              <span className="flex items-center gap-1 font-medium text-primary/80">
-                                <CalendarDays className="h-3.5 w-3.5 shrink-0" />
-                                Début :{" "}
-                                {format(
-                                  new Date(event.startDate),
-                                  "EEE d MMM yyyy 'à' HH:mm",
-                                  { locale: fr }
-                                )}
-                              </span>
-                              <span className="flex items-center gap-1 text-muted-foreground">
-                                <Clock className="h-3.5 w-3.5 shrink-0" />
-                                Fin :{" "}
-                                {format(
-                                  new Date(event.finishDate),
-                                  "EEE d MMM yyyy 'à' HH:mm",
-                                  { locale: fr }
-                                )}
-                              </span>
-                            </CardDescription>
-                          </div>
-
-                          {/* Action buttons */}
-                          <div className="flex items-center gap-1 shrink-0 -mt-1 -mr-1">
-                            <Button
-                              variant="default"
-                              size="sm"
-                              className="h-8 gap-1.5 px-3 text-xs font-semibold"
-                              onClick={() => setScanningEvent(event)}
-                            >
-                              <ScanLine className="h-3.5 w-3.5" />
-                              Scanner
-                            </Button>
-                            <Button
-                              variant="ghost"
-                              size="icon"
-                              className="h-8 w-8 text-muted-foreground hover:text-foreground hover:bg-secondary"
-                              onClick={() =>
-                                isCurrentlyEditing
-                                  ? closeForm()
-                                  : openEditForm(event)
-                              }
-                              title={
-                                isCurrentlyEditing
-                                  ? "Annuler l'édition"
-                                  : "Modifier l'événement"
-                              }
-                            >
-                              {isCurrentlyEditing ? (
-                                <X className="h-4 w-4" />
-                              ) : (
-                                <Pencil className="h-4 w-4" />
-                              )}
-                            </Button>
-                            <Button
-                              variant="ghost"
-                              size="icon"
-                              className="h-8 w-8 text-destructive hover:bg-destructive/10"
-                              onClick={() => handleDelete(event.id)}
-                            >
-                              <Trash2 className="h-4 w-4" />
-                            </Button>
-                          </div>
-                        </CardHeader>
-
-                        <CardContent className="flex-1 pb-4">
-                          {event.description && (
-                            <p className="text-sm text-muted-foreground line-clamp-3 mb-4">
-                              {event.description}
-                            </p>
-                          )}
-
-                          <div className="flex flex-wrap gap-3 mt-auto pt-2">
-                            <div className="flex items-center text-xs text-muted-foreground bg-secondary/50 px-2 py-1 rounded-md">
-                              <Users className="h-3.5 w-3.5 mr-1" />
-                              {event.currentCapacity} / {event.capacity}{" "}
-                              participants
-                            </div>
-
-                            {event.url && (
-                              <a
-                                href={event.url}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="flex items-center text-xs text-blue-500 hover:text-blue-600 bg-blue-500/10 px-2 py-1 rounded-md"
-                              >
-                                <LinkIcon className="h-3.5 w-3.5 mr-1" />
-                                Lien web
-                              </a>
-                            )}
-                          </div>
-                        </CardContent>
-                      </Card>
-                    </motion.div>
-                  )
-                })}
-            </AnimatePresence>
-          </div>
+        {renderEventsList(
+          isLoading,
+          events,
+          editingEvent,
+          closeForm,
+          openEditForm,
+          setScanningEvent,
+          handleDelete
         )}
       </CardContent>
 

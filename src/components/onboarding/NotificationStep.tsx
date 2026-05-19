@@ -4,9 +4,9 @@ import { PushNotifications } from "@capacitor/push-notifications"
 import { Capacitor } from "@capacitor/core"
 import { useState } from "react"
 
-interface NotificationStepProps {
+type NotificationStepProps = Readonly<{
   onNext: () => void
-}
+}>
 
 export function NotificationStep({ onNext }: NotificationStepProps) {
   const [isLoading, setIsLoading] = useState(false)

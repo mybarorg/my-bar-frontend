@@ -11,6 +11,15 @@ import { apiService } from "@/services/api"
 import { BarResDto } from "@/api/models/BarResDto"
 import { ApiErrorBody } from "@/types/error"
 
+function getRatingLabel(rating: number): string {
+  if (rating === 0) return "Sélectionnez une note"
+  if (rating === 5) return "Excellent !"
+  if (rating === 4) return "Très bien"
+  if (rating === 3) return "Bien"
+  if (rating === 2) return "Moyen"
+  return "Décevant"
+}
+
 export default function ReviewFormPage() {
   const { id } = useParams<{ id: string }>()
   const navigate = useNavigate()
@@ -114,17 +123,7 @@ export default function ReviewFormPage() {
               ))}
             </div>
             <p className="text-center text-sm text-muted-foreground min-h-[20px] font-medium">
-              {rating > 0
-                ? rating === 5
-                  ? "Excellent !"
-                  : rating === 4
-                    ? "Très bien"
-                    : rating === 3
-                      ? "Bien"
-                      : rating === 2
-                        ? "Moyen"
-                        : "Décevant"
-                : "Sélectionnez une note"}
+              {getRatingLabel(rating)}
             </p>
           </div>
 

@@ -1,4 +1,11 @@
-import { createContext, ReactNode, use, useEffect, useState } from "react"
+import {
+  createContext,
+  ReactNode,
+  use,
+  useEffect,
+  useMemo,
+  useState,
+} from "react"
 
 type ThemeType = {
   theme: string
@@ -11,17 +18,17 @@ export function ThemeProvider({
   children,
   defaultTheme = "system",
   storageKey = "shadcn-ui-theme",
-}: {
+}: Readonly<{
   children: ReactNode
   defaultTheme?: string
   storageKey?: string
-}) {
+}>) {
   const [theme, setTheme] = useState(
     () => localStorage.getItem(storageKey) ?? defaultTheme
   )
 
   useEffect(() => {
-    const root = window.document.documentElement
+    const root = globalThis.document.documentElement
 
     root.classList.remove("light", "dark")
 
@@ -38,19 +45,18 @@ export function ThemeProvider({
     root.classList.add(theme)
   }, [theme])
 
-  return (
-    <ThemeContext
-      value={{
-        theme,
-        setTheme: (theme: string) => {
-          localStorage.setItem(storageKey, theme)
-          setTheme(theme)
-        },
-      }}
-    >
-      {children}
-    </ThemeContext>
+  const value = useMemo(
+    () => ({
+      theme,
+      setTheme: (nextTheme: string) => {
+        localStorage.setItem(storageKey, nextTheme)
+        setTheme(nextTheme)
+      },
+    }),
+    [theme, storageKey]
   )
+
+  return <ThemeContext value={value}>{children}</ThemeContext>
 }
 
 export function useTheme(): ThemeType {

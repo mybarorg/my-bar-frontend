@@ -3,15 +3,16 @@ import type { EventResDto } from "@/api/models/EventResDto"
 import { HorizontalList } from "./HorizontalList"
 import { EventApiCard } from "@/components/events/EventApiCard"
 import { apiService } from "@/services/api"
+import { getOffsetPageItems } from "@/lib/pagination"
 import { useGeolocation } from "@/hooks/useGeolocation"
 
-interface EventsHorizontalListProps {
+type EventsHorizontalListProps = Readonly<{
   title: string
   isNearToMe: boolean
   isSoon: boolean
   onViewAll?: () => void
   search?: string
-}
+}>
 
 export function EventsHorizontalList({
   title,
@@ -53,8 +54,7 @@ export function EventsHorizontalList({
         })
 
         // Backend returns { data: EventResDto[], pagination: ... }
-        const paginated = response as unknown as { data: EventResDto[] }
-        setEvents(paginated.data ?? [])
+        setEvents(getOffsetPageItems<EventResDto>(response))
       } catch (error) {
         console.error("Failed to fetch events:", error)
       } finally {
@@ -72,7 +72,7 @@ export function EventsHorizontalList({
       <HorizontalList title={title} onViewAll={onViewAll}>
         {[1, 2, 3].map(i => (
           <div
-            key={i}
+            key={`skeleton-${i}`}
             className="min-w-[260px] w-[260px] h-[200px] bg-muted/20 animate-pulse rounded-xl"
           />
         ))}

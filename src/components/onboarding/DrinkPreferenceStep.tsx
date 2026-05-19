@@ -7,9 +7,9 @@ import { apiService } from "@/services/api"
 import type { MenuCategoryResDto } from "@/api/models/MenuCategoryResDto"
 import type { UserFavoriteResDto } from "@/api/models/UserFavoriteResDto"
 
-interface DrinkPreferenceStepProps {
+type DrinkPreferenceStepProps = Readonly<{
   onNext: () => void
-}
+}>
 
 export function DrinkPreferenceStep({ onNext }: DrinkPreferenceStepProps) {
   const [drinks, setDrinks] = useState<MenuCategoryResDto[]>([])

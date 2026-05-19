@@ -34,12 +34,11 @@ export function AppHeader() {
         <div className="ml-4 flex-1 flex items-center justify-between">
           <div className="flex-1">
             <nav className="hidden md:flex gap-1">
-              {mainMenu.map((item, index) =>
+              {mainMenu.map(item =>
                 item.items && item.items.length > 0 ? (
-                  <DropdownMenu key={index}>
+                  <DropdownMenu key={item.url}>
                     <DropdownMenuTrigger className="focus-visible:outline-none">
                       <NavLink
-                        key={index}
                         to={item.url}
                         className={({ isActive }) =>
                           cn(
@@ -57,8 +56,8 @@ export function AppHeader() {
                       </NavLink>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="start" className="min-w-56">
-                      {item.items.map((subItem, index) => (
-                        <DropdownMenuItem key={index} asChild>
+                      {item.items.map(subItem => (
+                        <DropdownMenuItem key={subItem.url} asChild>
                           <NavLink
                             to={subItem.url}
                             className={cn(
@@ -74,7 +73,7 @@ export function AppHeader() {
                   </DropdownMenu>
                 ) : (
                   <NavLink
-                    key={index}
+                    key={item.url}
                     to={item.url}
                     className={({ isActive }) =>
                       cn(

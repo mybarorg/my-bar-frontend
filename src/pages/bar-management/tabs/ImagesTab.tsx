@@ -21,9 +21,9 @@ import { toast } from "sonner"
 import { motion, AnimatePresence } from "framer-motion"
 import { cn } from "@/lib/utils"
 
-interface ImagesTabProps {
+type ImagesTabProps = Readonly<{
   barId: string
-}
+}>
 
 export function ImagesTab({ barId }: ImagesTabProps) {
   const [images, setImages] = useState<AttachmentResDto[]>([])
@@ -139,6 +139,94 @@ export function ImagesTab({ barId }: ImagesTabProps) {
     }
   }
 
+  const renderImagesContent = () => {
+    if (isLoading) {
+      return (
+        <div className="flex flex-col items-center justify-center p-12 gap-4">
+          <Loader2 className="h-10 w-10 animate-spin text-primary" />
+          <p className="text-sm text-muted-foreground">Chargement...</p>
+        </div>
+      )
+    }
+
+    if (images.length === 0) {
+      return (
+        <div className="text-center py-12 border-2 border-dashed rounded-lg">
+          <div className="mx-auto h-12 w-12 text-muted-foreground/50 mb-3">
+            <ImageIcon className="h-12 w-12" />
+          </div>
+          <p className="text-sm text-muted-foreground">Aucune image</p>
+        </div>
+      )
+    }
+
+    return (
+      <div className="flex flex-col gap-3">
+        <AnimatePresence mode="popLayout">
+          {images.map(img => (
+            <motion.div
+              key={img.id}
+              layout
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.95 }}
+              className={cn(
+                "flex items-center gap-4 p-3 rounded-lg border bg-card transition-all",
+                img.isFavorite && "border-yellow-500/50 bg-yellow-500/5"
+              )}
+            >
+              <button
+                type="button"
+                className="h-16 w-16 shrink-0 rounded-md overflow-hidden bg-muted cursor-pointer hover:opacity-90 active:scale-95 transition-all appearance-none p-0"
+                onClick={() => setSelectedImage(img)}
+              >
+                <img
+                  src={img.publicUrl}
+                  alt="Thumbnail"
+                  className="h-full w-full object-cover"
+                  loading="lazy"
+                />
+              </button>
+
+              <div className="flex-1 min-w-0">
+                <p className="text-sm font-medium truncate">{img.fileName}</p>
+                <p className="text-xs text-muted-foreground">
+                  {new Date(img.createdAt).toLocaleDateString()}
+                </p>
+              </div>
+
+              <div className="flex items-center gap-1">
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className={cn(
+                    "h-8 w-8",
+                    img.isFavorite
+                      ? "text-yellow-500 hover:text-yellow-600"
+                      : "text-muted-foreground hover:text-foreground"
+                  )}
+                  onClick={() => handleToggleFavorite(img)}
+                >
+                  <Star
+                    className={cn("h-4 w-4", img.isFavorite && "fill-current")}
+                  />
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="h-8 w-8 text-destructive hover:bg-destructive/10"
+                  onClick={() => handleDelete(img.id)}
+                >
+                  <Trash2 className="h-4 w-4" />
+                </Button>
+              </div>
+            </motion.div>
+          ))}
+        </AnimatePresence>
+      </div>
+    )
+  }
+
   return (
     <Card className="border-none shadow-none bg-transparent">
       <CardHeader className="px-0 pt-0">
@@ -160,90 +248,8 @@ export function ImagesTab({ barId }: ImagesTabProps) {
         </div>
       </CardHeader>
       <CardContent className="px-0">
-        {isLoading ? (
-          <div className="flex flex-col items-center justify-center p-12 gap-4">
-            <Loader2 className="h-10 w-10 animate-spin text-primary" />
-            <p className="text-sm text-muted-foreground">Chargement...</p>
-          </div>
-        ) : images.length === 0 ? (
-          <div className="text-center py-12 border-2 border-dashed rounded-lg">
-            <div className="mx-auto h-12 w-12 text-muted-foreground/50 mb-3">
-              <ImageIcon className="h-12 w-12" />
-            </div>
-            <p className="text-sm text-muted-foreground">Aucune image</p>
-          </div>
-        ) : (
-          <div className="flex flex-col gap-3">
-            <AnimatePresence mode="popLayout">
-              {images.map(img => (
-                <motion.div
-                  key={img.id}
-                  layout
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, scale: 0.95 }}
-                  className={cn(
-                    "flex items-center gap-4 p-3 rounded-lg border bg-card transition-all",
-                    img.isFavorite && "border-yellow-500/50 bg-yellow-500/5"
-                  )}
-                >
-                  <button
-                    type="button"
-                    className="h-16 w-16 shrink-0 rounded-md overflow-hidden bg-muted cursor-pointer hover:opacity-90 active:scale-95 transition-all appearance-none p-0"
-                    onClick={() => setSelectedImage(img)}
-                  >
-                    <img
-                      src={img.publicUrl}
-                      alt="Thumbnail"
-                      className="h-full w-full object-cover"
-                      loading="lazy"
-                    />
-                  </button>
+        {renderImagesContent()}
 
-                  <div className="flex-1 min-w-0">
-                    <p className="text-sm font-medium truncate">
-                      {img.fileName}
-                    </p>
-                    <p className="text-xs text-muted-foreground">
-                      {new Date(img.createdAt).toLocaleDateString()}
-                    </p>
-                  </div>
-
-                  <div className="flex items-center gap-1">
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      className={cn(
-                        "h-8 w-8",
-                        img.isFavorite
-                          ? "text-yellow-500 hover:text-yellow-600"
-                          : "text-muted-foreground hover:text-foreground"
-                      )}
-                      onClick={() => handleToggleFavorite(img)}
-                    >
-                      <Star
-                        className={cn(
-                          "h-4 w-4",
-                          img.isFavorite && "fill-current"
-                        )}
-                      />
-                    </Button>
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      className="h-8 w-8 text-destructive hover:bg-destructive/10"
-                      onClick={() => handleDelete(img.id)}
-                    >
-                      <Trash2 className="h-4 w-4" />
-                    </Button>
-                  </div>
-                </motion.div>
-              ))}
-            </AnimatePresence>
-          </div>
-        )}
-
-        {/* Full Screen Image Modal */}
         {selectedImage && (
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/90 p-4 animate-in fade-in duration-200">
             <Button

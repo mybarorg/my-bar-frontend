@@ -5,7 +5,6 @@ import { BrowserRouter } from "react-router-dom"
 import Home from "../Home"
 import * as useAuthModule from "@/hooks/useAuth"
 import type { UserResDto } from "@/api/models/UserResDto"
-import type { RoleResDto } from "@/api/models/RoleResDto"
 
 // Mock du useNavigate
 const mockNavigate = vi.fn()
@@ -144,7 +143,7 @@ const mockUser: UserResDto = {
   role: {
     id: "role-1",
     name: "USER",
-  } as RoleResDto,
+  },
   createdAt: new Date().toISOString(),
   updatedAt: new Date().toISOString(),
   barMembers: [],

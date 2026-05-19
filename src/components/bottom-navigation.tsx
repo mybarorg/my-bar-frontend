@@ -5,9 +5,9 @@ import { motion, AnimatePresence } from "framer-motion"
 import { useState, useEffect } from "react"
 import { useAuth } from "@/hooks/useAuth"
 
-interface BottomNavigationProps {
+type BottomNavigationProps = Readonly<{
   className?: string
-}
+}>
 
 export function BottomNavigation({ className }: BottomNavigationProps) {
   const navigate = useNavigate()
@@ -57,7 +57,7 @@ export function BottomNavigation({ className }: BottomNavigationProps) {
   // Gestion du scroll pour masquer/afficher la navigation
   useEffect(() => {
     const handleScroll = () => {
-      const currentScrollY = window.scrollY
+      const currentScrollY = globalThis.scrollY
 
       // Seuil de scroll pour déclencher l'animation
       const scrollThreshold = 200
@@ -88,10 +88,12 @@ export function BottomNavigation({ className }: BottomNavigationProps) {
       }
     }
 
-    window.addEventListener("scroll", throttledHandleScroll, { passive: true })
+    globalThis.addEventListener("scroll", throttledHandleScroll, {
+      passive: true,
+    })
 
     return () => {
-      window.removeEventListener("scroll", throttledHandleScroll)
+      globalThis.removeEventListener("scroll", throttledHandleScroll)
     }
   }, [lastScrollY])
 

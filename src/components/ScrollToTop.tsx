@@ -8,7 +8,7 @@ export function ScrollToTop() {
   const { pathname } = useLocation()
 
   useEffect(() => {
-    window.scrollTo(0, 0)
+    globalThis.scrollTo(0, 0)
     document
       .querySelector<HTMLElement>("[data-cap-router-scroll]")
       ?.scrollTo(0, 0)

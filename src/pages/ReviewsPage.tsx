@@ -1,12 +1,13 @@
 import { useNavigate, useParams } from "react-router-dom"
-import { ArrowLeft, Star, Loader2 } from "lucide-react"
+import { ArrowLeft, Loader2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
-import { cn } from "@/lib/utils"
 import { useEffect, useState } from "react"
 import type { BarResDto } from "@/api/models/BarResDto"
 import type { RatingResDto } from "@/api/models/RatingResDto"
 import { apiService } from "@/services/api"
+import { getOffsetPageItems } from "@/lib/pagination"
+import { ReviewStarRating, StarRating } from "@/components/StarRating"
 
 export default function ReviewsPage() {
   const { id } = useParams<{ id: string }>()
@@ -29,7 +30,7 @@ export default function ReviewsPage() {
           }), // Fetch more reviews for this page
         ])
         setBar(barData)
-        setRatings(ratingsData.data as unknown as RatingResDto[])
+        setRatings(getOffsetPageItems<RatingResDto>(ratingsData))
       } catch (error) {
         console.error("Failed to load reviews data", error)
       } finally {
@@ -83,19 +84,7 @@ export default function ReviewsPage() {
         <div className="flex items-center gap-4 bg-secondary/20 p-4 rounded-xl">
           <div className="text-center">
             <span className="text-3xl font-bold block">{bar.rating}</span>
-            <div className="flex gap-0.5 justify-center">
-              {[...Array(5)].map((_, i) => (
-                <Star
-                  key={i}
-                  className={cn(
-                    "h-3 w-3",
-                    i < Math.round(bar.rating || 0)
-                      ? "fill-yellow-400 text-yellow-400"
-                      : "fill-muted text-muted"
-                  )}
-                />
-              ))}
-            </div>
+            <StarRating rating={bar.rating || 0} className="justify-center" />
             <span className="text-xs text-muted-foreground mt-1 block">
               {ratings.length} avis
             </span>
@@ -128,19 +117,7 @@ export default function ReviewsPage() {
                     </span>
                   </div>
 
-                  <div className="flex">
-                    {[...Array(5)].map((_, i) => (
-                      <Star
-                        key={i}
-                        className={cn(
-                          "h-3.5 w-3.5",
-                          i < review.rating
-                            ? "fill-yellow-400 text-yellow-400"
-                            : "fill-muted text-muted"
-                        )}
-                      />
-                    ))}
-                  </div>
+                  <ReviewStarRating rating={review.rating} />
 
                   <p className="text-sm text-muted-foreground leading-relaxed">
                     {review.comment}

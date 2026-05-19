@@ -23,13 +23,14 @@ Object.defineProperty(window, "matchMedia", {
 })
 
 // Mock IntersectionObserver
-global.IntersectionObserver = class IntersectionObserver {
-  constructor() {}
+globalThis.IntersectionObserver = class IntersectionObserver {
+  /** Mock: no-op for tests */
   disconnect() {}
+  /** Mock: no-op for tests */
   observe() {}
   takeRecords() {
     return []
   }
+  /** Mock: no-op for tests */
   unobserve() {}
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-} as any
+} as unknown as typeof IntersectionObserver

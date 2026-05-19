@@ -4,9 +4,9 @@ import { BarMenuItemResDto } from "@/api/models/BarMenuItemResDto"
 import { Loader2 } from "lucide-react"
 import { Card, CardContent } from "@/components/ui/card"
 
-interface BarMenuProps {
+type BarMenuProps = Readonly<{
   barId: string
-}
+}>
 
 export function BarMenu({ barId }: BarMenuProps) {
   const [menuItems, setMenuItems] = useState<BarMenuItemResDto[]>([])

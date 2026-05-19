@@ -12,10 +12,10 @@ import {
 import { apiService } from "@/services/api"
 import { BarResDto } from "@/api/models/BarResDto"
 
-interface MapProps {
+type MapProps = Readonly<{
   className?: string
   initialBarId?: string
-}
+}>
 
 type ViewMode = "rating" | "price"
 
@@ -64,12 +64,12 @@ export function MapComponent({ className, initialBarId }: MapProps) {
         const bar = await apiService.bars.barControllerFindBarV1({
           id: initialBarId,
         })
-        if (bar && bar.latitude && bar.longitude) {
+        if (bar?.latitude != null && bar?.longitude != null) {
           setCenter({ lat: bar.latitude, lng: bar.longitude })
           setSelectedBar(bar)
           // Add to displayed bars so marker exists
           setDisplayedBars(prev => {
-            if (prev.find(b => b.id === bar.id)) return prev
+            if (prev.some(b => b.id === bar.id)) return prev
             return [...prev, bar]
           })
         }

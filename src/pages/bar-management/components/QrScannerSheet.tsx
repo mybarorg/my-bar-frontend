@@ -24,11 +24,11 @@ import { apiService } from "@/services/api"
 import type { UserEventResDto } from "@/api/models/UserEventResDto"
 import { cn } from "@/lib/utils"
 
-interface QrScannerSheetProps {
+type QrScannerSheetProps = Readonly<{
   open: boolean
   onOpenChange: (open: boolean) => void
   eventTitle: string
-}
+}>
 
 type ScanState = "idle" | "scanning" | "loading" | "success" | "error"
 type Mode = "camera" | "manual"

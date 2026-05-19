@@ -4,9 +4,9 @@ import { Geolocation } from "@capacitor/geolocation"
 import { Capacitor } from "@capacitor/core"
 import { useState } from "react"
 
-interface GeolocationStepProps {
+type GeolocationStepProps = Readonly<{
   onNext: () => void
-}
+}>
 
 export function GeolocationStep({ onNext }: GeolocationStepProps) {
   const [isLoading, setIsLoading] = useState(false)

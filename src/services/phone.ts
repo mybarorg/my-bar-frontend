@@ -19,7 +19,7 @@ export class PhoneService {
         await Browser.open({ url: `tel:${cleanNumber}` })
       } else {
         // Sur web, utiliser window.location
-        window.location.href = `tel:${cleanNumber}`
+        globalThis.location.href = `tel:${cleanNumber}`
       }
     } catch (error) {
       console.error(
