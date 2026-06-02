@@ -49,7 +49,7 @@ function EventStatusBadge({ event }: Readonly<{ event: EventResDto }>) {
     return (
       <Badge
         variant="secondary"
-        className="bg-secondary text-secondary-foreground"
+        className="bg-secondary text-secondary-foreground px-4 py-2 rounded-full"
       >
         Terminé
       </Badge>
@@ -57,7 +57,7 @@ function EventStatusBadge({ event }: Readonly<{ event: EventResDto }>) {
   }
   if (event.isStarted) {
     return (
-      <Badge className="bg-green-500 hover:bg-green-600 text-white">
+      <Badge className="bg-green-500 hover:bg-green-600 text-white px-4 py-2 rounded-full">
         En cours
       </Badge>
     )
@@ -65,7 +65,7 @@ function EventStatusBadge({ event }: Readonly<{ event: EventResDto }>) {
   return (
     <Badge
       variant="outline"
-      className="bg-background border-primary/50 text-primary"
+      className="bg-background border-primary/50 text-primary px-4 py-2 rounded-full"
     >
       À venir
     </Badge>
@@ -291,7 +291,7 @@ export default function EventDetailsPage() {
   ]
 
   return (
-    <div className="min-h-screen bg-background pb-28 safe-area-pb">
+    <div className="min-h-screen bg-background pb-28">
       {/* Header Image */}
       <div className="relative h-72 w-full">
         {event.favoritePicture || bar?.favoritePicture ? (
@@ -318,7 +318,7 @@ export default function EventDetailsPage() {
         <div className="absolute inset-0 bg-gradient-to-b from-black/50 via-transparent to-black/60" />
 
         {/* Top Navigation */}
-        <div className="absolute top-0 left-0 right-0 p-4 flex justify-between items-center z-10 safe-area-pt">
+        <div className="absolute top-5 left-0 right-0 p-4 flex justify-between items-center z-10 safe-area-pt">
           <Button
             variant="secondary"
             size="icon"
@@ -338,13 +338,13 @@ export default function EventDetailsPage() {
         </div>
       </div>
 
-      <div className="px-5 -mt-8 relative z-20 space-y-6">
+      <div className="px-5 -mt-12 relative z-20 space-y-6">
         {/* Title and Badges */}
         <div>
           <div className="flex items-center gap-2 mb-3">
             <EventStatusBadge event={event} />
           </div>
-          <h1 className="text-3xl font-extrabold tracking-tight text-foreground mb-4">
+          <h1 className="text-3xl font-extrabold tracking-tight text-foreground mb-4 mt-10">
             {event.title}
           </h1>
         </div>
