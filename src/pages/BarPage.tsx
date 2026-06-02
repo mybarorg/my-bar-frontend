@@ -262,7 +262,7 @@ export default function BarPage() {
   ]
 
   return (
-    <div className="min-h-screen bg-background pb-24 safe-area-pb">
+    <div className="min-h-screen bg-background pb-28">
       {/* Header Image */}
       <div className="relative h-72 w-full">
         {bgImage ? (
@@ -317,7 +317,9 @@ export default function BarPage() {
             </span>
             <span>({ratings.length} avis)</span>
             <span>•</span>
-            <span className="truncate">{bar.address}</span>
+            <span className="truncate">
+              {bar.address}, {bar.city}
+            </span>
           </div>
           <div className="flex flex-wrap gap-2">
             {tags.map(tag => (
