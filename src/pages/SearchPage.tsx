@@ -253,7 +253,7 @@ export default function SearchPage() {
 
   return (
     <motion.div
-      className="min-h-screen bg-background flex flex-col"
+      className="h-screen bg-background flex flex-col"
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: 20 }}
@@ -410,7 +410,7 @@ export default function SearchPage() {
       </div>
 
       {/* Content */}
-      <div className="flex-1 overflow-y-auto p-4 safe-area-pb">
+      <div className="flex-1 overflow-y-auto p-4 pb-28">
         {!debouncedQuery.trim() && !hasFilters ? (
           <div className="space-y-6">
             {/* Search Nearby */}

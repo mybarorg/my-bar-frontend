@@ -262,7 +262,7 @@ export default function BarPage() {
   ]
 
   return (
-    <div className="min-h-screen bg-background pb-24 safe-area-pb">
+    <div className="min-h-screen bg-background pb-28">
       {/* Header Image */}
       <div className="relative h-72 w-full">
         {bgImage ? (
@@ -279,7 +279,7 @@ export default function BarPage() {
         <div className="absolute inset-0 bg-gradient-to-b from-black/30 via-transparent to-transparent" />
 
         {/* Top Navigation */}
-        <div className="absolute top-0 left-0 right-0 p-4 flex justify-between items-center z-10 safe-area-pt">
+        <div className="absolute top-5 left-0 right-0 p-4 flex justify-between items-center z-10 safe-area-pt">
           <Button
             variant="secondary"
             size="icon"
@@ -317,7 +317,9 @@ export default function BarPage() {
             </span>
             <span>({ratings.length} avis)</span>
             <span>•</span>
-            <span className="truncate">{bar.address}</span>
+            <span className="truncate">
+              {bar.address}, {bar.city}
+            </span>
           </div>
           <div className="flex flex-wrap gap-2">
             {tags.map(tag => (
@@ -360,7 +362,7 @@ export default function BarPage() {
               <div className="flex items-center gap-2">
                 <span
                   className={cn(
-                    "text-xs font-semibold px-2 py-0.5 rounded-full",
+                    "text-xs font-semibold px-4 py-2 rounded-full",
                     isOpen
                       ? "bg-green-100 text-green-700"
                       : "bg-red-100 text-red-600"

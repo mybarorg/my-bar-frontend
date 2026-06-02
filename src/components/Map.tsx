@@ -1,7 +1,7 @@
 import { useEffect, useState, useRef } from "react"
 import { useGeolocation } from "@/hooks/useGeolocation"
 import { MapBarCard } from "@/components/map/MapBarCard"
-import { Clock, Beer, DollarSign, Star, Loader2 } from "lucide-react"
+import { Clock, Beer, Euro, Star, Loader2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import {
   APIProvider,
@@ -272,7 +272,7 @@ export function MapComponent({ className, initialBarId }: MapProps) {
                 onClick={() => setViewMode("price")}
                 title="Prix"
               >
-                <DollarSign className="w-4 h-4" />
+                <Euro className="w-4 h-4" />
               </Button>
             </div>
           </div>
@@ -287,7 +287,6 @@ export function MapComponent({ className, initialBarId }: MapProps) {
   )
 }
 
-// Sub-component for rendering the marker SVG
 function BarMarker({
   bar,
   viewMode,
@@ -297,94 +296,66 @@ function BarMarker({
   viewMode: ViewMode
   isActive: boolean
 }) {
-  let color = "#3b82f6" // default blue
-  let text = ""
-  let IconPath = null
-
-  // Safety checks for properties
-  const rating = bar.rating ?? 0 // use later bar.rating
+  const rating = bar.rating ?? 0
   const priceLevel = bar.price_level
-  const isOpen = bar.is_open ?? true // Default to true or check hours if needed
+  const isOpen = bar.is_open ?? true
 
-  if (viewMode === "rating") {
-    color = rating >= 4.5 ? "#10b981" : rating >= 4.0 ? "#f59e0b" : "#ef4444"
-    text = rating.toFixed(1).replace(".", ",")
-    IconPath = (
-      <path
-        d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"
-        fill="white"
-      />
-    )
-  } else if (viewMode === "price") {
-    if (priceLevel === 1)
-      color = "#10b981" // $
-    else if (priceLevel === 2)
-      color = "#f59e0b" // $$
-    else if (priceLevel === 3)
-      color = "#ef4444" // $$$
-    else color = "#9ca3af"
+  const color =
+    viewMode === "rating"
+      ? rating >= 4.5
+        ? "#10b981"
+        : rating >= 4.0
+          ? "#f59e0b"
+          : "#ef4444"
+      : priceLevel === 1
+        ? "#10b981"
+        : priceLevel === 2
+          ? "#f59e0b"
+          : priceLevel === 3
+            ? "#ef4444"
+            : "#9ca3af"
 
-    text = `${priceLevel ?? 0}€`
-    IconPath = (
-      <path
-        d="M11.8 10.9c-2.27-.59-3-1.2-3-2.15 0-1.09 1.01-1.85 2.7-1.85 1.78 0 2.44.85 2.5 2.1h2.21c-.07-1.72-1.12-3.3-3.21-3.81V3h-3v2.16c-1.94.42-3.5 1.68-3.5 3.61 0 2.31 1.91 3.46 4.7 4.13 2.5.6 3 1.48 3 2.41 0 .69-.49 1.79-2.7 1.79-2.06 0-2.87-.92-2.98-2.1h-2.2c.12 2.19 1.76 3.42 3.68 3.83V21h3v-2.15c1.95-.37 3.5-1.5 3.5-3.55 0-2.84-2.43-3.81-4.7-4.4z"
-        fill="white"
-      />
-    )
-  }
+  const text =
+    viewMode === "rating"
+      ? rating.toFixed(1).replace(".", ",")
+      : `${priceLevel ?? 0}€`
 
-  // Scale up if active
-  const scale = isActive ? 1.2 : 1.0
-  const transform = `scale(${scale})`
+  const Icon = viewMode === "rating" ? Star : Euro
 
   return (
-    <div style={{ transform, transition: "transform 0.2s" }}>
-      <svg
-        width="80"
-        height="45"
-        viewBox="0 0 80 45"
-        xmlns="http://www.w3.org/2000/svg"
-        style={{ filter: "drop-shadow(0px 2px 2px rgba(0,0,0,0.3))" }}
-      >
-        <g>
-          {/* Main Pill Shape */}
-          <path
-            d="M20 0h40c11.05 0 20 8.95 20 20s-8.95 20-20 20H20C8.95 40 0 31.05 0 20S8.95 0 20 0z"
-            fill="white"
-          />
-          {/* Bottom Pointer */}
-          <path d="M35 38 L40 45 L45 38 Z" fill="white" />
-        </g>
-
-        {/* Icon Circle */}
-        <circle cx="20" cy="20" r="14" fill={color} />
-
-        {/* Icon */}
-        <g transform="translate(8, 8)">{IconPath}</g>
-
-        {/* Text */}
-        <text
-          x="45"
-          y="26"
-          fontFamily="Arial, sans-serif"
-          fontSize="16"
-          fontWeight="bold"
-          fill="#374151"
+    <div
+      style={{
+        transform: `scale(${isActive ? 1.2 : 1})`,
+        transition: "transform 0.2s",
+        filter: "drop-shadow(0px 2px 2px rgba(0,0,0,0.3))",
+      }}
+      className="relative"
+    >
+      <div className="flex items-center gap-1.5 bg-white rounded-full px-2 py-1">
+        <div
+          className="w-7 h-7 rounded-full flex items-center justify-center shrink-0"
+          style={{ backgroundColor: color }}
         >
+          <Icon className="w-4 h-4 text-white" />
+        </div>
+        <span className="text-sm font-bold text-gray-700 pr-1 whitespace-nowrap">
           {text}
-        </text>
-      </svg>
-      {isOpen ? (
-        <div
-          className="absolute top-0 right-2 w-3 h-3 bg-green-500 rounded-full border-2 border-white"
-          title="Ouvert"
-        />
-      ) : (
-        <div
-          className="absolute top-0 right-2 w-3 h-3 bg-red-500 rounded-full border-2 border-white"
-          title="Fermé"
-        />
-      )}
+        </span>
+      </div>
+      <div
+        className="absolute left-1/2 -translate-x-1/2"
+        style={{
+          bottom: -7,
+          width: 0,
+          height: 0,
+          borderLeft: "6px solid transparent",
+          borderRight: "6px solid transparent",
+          borderTop: "8px solid white",
+        }}
+      />
+      <div
+        className={`absolute -top-0.5 -right-0.5 w-3 h-3 rounded-full border-2 border-white ${isOpen ? "bg-green-500" : "bg-red-500"}`}
+      />
     </div>
   )
 }
