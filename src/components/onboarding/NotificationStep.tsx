@@ -47,10 +47,10 @@ export function NotificationStep({ onNext }: NotificationStepProps) {
       <motion.div
         initial={{ opacity: 0, scale: 0.8 }}
         animate={{ opacity: 1, scale: 1 }}
-        className="w-40 h-40 bg-blue-100 rounded-full flex items-center justify-center mb-4"
+        className="w-20 h-20 bg-blue-100 rounded-full flex items-center justify-center mb-4"
       >
         {/* Icon Placeholder */}
-        <span className="text-6xl">🔔</span>
+        <span className="text-4xl">🔔</span>
       </motion.div>
 
       <h2 className="text-2xl font-bold">Restez informé !</h2>
