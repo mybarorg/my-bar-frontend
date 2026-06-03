@@ -26,8 +26,13 @@ import {
   CollapsibleTrigger,
 } from "@/components/ui/collapsible"
 import { cn } from "@/lib/utils"
+import { useIsMobile } from "@/hooks/use-mobile"
 
 export function AppSidebar() {
+  const isMobile = useIsMobile()
+
+  if (!isMobile) return null
+
   return (
     <SidebarProvider>
       <div className="flex items-center md:hidden">

@@ -124,7 +124,7 @@ export default function BarsPage() {
   }
 
   return (
-    <div className="min-h-screen bg-background pb-24">
+    <div className="min-h-screen bg-background px-4 md:px-8 pb-24">
       {/* Header */}
       <div className="sticky top-0 z-20 bg-background/80 backdrop-blur-md border-b p-4">
         <div className="flex items-center gap-3">

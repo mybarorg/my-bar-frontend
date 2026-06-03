@@ -1,8 +1,8 @@
 import { Outlet, useLocation, useNavigate } from "react-router"
 import { AppHeader } from "./app-header"
 import { BottomNavigation } from "./bottom-navigation"
-import { isMobile } from "react-device-detect"
 import { Capacitor } from "@capacitor/core"
+import { useIsMobile } from "@/hooks/use-mobile"
 import { App as CapacitorApp } from "@capacitor/app"
 import { useEffect, useState } from "react"
 import { useAuth } from "@/hooks/useAuth"
@@ -13,6 +13,7 @@ export function AppLayout() {
   const navigate = useNavigate()
   const { isAuthenticated, user, isLoading: isAuthLoading } = useAuth()
   const [isCheckingOnboarding, setIsCheckingOnboarding] = useState(true)
+  const appIsMobile = useIsMobile()
 
   // Onboarding Guard
   useEffect(() => {
@@ -77,7 +78,7 @@ export function AppLayout() {
     )
   }
 
-  const displayBottomNavigation = isMobile || Capacitor.isNativePlatform()
+  const displayBottomNavigation = appIsMobile || Capacitor.isNativePlatform()
   const isNativeShell = Capacitor.isNativePlatform()
 
   return (
@@ -85,7 +86,9 @@ export function AppLayout() {
       className={
         isNativeShell
           ? "flex min-h-0 flex-1 flex-col w-full bg-muted/50 safe-area-pt"
-          : "min-h-screen flex flex-col w-full bg-muted/50 safe-area-pt"
+          : displayBottomNavigation
+            ? "min-h-screen flex flex-col w-full bg-muted/50 safe-area-pt"
+            : "h-screen flex flex-col w-full bg-muted/50 safe-area-pt overflow-hidden"
       }
       style={{ touchAction: "pan-y", WebkitOverflowScrolling: "touch" }}
     >
@@ -93,14 +96,20 @@ export function AppLayout() {
       <div
         className={
           isNativeShell
-            ? "w-full mx-auto md:px-8 flex flex-1 min-h-0 flex-col pb-24"
-            : "w-full mx-auto md:px-8 flex flex-grow flex-col pb-24"
+            ? "w-full mx-auto md:px-8 flex flex-1 min-h-0 flex-col"
+            : displayBottomNavigation
+              ? "w-full mx-auto md:px-8 flex flex-grow flex-col pb-24"
+              : "w-full mx-auto flex flex-1 min-h-0 flex-col"
         }
         style={{ touchAction: "pan-y", WebkitOverflowScrolling: "touch" }}
       >
         <div
           className={
-            isNativeShell ? "flex w-full flex-col" : "flex flex-grow flex-col"
+            isNativeShell
+              ? "flex w-full flex-col"
+              : displayBottomNavigation
+                ? "flex flex-grow flex-col"
+                : "flex flex-1 min-h-0 flex-col"
           }
         >
           <Outlet />

@@ -1,7 +1,8 @@
 import { useEffect, useState, useRef } from "react"
+import { useNavigate } from "react-router-dom"
 import { useGeolocation } from "@/hooks/useGeolocation"
 import { MapBarCard } from "@/components/map/MapBarCard"
-import { Clock, Beer, Euro, Star, Loader2 } from "lucide-react"
+import { Clock, Beer, Euro, Star, Loader2, Expand } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import {
   APIProvider,
@@ -15,11 +16,17 @@ import { BarResDto } from "@/api/models/BarResDto"
 type MapProps = Readonly<{
   className?: string
   initialBarId?: string
+  compact?: boolean
 }>
 
 type ViewMode = "rating" | "price"
 
-export function MapComponent({ className, initialBarId }: MapProps) {
+export function MapComponent({
+  className,
+  initialBarId,
+  compact = false,
+}: MapProps) {
+  const navigate = useNavigate()
   const { position, getCurrentPosition } = useGeolocation()
   const [selectedBar, setSelectedBar] = useState<BarResDto | null>(null)
   const [filters, setFilters] = useState({
@@ -223,60 +230,75 @@ export function MapComponent({ className, initialBarId }: MapProps) {
         )}
 
         {/* Top Controls: Filters & Modes */}
-        <div className="absolute left-4 right-4 top-[calc(1rem+env(safe-area-inset-top))] flex flex-col gap-2 z-10 pointer-events-none">
-          {/* Filters Row */}
-          <div className="flex gap-2 overflow-x-auto pb-1 pointer-events-auto no-scrollbar">
-            <Button
-              size="sm"
-              variant={filters.onlyOpen ? "default" : "secondary"}
-              className="rounded-full shadow-md text-xs h-8"
-              onClick={() =>
-                setFilters(prev => ({ ...prev, onlyOpen: !prev.onlyOpen }))
-              }
-            >
-              <Clock className="w-3 h-3 mr-1.5" />
-              Ouvert
-            </Button>
-            <Button
-              size="sm"
-              variant={filters.onlyHappyHour ? "default" : "secondary"}
-              className="rounded-full shadow-md text-xs h-8"
-              onClick={() =>
-                setFilters(prev => ({
-                  ...prev,
-                  onlyHappyHour: !prev.onlyHappyHour,
-                }))
-              }
-            >
-              <Beer className="w-3 h-3 mr-1.5" />
-              Happy Hour
-            </Button>
-          </div>
-
-          {/* View Mode Row */}
-          <div className="flex justify-end pointer-events-auto">
-            <div className="bg-background/90 backdrop-blur rounded-lg shadow-md p-1 flex gap-1">
+        {!compact && (
+          <div className="absolute left-4 right-4 top-[calc(1rem+env(safe-area-inset-top))] flex flex-col gap-2 z-10 pointer-events-none">
+            {/* Filters Row */}
+            <div className="flex gap-2 overflow-x-auto pb-1 pointer-events-auto no-scrollbar">
               <Button
-                size="icon"
-                variant={viewMode === "rating" ? "default" : "ghost"}
-                className="h-8 w-8 rounded-md"
-                onClick={() => setViewMode("rating")}
-                title="Statut"
+                size="sm"
+                variant={filters.onlyOpen ? "default" : "secondary"}
+                className="rounded-full shadow-md text-xs h-8"
+                onClick={() =>
+                  setFilters(prev => ({ ...prev, onlyOpen: !prev.onlyOpen }))
+                }
               >
-                <Star className="w-4 h-4" />
+                <Clock className="w-3 h-3 mr-1.5" />
+                Ouvert
               </Button>
               <Button
-                size="icon"
-                variant={viewMode === "price" ? "default" : "ghost"}
-                className="h-8 w-8 rounded-md"
-                onClick={() => setViewMode("price")}
-                title="Prix"
+                size="sm"
+                variant={filters.onlyHappyHour ? "default" : "secondary"}
+                className="rounded-full shadow-md text-xs h-8"
+                onClick={() =>
+                  setFilters(prev => ({
+                    ...prev,
+                    onlyHappyHour: !prev.onlyHappyHour,
+                  }))
+                }
               >
-                <Euro className="w-4 h-4" />
+                <Beer className="w-3 h-3 mr-1.5" />
+                Happy Hour
               </Button>
             </div>
+
+            {/* View Mode Row */}
+            <div className="flex justify-end pointer-events-auto">
+              <div className="bg-background/90 backdrop-blur rounded-lg shadow-md p-1 flex gap-1">
+                <Button
+                  size="icon"
+                  variant={viewMode === "rating" ? "default" : "ghost"}
+                  className="h-8 w-8 rounded-md"
+                  onClick={() => setViewMode("rating")}
+                  title="Statut"
+                >
+                  <Star className="w-4 h-4" />
+                </Button>
+                <Button
+                  size="icon"
+                  variant={viewMode === "price" ? "default" : "ghost"}
+                  className="h-8 w-8 rounded-md"
+                  onClick={() => setViewMode("price")}
+                  title="Prix"
+                >
+                  <Euro className="w-4 h-4" />
+                </Button>
+              </div>
+            </div>
           </div>
-        </div>
+        )}
+
+        {/* Compact: Agrandir button */}
+        {compact && (
+          <Button
+            size="sm"
+            variant="secondary"
+            className="absolute top-3 right-3 z-10 rounded-full shadow-md text-xs h-8"
+            onClick={() => navigate("/map")}
+          >
+            <Expand className="w-3.5 h-3.5 mr-1.5" />
+            Agrandir
+          </Button>
+        )}
 
         {/* Bottom Card Overlay */}
         {selectedBar && (
