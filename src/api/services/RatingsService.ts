@@ -14,7 +14,7 @@ export class RatingsService {
     constructor(public readonly httpRequest: BaseHttpRequest) {}
     /**
      * Get ratings
-     * @returns any OK
+     * @returns any Paginated list of RatingResDto
      * @throws ApiError
      */
     public ratingControllerFindManyV1({
@@ -42,14 +42,6 @@ export class RatingsService {
                 'order': order,
                 'barId': barId,
                 'userId': userId,
-            },
-            errors: {
-                400: `Bad Request`,
-                401: `Unauthorized`,
-                403: `Forbidden`,
-                404: `Not Found`,
-                422: `Unprocessable Entity`,
-                500: `Internal Server Error`,
             },
         });
     }
@@ -121,7 +113,7 @@ export class RatingsService {
     }
     /**
      * Get ratings for a specific bar
-     * @returns any OK
+     * @returns any Paginated list of RatingResDto
      * @throws ApiError
      */
     public ratingControllerFindBarRatingsV1({
@@ -152,19 +144,11 @@ export class RatingsService {
                 'order': order,
                 'userId': userId,
             },
-            errors: {
-                400: `Bad Request`,
-                401: `Unauthorized`,
-                403: `Forbidden`,
-                404: `Not Found`,
-                422: `Unprocessable Entity`,
-                500: `Internal Server Error`,
-            },
         });
     }
     /**
      * Get average rating for a bar
-     * @returns AverageBarRatingResDto OK
+     * @returns AverageBarRatingResDto
      * @throws ApiError
      */
     public ratingControllerGetBarAverageRatingV1({
@@ -177,14 +161,6 @@ export class RatingsService {
             url: '/api/v1/ratings/bar/{barId}/average',
             path: {
                 'barId': barId,
-            },
-            errors: {
-                400: `Bad Request`,
-                401: `Unauthorized`,
-                403: `Forbidden`,
-                404: `Not Found`,
-                422: `Unprocessable Entity`,
-                500: `Internal Server Error`,
             },
         });
     }
@@ -216,7 +192,7 @@ export class RatingsService {
     }
     /**
      * Get rating by id
-     * @returns RatingResDto OK
+     * @returns RatingResDto
      * @throws ApiError
      */
     public ratingControllerFindOneV1({
@@ -229,14 +205,6 @@ export class RatingsService {
             url: '/api/v1/ratings/{id}',
             path: {
                 'id': id,
-            },
-            errors: {
-                400: `Bad Request`,
-                401: `Unauthorized`,
-                403: `Forbidden`,
-                404: `Not Found`,
-                422: `Unprocessable Entity`,
-                500: `Internal Server Error`,
             },
         });
     }

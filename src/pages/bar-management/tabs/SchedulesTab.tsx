@@ -172,11 +172,11 @@ export function SchedulesTab({ barId }: SchedulesTabProps) {
     setIsLoading(true)
     try {
       const res = await apiService.schedules.scheduleControllerFindAllV1({
+        barId,
         limit: 100,
         page: 1,
       })
-      const all = getOffsetPageItems<ScheduleResDto>(res)
-      setSchedules(all.filter(s => s.bar_id === barId))
+      setSchedules(getOffsetPageItems<ScheduleResDto>(res))
     } catch (error) {
       console.error("Failed to fetch schedules", error)
       toast.error("Impossible de charger les horaires")

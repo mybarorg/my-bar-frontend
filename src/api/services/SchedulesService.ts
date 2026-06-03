@@ -21,11 +21,13 @@ export class SchedulesService {
         page = 1,
         q,
         order,
+        barId,
     }: {
         limit?: number,
         page?: number,
         q?: string,
         order?: Order,
+        barId?: string,
     }): CancelablePromise<OffsetPaginatedDto> {
         return this.httpRequest.request({
             method: 'GET',
@@ -35,10 +37,10 @@ export class SchedulesService {
                 'page': page,
                 'q': q,
                 'order': order,
+                'barId': barId,
             },
             errors: {
                 400: `Bad Request`,
-                401: `Unauthorized`,
                 403: `Forbidden`,
                 404: `Not Found`,
                 422: `Unprocessable Entity`,
@@ -82,7 +84,6 @@ export class SchedulesService {
             url: '/api/v1/schedules/{id}',
             errors: {
                 400: `Bad Request`,
-                401: `Unauthorized`,
                 403: `Forbidden`,
                 404: `Not Found`,
                 422: `Unprocessable Entity`,

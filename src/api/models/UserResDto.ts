@@ -15,5 +15,6 @@ export type UserResDto = {
     updatedAt: string;
     barMembers: Array<LightBarMemberResDto>;
     isOnboarded?: boolean;
+    isMailListSubscribed?: boolean;
 };
 

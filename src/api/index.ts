@@ -71,6 +71,7 @@ export type { UpdateRatingReqDto } from './models/UpdateRatingReqDto';
 export type { UpdateScheduleReqDto } from './models/UpdateScheduleReqDto';
 export type { UpdateUserReqDto } from './models/UpdateUserReqDto';
 export type { UserEventResDto } from './models/UserEventResDto';
+export type { UserEventUpcomingCountDto } from './models/UserEventUpcomingCountDto';
 export type { UserFavoriteResDto } from './models/UserFavoriteResDto';
 export type { UserFavoriteToggleResDto } from './models/UserFavoriteToggleResDto';
 export type { UserResDto } from './models/UserResDto';

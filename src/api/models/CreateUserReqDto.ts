@@ -8,5 +8,6 @@ export type CreateUserReqDto = {
     password: string;
     bio?: string;
     image?: string;
+    isMailListSubscribed?: boolean;
 };
 

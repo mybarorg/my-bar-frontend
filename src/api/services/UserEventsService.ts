@@ -4,6 +4,7 @@
 /* eslint-disable */
 import type { CreateUserEventReqDto } from '../models/CreateUserEventReqDto';
 import type { UserEventResDto } from '../models/UserEventResDto';
+import type { UserEventUpcomingCountDto } from '../models/UserEventUpcomingCountDto';
 import type { ValidateQrReqDto } from '../models/ValidateQrReqDto';
 import type { CancelablePromise } from '../core/CancelablePromise';
 import type { BaseHttpRequest } from '../core/BaseHttpRequest';
@@ -62,10 +63,10 @@ export class UserEventsService {
     }
     /**
      * Count my upcoming events
-     * @returns number OK
+     * @returns UserEventUpcomingCountDto OK
      * @throws ApiError
      */
-    public userEventControllerCountUpcomingV1(): CancelablePromise<number> {
+    public userEventControllerCountUpcomingV1(): CancelablePromise<UserEventUpcomingCountDto> {
         return this.httpRequest.request({
             method: 'GET',
             url: '/api/v1/user-events/me/upcoming/count',

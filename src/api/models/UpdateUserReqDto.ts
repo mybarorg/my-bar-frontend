@@ -5,5 +5,6 @@
 export type UpdateUserReqDto = {
     bio?: string;
     image?: string;
+    isMailListSubscribed?: boolean;
 };
 
