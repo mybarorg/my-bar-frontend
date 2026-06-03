@@ -103,7 +103,7 @@ export function BarsHorizontalList({
           <div className="flex items-center justify-between px-1">
             <h2 className="text-lg font-semibold tracking-tight">{title}</h2>
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
+          <div className="grid grid-cols-[repeat(auto-fill,minmax(280px,1fr))] gap-4">
             {[1, 2, 3].map(i => (
               <div
                 key={`skeleton-${i}`}
@@ -143,7 +143,7 @@ export function BarsHorizontalList({
             Voir tout <ArrowRight className="ml-1 h-4 w-4" />
           </Button>
         </div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
+        <div className="grid grid-cols-[repeat(auto-fill,minmax(280px,1fr))] gap-4">
           {bars.map(bar => (
             <BarCard
               key={bar.id}

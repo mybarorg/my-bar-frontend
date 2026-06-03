@@ -27,6 +27,7 @@ export default function Home() {
   const [selectedCity, setSelectedCity] = useState<CityData | null>(null)
   const [activeFilter, setActiveFilter] = useState<SidebarFilter | null>(null)
   const [cityModalOpen, setCityModalOpen] = useState(false)
+  const [refreshKey, setRefreshKey] = useState(0)
 
   useEffect(() => {
     const fetchCityFallback = async () => {
@@ -161,8 +162,11 @@ export default function Home() {
         onFilterChange={setActiveFilter}
       />
 
-      <main className="flex-1 min-w-0 overflow-y-auto">
-        <div className="max-w-5xl mx-auto px-4 md:px-8 pt-8 pb-12 space-y-8">
+      <main className="flex-1 min-w-0 overflow-y-auto isolate">
+        <div
+          className="max-w-7xl mx-auto px-4 md:px-8 pt-8 pb-12 space-y-8"
+          key={refreshKey}
+        >
           {/* Search + City row */}
           <div className="flex items-center gap-3">
             <Search
@@ -217,7 +221,7 @@ export default function Home() {
                 onClick={async () => {
                   await Preferences.remove({ key: "city_fallback" })
                   setSelectedCity(null)
-                  globalThis.location.reload()
+                  setRefreshKey(k => k + 1)
                 }}
               >
                 Changer
@@ -279,7 +283,7 @@ export default function Home() {
       {cityModalOpen && (
         <div className="fixed inset-0 z-50 flex items-start justify-center pt-[15vh]">
           <div
-            className="absolute inset-0 bg-black/50 backdrop-blur-sm"
+            className="absolute inset-0 bg-black/50"
             onClick={() => setCityModalOpen(false)}
           />
           <div className="relative bg-background rounded-xl shadow-xl border w-full max-w-md mx-4 p-6">
@@ -294,7 +298,7 @@ export default function Home() {
                 })
                 setSelectedCity(city)
                 setCityModalOpen(false)
-                globalThis.location.reload()
+                setRefreshKey(k => k + 1)
               }}
             />
           </div>

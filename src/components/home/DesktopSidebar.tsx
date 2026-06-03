@@ -60,9 +60,9 @@ export function DesktopSidebar({
   }
 
   return (
-    <aside className="hidden lg:flex flex-col w-60 shrink-0 border-r bg-card/30">
+    <aside className="hidden lg:flex flex-col w-60 shrink-0 border-r bg-card/30 relative z-20">
       <div className="h-[calc(100vh-3.5rem)] overflow-y-auto">
-        <div className="sticky top-0 p-4 space-y-1">
+        <div className="p-4 space-y-1">
           {moods.length > 0 && (
             <>
               <p className="px-2 pt-2 pb-1 text-xs font-semibold uppercase tracking-wider text-muted-foreground">

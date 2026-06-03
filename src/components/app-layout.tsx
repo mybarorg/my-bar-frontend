@@ -99,7 +99,7 @@ export function AppLayout() {
             ? "w-full mx-auto md:px-8 flex flex-1 min-h-0 flex-col"
             : displayBottomNavigation
               ? "w-full mx-auto md:px-8 flex flex-grow flex-col pb-24"
-              : "w-full mx-auto md:px-8 flex flex-1 min-h-0 flex-col"
+              : "w-full mx-auto flex flex-1 min-h-0 flex-col"
         }
         style={{ touchAction: "pan-y", WebkitOverflowScrolling: "touch" }}
       >
