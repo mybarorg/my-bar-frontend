@@ -21,11 +21,13 @@ export class SchedulesService {
         page = 1,
         q,
         order,
+        barId,
     }: {
         limit?: number,
         page?: number,
         q?: string,
         order?: Order,
+        barId?: string,
     }): CancelablePromise<OffsetPaginatedDto> {
         return this.httpRequest.request({
             method: 'GET',
@@ -35,6 +37,7 @@ export class SchedulesService {
                 'page': page,
                 'q': q,
                 'order': order,
+                'barId': barId,
             },
             errors: {
                 400: `Bad Request`,

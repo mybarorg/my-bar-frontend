@@ -109,11 +109,11 @@ export default function BarPage() {
         try {
           const schedulesRes =
             await apiService.schedules.scheduleControllerFindAllV1({
+              barId: id,
               limit: 100,
               page: 1,
             })
-          const all = getOffsetPageItems<ScheduleResDto>(schedulesRes)
-          setSchedules(all.filter(s => s.bar_id === id))
+          setSchedules(getOffsetPageItems<ScheduleResDto>(schedulesRes))
         } catch {
           // silently ignore if schedules fail
         }
