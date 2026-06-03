@@ -1,25 +1,32 @@
 import { useState, useEffect } from "react"
 import { useAuth } from "@/hooks/useAuth"
-
-// ... (other imports)
-// Wait, I should not use ... I need to write exactly. Let's do it right.
+import { useIsMobile } from "@/hooks/use-mobile"
 import { Search } from "@/components/Search"
 import { CategorySection } from "@/components/home/CategorySection"
 import { BarsHorizontalList } from "@/components/home/BarsHorizontalList"
 import { EventsHorizontalList } from "@/components/home/EventsHorizontalList"
 import { QRCodeSection } from "@/components/home/QRCodeSection"
+import {
+  DesktopSidebar,
+  type SidebarFilter,
+} from "@/components/home/DesktopSidebar"
+import { MapComponent } from "@/components/Map"
 import { useNavigate } from "react-router-dom"
 import { CitySelector, type CityData } from "@/components/CitySelector"
 import { Preferences } from "@capacitor/preferences"
-import { MapPin } from "lucide-react"
+import { MapPin, Building2 } from "lucide-react"
+import { Button } from "@/components/ui/button"
 import { useGeolocation } from "@/hooks/useGeolocation"
 
 export default function Home() {
   const { isLoading: authLoading, isAuthenticated, user } = useAuth()
   const { permissionStatus } = useGeolocation()
   const navigate = useNavigate()
+  const isMobileView = useIsMobile()
 
   const [selectedCity, setSelectedCity] = useState<CityData | null>(null)
+  const [activeFilter, setActiveFilter] = useState<SidebarFilter | null>(null)
+  const [cityModalOpen, setCityModalOpen] = useState(false)
 
   useEffect(() => {
     const fetchCityFallback = async () => {
@@ -43,98 +50,256 @@ export default function Home() {
     )
   }
 
-  return (
-    <div className="flex flex-col gap-6 pb-24 pt-4 px-4 max-w-md mx-auto w-full">
-      {/* ... */}
-      {/* 1. Search Bar */}
-      <div className="sticky top-0 z-20 bg-background/80 backdrop-blur-md py-2 -mx-4 px-4">
-        <Search
-          placeholder="Bar, ville, ambiance..."
-          className="shadow-sm"
-          readOnly
-          onClick={() => navigate("/search")}
-        />
-      </div>
+  const categoryIds =
+    activeFilter?.type === "category" ? [activeFilter.id] : undefined
 
-      {/* 2. Categories */}
-      <CategorySection />
+  const showFavorites =
+    activeFilter?.type === "filter" && activeFilter.id === "favorites"
+  const showNear = activeFilter?.type === "filter" && activeFilter.id === "near"
+  const hasActiveQuickFilter = showFavorites || showNear
 
-      <BarsHorizontalList title="Liste des bars" />
-
-      {/* 4. Horizontal Lists - Bars */}
-      {permissionStatus === "denied" && !selectedCity && (
-        <div className="bg-secondary/10 border rounded-xl p-4 space-y-3">
-          <div className="flex items-center gap-2 text-foreground font-medium">
-            <MapPin className="h-4 w-4 text-primary" />
-            <h3>Géolocalisation désactivée</h3>
-          </div>
-          <p className="text-sm text-muted-foreground">
-            Sélectionnez une ville pour profiter des recommandations de bars et
-            événements autour de vous.
-          </p>
-          <CitySelector
-            onCitySelected={async city => {
-              await Preferences.set({
-                key: "city_fallback",
-                value: JSON.stringify(city),
-              })
-              setSelectedCity(city)
-              globalThis.location.reload()
-            }}
+  if (isMobileView) {
+    return (
+      <div className="flex flex-col gap-6 pb-24 pt-4 px-4 max-w-md mx-auto w-full">
+        {/* 1. Search Bar */}
+        <div className="sticky top-0 z-20 bg-background/80 backdrop-blur-md py-2 -mx-4 px-4">
+          <Search
+            placeholder="Bar, ville, ambiance..."
+            className="shadow-sm"
+            readOnly
+            onClick={() => navigate("/search")}
           />
         </div>
-      )}
 
-      {selectedCity && (
-        <div className="flex items-center justify-between p-3 border rounded-lg bg-secondary/10 mb-[-12px]">
-          <div className="flex items-center gap-2">
-            <MapPin className="h-4 w-4 text-primary" />
-            <span className="font-medium text-sm">
-              Autour de {selectedCity.name}
-            </span>
+        {/* 2. Categories */}
+        <CategorySection />
+
+        <BarsHorizontalList title="Liste des bars" />
+
+        {/* 4. Horizontal Lists - Bars */}
+        {permissionStatus === "denied" && !selectedCity && (
+          <div className="bg-secondary/10 border rounded-xl p-4 space-y-3">
+            <div className="flex items-center gap-2 text-foreground font-medium">
+              <MapPin className="h-4 w-4 text-primary" />
+              <h3>Géolocalisation désactivée</h3>
+            </div>
+            <p className="text-sm text-muted-foreground">
+              Sélectionnez une ville pour profiter des recommandations de bars
+              et événements autour de vous.
+            </p>
+            <CitySelector
+              onCitySelected={async city => {
+                await Preferences.set({
+                  key: "city_fallback",
+                  value: JSON.stringify(city),
+                })
+                setSelectedCity(city)
+                globalThis.location.reload()
+              }}
+            />
           </div>
-          <button
-            className="text-xs font-semibold text-primary underline"
-            onClick={async () => {
-              await Preferences.remove({ key: "city_fallback" })
-              setSelectedCity(null)
-              globalThis.location.reload()
-            }}
-          >
-            Changer
-          </button>
-        </div>
-      )}
+        )}
 
-      {permissionStatus === "granted" && (
-        <BarsHorizontalList
-          title={
-            selectedCity ? `Bars à ${selectedCity.name}` : "Bars à proximité"
-          }
+        {selectedCity && (
+          <div className="flex items-center justify-between p-3 border rounded-lg bg-secondary/10 mb-[-12px]">
+            <div className="flex items-center gap-2">
+              <MapPin className="h-4 w-4 text-primary" />
+              <span className="font-medium text-sm">
+                Autour de {selectedCity.name}
+              </span>
+            </div>
+            <button
+              className="text-xs font-semibold text-primary underline"
+              onClick={async () => {
+                await Preferences.remove({ key: "city_fallback" })
+                setSelectedCity(null)
+                globalThis.location.reload()
+              }}
+            >
+              Changer
+            </button>
+          </div>
+        )}
+
+        {permissionStatus === "granted" && (
+          <BarsHorizontalList
+            title={
+              selectedCity ? `Bars à ${selectedCity.name}` : "Bars à proximité"
+            }
+            isNearToMe={true}
+          />
+        )}
+
+        {/* 4. QR Code Section */}
+        <QRCodeSection />
+
+        {/* 5. Events Section */}
+        <EventsHorizontalList
+          title="Événements à proximité"
           isNearToMe={true}
+          isSoon={false}
+          onViewAll={() => navigate("/events?scope=near")}
         />
-      )}
 
-      {/* 4. QR Code Section */}
-      <QRCodeSection />
+        {/* 6. Other Bar Lists */}
+        {isAuthenticated && (
+          <BarsHorizontalList
+            title="Vos bars favoris"
+            liked={true}
+            user={user ?? undefined}
+          />
+        )}
+        <BarsHorizontalList title="Recommandés pour vous" />
+      </div>
+    )
+  }
 
-      {/* 5. Events Section */}
-      <EventsHorizontalList
-        title="Événements à proximité"
-        isNearToMe={true}
-        isSoon={false}
-        onViewAll={() => navigate("/events?scope=near")}
+  return (
+    <div className="flex flex-1 min-h-0">
+      <DesktopSidebar
+        activeFilter={activeFilter}
+        onFilterChange={setActiveFilter}
       />
 
-      {/* 6. Other Bar Lists */}
-      {isAuthenticated && (
-        <BarsHorizontalList
-          title="Vos bars favoris"
-          liked={true}
-          user={user ?? undefined}
-        />
+      <main className="flex-1 min-w-0 overflow-y-auto">
+        <div className="max-w-5xl mx-auto px-4 md:px-8 pt-8 pb-12 space-y-8">
+          {/* Search + City row */}
+          <div className="flex items-center gap-3">
+            <Search
+              placeholder="Bar, ville, ambiance..."
+              variant="default"
+              readOnly
+              onClick={() => navigate("/search")}
+            />
+            <Button
+              variant="outline"
+              size="sm"
+              className="h-12 px-4 gap-2 shrink-0 rounded-xl"
+              onClick={() => setCityModalOpen(true)}
+            >
+              <Building2 className="h-4 w-4" />
+              <span className="hidden sm:inline">
+                {selectedCity ? selectedCity.name : "Ville"}
+              </span>
+            </Button>
+          </div>
+
+          {/* Map Section */}
+          <MapComponent
+            className="h-[400px] w-full rounded-xl overflow-hidden border"
+            compact
+          />
+
+          {/* City Fallback */}
+          {permissionStatus === "denied" && !selectedCity && (
+            <div className="bg-secondary/10 border rounded-xl p-4 space-y-3">
+              <div className="flex items-center gap-2 text-foreground font-medium">
+                <MapPin className="h-4 w-4 text-primary" />
+                <h3>Géolocalisation désactivée</h3>
+              </div>
+              <p className="text-sm text-muted-foreground">
+                Sélectionnez une ville pour profiter des recommandations de bars
+                et événements autour de vous.
+              </p>
+            </div>
+          )}
+
+          {selectedCity && (
+            <div className="flex items-center justify-between p-3 border rounded-lg bg-secondary/10">
+              <div className="flex items-center gap-2">
+                <MapPin className="h-4 w-4 text-primary" />
+                <span className="font-medium text-sm">
+                  Autour de {selectedCity.name}
+                </span>
+              </div>
+              <button
+                className="text-xs font-semibold text-primary underline"
+                onClick={async () => {
+                  await Preferences.remove({ key: "city_fallback" })
+                  setSelectedCity(null)
+                  globalThis.location.reload()
+                }}
+              >
+                Changer
+              </button>
+            </div>
+          )}
+
+          {/* Bars à proximité */}
+          {permissionStatus === "granted" && !showFavorites && (
+            <BarsHorizontalList
+              title={
+                selectedCity
+                  ? `Bars à ${selectedCity.name}`
+                  : "Bars à proximité"
+              }
+              isNearToMe={true}
+              variant="grid"
+              categoryIds={categoryIds}
+            />
+          )}
+
+          {/* Favoris (when filter active) */}
+          {isAuthenticated && (showFavorites || !hasActiveQuickFilter) && (
+            <BarsHorizontalList
+              title="Vos bars favoris"
+              liked={true}
+              user={user ?? undefined}
+              variant="grid"
+              categoryIds={categoryIds}
+            />
+          )}
+
+          {/* QR Code Section */}
+          {!hasActiveQuickFilter && <QRCodeSection />}
+
+          {/* Événements */}
+          {!hasActiveQuickFilter && (
+            <EventsHorizontalList
+              title="Événements à proximité"
+              isNearToMe={true}
+              isSoon={false}
+              variant="grid"
+              onViewAll={() => navigate("/events?scope=near")}
+            />
+          )}
+
+          {/* Recommandés */}
+          {!hasActiveQuickFilter && (
+            <BarsHorizontalList
+              title="Recommandés pour vous"
+              variant="grid"
+              categoryIds={categoryIds}
+            />
+          )}
+        </div>
+      </main>
+
+      {/* City Selector Modal */}
+      {cityModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-start justify-center pt-[15vh]">
+          <div
+            className="absolute inset-0 bg-black/50 backdrop-blur-sm"
+            onClick={() => setCityModalOpen(false)}
+          />
+          <div className="relative bg-background rounded-xl shadow-xl border w-full max-w-md mx-4 p-6">
+            <h2 className="text-lg font-semibold mb-4">
+              Sélectionner une ville
+            </h2>
+            <CitySelector
+              onCitySelected={async city => {
+                await Preferences.set({
+                  key: "city_fallback",
+                  value: JSON.stringify(city),
+                })
+                setSelectedCity(city)
+                setCityModalOpen(false)
+                globalThis.location.reload()
+              }}
+            />
+          </div>
+        </div>
       )}
-      <BarsHorizontalList title="Recommandés pour vous" />
     </div>
   )
 }

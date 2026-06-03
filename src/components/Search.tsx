@@ -11,6 +11,7 @@ type SearchProps = Readonly<{
   disabled?: boolean
   onClick?: () => void
   readOnly?: boolean
+  variant?: "floating" | "default"
 }>
 
 export function Search({
@@ -23,12 +24,14 @@ export function Search({
   disabled = false,
   onClick,
   readOnly = false,
+  variant = "floating",
 }: SearchProps) {
   return (
     <button
       type="button"
       className={cn(
-        "floating-search",
+        variant === "floating" && "floating-search",
+        variant === "default" && "w-full bg-muted border rounded-xl",
         "relative text-left block w-full max-w-md mx-auto",
         className
       )}

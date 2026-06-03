@@ -1,4 +1,11 @@
-import { Gauge, LucideIcon } from "lucide-react"
+import {
+  Home,
+  Search,
+  Beer,
+  CalendarDays,
+  User,
+  LucideIcon,
+} from "lucide-react"
 
 type MenuItemType = {
   title: string
@@ -11,28 +18,28 @@ type MenuType = MenuItemType[]
 
 export const mainMenu: MenuType = [
   {
-    title: "Dashboard",
+    title: "Accueil",
     url: "/",
-    icon: Gauge,
+    icon: Home,
   },
-  // {
-  //   title: "Pages",
-  //   url: "/pages",
-  //   icon: Files,
-  //   items: [
-  //     {
-  //       title: "Sample Page",
-  //       url: "/pages/sample",
-  //     },
-  //     {
-  //       title: "Coming Soon",
-  //       url: "/pages/feature",
-  //     },
-  //   ],
-  // },
-  // {
-  //   title: "Error",
-  //   url: "/404",
-  //   icon: CircleAlert,
-  // },
+  {
+    title: "Bars",
+    url: "/bars",
+    icon: Beer,
+  },
+  {
+    title: "Événements",
+    url: "/events",
+    icon: CalendarDays,
+  },
+  {
+    title: "Rechercher",
+    url: "/search",
+    icon: Search,
+  },
+  {
+    title: "Profil",
+    url: "/profile",
+    icon: User,
+  },
 ]

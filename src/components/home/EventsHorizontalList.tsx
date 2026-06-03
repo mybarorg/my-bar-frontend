@@ -2,6 +2,8 @@ import { useEffect, useState } from "react"
 import type { EventResDto } from "@/api/models/EventResDto"
 import { HorizontalList } from "./HorizontalList"
 import { EventApiCard } from "@/components/events/EventApiCard"
+import { Button } from "@/components/ui/button"
+import { ArrowRight } from "lucide-react"
 import { apiService } from "@/services/api"
 import { getOffsetPageItems } from "@/lib/pagination"
 import { useGeolocation } from "@/hooks/useGeolocation"
@@ -12,6 +14,7 @@ type EventsHorizontalListProps = Readonly<{
   isSoon: boolean
   onViewAll?: () => void
   search?: string
+  variant?: "horizontal" | "grid"
 }>
 
 export function EventsHorizontalList({
@@ -20,6 +23,7 @@ export function EventsHorizontalList({
   isSoon,
   onViewAll,
   search,
+  variant = "horizontal",
 }: EventsHorizontalListProps) {
   const { getCurrentPosition } = useGeolocation()
   const [events, setEvents] = useState<EventResDto[]>([])
@@ -68,6 +72,24 @@ export function EventsHorizontalList({
   if (locationDenied) return null
 
   if (loading) {
+    if (variant === "grid") {
+      return (
+        <div className="space-y-3">
+          <div className="flex items-center justify-between px-1">
+            <h2 className="text-lg font-semibold tracking-tight">{title}</h2>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
+            {[1, 2, 3].map(i => (
+              <div
+                key={`skeleton-${i}`}
+                className="w-full h-[200px] bg-muted/20 animate-pulse rounded-xl"
+              />
+            ))}
+          </div>
+        </div>
+      )
+    }
+
     return (
       <HorizontalList title={title} onViewAll={onViewAll}>
         {[1, 2, 3].map(i => (
@@ -83,12 +105,50 @@ export function EventsHorizontalList({
   if (!events.length) {
     if (!search?.trim()) return null
 
+    if (variant === "grid") {
+      return (
+        <div className="space-y-3">
+          <div className="flex items-center justify-between px-1">
+            <h2 className="text-lg font-semibold tracking-tight">{title}</h2>
+          </div>
+          <div className="py-6 text-sm text-muted-foreground">
+            Aucun événement trouvé pour "{search.trim()}".
+          </div>
+        </div>
+      )
+    }
+
     return (
       <HorizontalList title={title} onViewAll={onViewAll}>
         <div className="min-w-full py-6 text-sm text-muted-foreground">
           Aucun événement trouvé pour "{search.trim()}".
         </div>
       </HorizontalList>
+    )
+  }
+
+  if (variant === "grid") {
+    return (
+      <div className="space-y-3">
+        <div className="flex items-center justify-between px-1">
+          <h2 className="text-lg font-semibold tracking-tight">{title}</h2>
+          {onViewAll && (
+            <Button
+              variant="ghost"
+              size="sm"
+              className="text-primary hover:text-primary/80 hover:bg-primary/10 -mr-2"
+              onClick={onViewAll}
+            >
+              Voir tout <ArrowRight className="ml-1 h-4 w-4" />
+            </Button>
+          )}
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
+          {events.map(event => (
+            <EventApiCard key={event.id} event={event} />
+          ))}
+        </div>
+      </div>
     )
   }
 

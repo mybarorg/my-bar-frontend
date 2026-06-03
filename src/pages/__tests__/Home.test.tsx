@@ -28,6 +28,11 @@ vi.mock("@/hooks/useGeolocation", () => ({
   }),
 }))
 
+// Mock du hook use-mobile pour forcer le rendu mobile dans les tests
+vi.mock("@/hooks/use-mobile", () => ({
+  useIsMobile: () => true,
+}))
+
 // Mock de Capacitor Preferences
 vi.mock("@capacitor/preferences", () => ({
   Preferences: {
