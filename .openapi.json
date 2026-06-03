@@ -812,6 +812,15 @@
         "tags": ["health"]
       }
     },
+    "/api/health/debug-sentry": {
+      "get": {
+        "operationId": "HealthController_getDebugSentry",
+        "parameters": [],
+        "responses": { "200": { "description": "" } },
+        "summary": "Sentry test — development only",
+        "tags": ["health"]
+      }
+    },
     "/api/v1/auth/email/login": {
       "post": {
         "operationId": "AuthController_signIn_v1",
@@ -2100,7 +2109,7 @@
         ],
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "Paginated list of RatingResDto",
             "content": {
               "application/json": {
                 "schema": {
@@ -2121,57 +2130,8 @@
                 }
               }
             }
-          },
-          "400": {
-            "description": "Bad Request",
-            "content": {
-              "application/json": {
-                "schema": { "$ref": "#/components/schemas/ErrorDto" }
-              }
-            }
-          },
-          "401": {
-            "description": "Unauthorized",
-            "content": {
-              "application/json": {
-                "schema": { "$ref": "#/components/schemas/ErrorDto" }
-              }
-            }
-          },
-          "403": {
-            "description": "Forbidden",
-            "content": {
-              "application/json": {
-                "schema": { "$ref": "#/components/schemas/ErrorDto" }
-              }
-            }
-          },
-          "404": {
-            "description": "Not Found",
-            "content": {
-              "application/json": {
-                "schema": { "$ref": "#/components/schemas/ErrorDto" }
-              }
-            }
-          },
-          "422": {
-            "description": "Unprocessable Entity",
-            "content": {
-              "application/json": {
-                "schema": { "$ref": "#/components/schemas/ErrorDto" }
-              }
-            }
-          },
-          "500": {
-            "description": "Internal Server Error",
-            "content": {
-              "application/json": {
-                "schema": { "$ref": "#/components/schemas/ErrorDto" }
-              }
-            }
           }
         },
-        "security": [{ "bearer": [] }],
         "summary": "Get ratings",
         "tags": ["ratings"]
       },
@@ -2420,7 +2380,7 @@
         ],
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "Paginated list of RatingResDto",
             "content": {
               "application/json": {
                 "schema": {
@@ -2441,57 +2401,8 @@
                 }
               }
             }
-          },
-          "400": {
-            "description": "Bad Request",
-            "content": {
-              "application/json": {
-                "schema": { "$ref": "#/components/schemas/ErrorDto" }
-              }
-            }
-          },
-          "401": {
-            "description": "Unauthorized",
-            "content": {
-              "application/json": {
-                "schema": { "$ref": "#/components/schemas/ErrorDto" }
-              }
-            }
-          },
-          "403": {
-            "description": "Forbidden",
-            "content": {
-              "application/json": {
-                "schema": { "$ref": "#/components/schemas/ErrorDto" }
-              }
-            }
-          },
-          "404": {
-            "description": "Not Found",
-            "content": {
-              "application/json": {
-                "schema": { "$ref": "#/components/schemas/ErrorDto" }
-              }
-            }
-          },
-          "422": {
-            "description": "Unprocessable Entity",
-            "content": {
-              "application/json": {
-                "schema": { "$ref": "#/components/schemas/ErrorDto" }
-              }
-            }
-          },
-          "500": {
-            "description": "Internal Server Error",
-            "content": {
-              "application/json": {
-                "schema": { "$ref": "#/components/schemas/ErrorDto" }
-              }
-            }
           }
         },
-        "security": [{ "bearer": [] }],
         "summary": "Get ratings for a specific bar",
         "tags": ["ratings"]
       }
@@ -2509,8 +2420,7 @@
         ],
         "responses": {
           "200": {
-            "description": "OK",
-            "paginationType": "offset",
+            "description": "",
             "content": {
               "application/json": {
                 "schema": {
@@ -2518,57 +2428,8 @@
                 }
               }
             }
-          },
-          "400": {
-            "description": "Bad Request",
-            "content": {
-              "application/json": {
-                "schema": { "$ref": "#/components/schemas/ErrorDto" }
-              }
-            }
-          },
-          "401": {
-            "description": "Unauthorized",
-            "content": {
-              "application/json": {
-                "schema": { "$ref": "#/components/schemas/ErrorDto" }
-              }
-            }
-          },
-          "403": {
-            "description": "Forbidden",
-            "content": {
-              "application/json": {
-                "schema": { "$ref": "#/components/schemas/ErrorDto" }
-              }
-            }
-          },
-          "404": {
-            "description": "Not Found",
-            "content": {
-              "application/json": {
-                "schema": { "$ref": "#/components/schemas/ErrorDto" }
-              }
-            }
-          },
-          "422": {
-            "description": "Unprocessable Entity",
-            "content": {
-              "application/json": {
-                "schema": { "$ref": "#/components/schemas/ErrorDto" }
-              }
-            }
-          },
-          "500": {
-            "description": "Internal Server Error",
-            "content": {
-              "application/json": {
-                "schema": { "$ref": "#/components/schemas/ErrorDto" }
-              }
-            }
           }
         },
-        "security": [{ "bearer": [] }],
         "summary": "Get average rating for a bar",
         "tags": ["ratings"]
       }
@@ -2661,64 +2522,14 @@
         ],
         "responses": {
           "200": {
-            "description": "OK",
-            "paginationType": "offset",
+            "description": "",
             "content": {
               "application/json": {
                 "schema": { "$ref": "#/components/schemas/RatingResDto" }
               }
             }
-          },
-          "400": {
-            "description": "Bad Request",
-            "content": {
-              "application/json": {
-                "schema": { "$ref": "#/components/schemas/ErrorDto" }
-              }
-            }
-          },
-          "401": {
-            "description": "Unauthorized",
-            "content": {
-              "application/json": {
-                "schema": { "$ref": "#/components/schemas/ErrorDto" }
-              }
-            }
-          },
-          "403": {
-            "description": "Forbidden",
-            "content": {
-              "application/json": {
-                "schema": { "$ref": "#/components/schemas/ErrorDto" }
-              }
-            }
-          },
-          "404": {
-            "description": "Not Found",
-            "content": {
-              "application/json": {
-                "schema": { "$ref": "#/components/schemas/ErrorDto" }
-              }
-            }
-          },
-          "422": {
-            "description": "Unprocessable Entity",
-            "content": {
-              "application/json": {
-                "schema": { "$ref": "#/components/schemas/ErrorDto" }
-              }
-            }
-          },
-          "500": {
-            "description": "Internal Server Error",
-            "content": {
-              "application/json": {
-                "schema": { "$ref": "#/components/schemas/ErrorDto" }
-              }
-            }
           }
         },
-        "security": [{ "bearer": [] }],
         "summary": "Get rating by id",
         "tags": ["ratings"]
       },
@@ -2900,6 +2711,12 @@
             "required": false,
             "in": "query",
             "schema": { "$ref": "#/components/schemas/Order" }
+          },
+          {
+            "name": "barId",
+            "required": false,
+            "in": "query",
+            "schema": { "format": "uuid", "type": "string" }
           }
         ],
         "responses": {
@@ -2928,14 +2745,6 @@
           },
           "400": {
             "description": "Bad Request",
-            "content": {
-              "application/json": {
-                "schema": { "$ref": "#/components/schemas/ErrorDto" }
-              }
-            }
-          },
-          "401": {
-            "description": "Unauthorized",
             "content": {
               "application/json": {
                 "schema": { "$ref": "#/components/schemas/ErrorDto" }
@@ -2975,7 +2784,6 @@
             }
           }
         },
-        "security": [{ "bearer": [] }],
         "summary": "Get all schedules",
         "tags": ["schedules"]
       },
@@ -3076,14 +2884,6 @@
               }
             }
           },
-          "401": {
-            "description": "Unauthorized",
-            "content": {
-              "application/json": {
-                "schema": { "$ref": "#/components/schemas/ErrorDto" }
-              }
-            }
-          },
           "403": {
             "description": "Forbidden",
             "content": {
@@ -3117,7 +2917,6 @@
             }
           }
         },
-        "security": [{ "bearer": [] }],
         "summary": "Get schedule by id",
         "tags": ["schedules"]
       },
@@ -3726,7 +3525,11 @@
             "description": "OK",
             "paginationType": "offset",
             "content": {
-              "application/json": { "schema": { "type": "number" } }
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserEventUpcomingCountDto"
+                }
+              }
             }
           },
           "400": {
@@ -4705,14 +4508,6 @@
               }
             }
           },
-          "401": {
-            "description": "Unauthorized",
-            "content": {
-              "application/json": {
-                "schema": { "$ref": "#/components/schemas/ErrorDto" }
-              }
-            }
-          },
           "403": {
             "description": "Forbidden",
             "content": {
@@ -4746,7 +4541,6 @@
             }
           }
         },
-        "security": [{ "bearer": [] }],
         "summary": "Get menu item by id",
         "tags": ["menu-items"]
       },
@@ -4974,14 +4768,6 @@
               }
             }
           },
-          "401": {
-            "description": "Unauthorized",
-            "content": {
-              "application/json": {
-                "schema": { "$ref": "#/components/schemas/ErrorDto" }
-              }
-            }
-          },
           "403": {
             "description": "Forbidden",
             "content": {
@@ -5015,7 +4801,6 @@
             }
           }
         },
-        "security": [{ "bearer": [] }],
         "summary": "Get all items for a category",
         "tags": ["menu-items"]
       }
@@ -5161,14 +4946,6 @@
               }
             }
           },
-          "401": {
-            "description": "Unauthorized",
-            "content": {
-              "application/json": {
-                "schema": { "$ref": "#/components/schemas/ErrorDto" }
-              }
-            }
-          },
           "403": {
             "description": "Forbidden",
             "content": {
@@ -5202,7 +4979,6 @@
             }
           }
         },
-        "security": [{ "bearer": [] }],
         "summary": "Get all bar menu items",
         "tags": ["bar-menu-items"]
       }
@@ -5278,14 +5054,6 @@
               }
             }
           },
-          "401": {
-            "description": "Unauthorized",
-            "content": {
-              "application/json": {
-                "schema": { "$ref": "#/components/schemas/ErrorDto" }
-              }
-            }
-          },
           "403": {
             "description": "Forbidden",
             "content": {
@@ -5319,7 +5087,6 @@
             }
           }
         },
-        "security": [{ "bearer": [] }],
         "summary": "Get all menu items for a specific bar",
         "tags": ["bar-menu-items"]
       }
@@ -5353,14 +5120,6 @@
               }
             }
           },
-          "401": {
-            "description": "Unauthorized",
-            "content": {
-              "application/json": {
-                "schema": { "$ref": "#/components/schemas/ErrorDto" }
-              }
-            }
-          },
           "403": {
             "description": "Forbidden",
             "content": {
@@ -5394,7 +5153,6 @@
             }
           }
         },
-        "security": [{ "bearer": [] }],
         "summary": "Get bar menu item by id",
         "tags": ["bar-menu-items"]
       },
@@ -5653,14 +5411,6 @@
               }
             }
           },
-          "401": {
-            "description": "Unauthorized",
-            "content": {
-              "application/json": {
-                "schema": { "$ref": "#/components/schemas/ErrorDto" }
-              }
-            }
-          },
           "403": {
             "description": "Forbidden",
             "content": {
@@ -5694,7 +5444,6 @@
             }
           }
         },
-        "security": [{ "bearer": [] }],
         "summary": "Get all prices for a bar menu item",
         "tags": ["bar-menu-items"]
       }
@@ -7246,14 +6995,6 @@
               }
             }
           },
-          "401": {
-            "description": "Unauthorized",
-            "content": {
-              "application/json": {
-                "schema": { "$ref": "#/components/schemas/ErrorDto" }
-              }
-            }
-          },
           "403": {
             "description": "Forbidden",
             "content": {
@@ -7287,7 +7028,6 @@
             }
           }
         },
-        "security": [{ "bearer": [] }],
         "summary": "Get all moods for a specific bar",
         "tags": ["bar-moods"]
       }
@@ -7321,14 +7061,6 @@
               }
             }
           },
-          "401": {
-            "description": "Unauthorized",
-            "content": {
-              "application/json": {
-                "schema": { "$ref": "#/components/schemas/ErrorDto" }
-              }
-            }
-          },
           "403": {
             "description": "Forbidden",
             "content": {
@@ -7362,7 +7094,6 @@
             }
           }
         },
-        "security": [{ "bearer": [] }],
         "summary": "Get bar mood by id",
         "tags": ["bar-moods"]
       },
@@ -7889,7 +7620,8 @@
             "type": "array",
             "items": { "$ref": "#/components/schemas/LightBarMemberResDto" }
           },
-          "isOnboarded": { "type": "boolean" }
+          "isOnboarded": { "type": "boolean" },
+          "isMailListSubscribed": { "type": "boolean" }
         },
         "required": [
           "id",
@@ -7933,7 +7665,8 @@
           "email": { "type": "string", "toLowerCase": true },
           "password": { "type": "string", "minLength": 6 },
           "bio": { "type": "string" },
-          "image": { "type": "string" }
+          "image": { "type": "string" },
+          "isMailListSubscribed": { "type": "boolean" }
         },
         "required": ["username", "email", "password"]
       },
@@ -7987,7 +7720,8 @@
         "type": "object",
         "properties": {
           "bio": { "type": "string" },
-          "image": { "type": "string" }
+          "image": { "type": "string" },
+          "isMailListSubscribed": { "type": "boolean" }
         }
       },
       "UpdateOnboardingStatusReqDto": {
@@ -8430,6 +8164,11 @@
           "qrcode": { "type": "string" }
         },
         "required": ["id", "user", "event", "isUsed", "qrcode"]
+      },
+      "UserEventUpcomingCountDto": {
+        "type": "object",
+        "properties": { "count": { "type": "number" } },
+        "required": ["count"]
       },
       "ValidateQrReqDto": {
         "type": "object",

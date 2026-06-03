@@ -25,4 +25,15 @@ export class HealthService {
             },
         });
     }
+    /**
+     * Sentry test — development only
+     * @returns any
+     * @throws ApiError
+     */
+    public healthControllerGetDebugSentry(): CancelablePromise<any> {
+        return this.httpRequest.request({
+            method: 'GET',
+            url: '/api/health/debug-sentry',
+        });
+    }
 }
