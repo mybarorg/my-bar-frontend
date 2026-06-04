@@ -186,6 +186,14 @@ export default function ReviewsPage() {
             </Card>
           ))}
         </div>
+
+        <Button
+          className="w-full font-semibold"
+          size="lg"
+          onClick={() => navigate(`/bar/${bar.id}/review/new`)}
+        >
+          Laisser un avis
+        </Button>
       </div>
     </div>
   )

@@ -9,17 +9,30 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
-import { ChevronDown, LogIn, LogOut } from "lucide-react"
+import { ChevronDown, LogIn, LogOut, Store } from "lucide-react"
 import { AppLogo } from "./app-logo"
 import { AppSidebar } from "./app-sidebar"
 import { Button } from "./ui/button"
 import { Avatar, AvatarFallback } from "./ui/avatar"
 import { useAuth } from "@/hooks/useAuth"
+import { useMemo } from "react"
 
 export function AppHeader() {
   const location = useLocation()
   const navigate = useNavigate()
   const { user, logout, isAuthenticated } = useAuth()
+
+  const menuItems = useMemo(() => {
+    const items = [...mainMenu]
+    if (user?.barMembers?.length) {
+      items.splice(-1, 0, {
+        title: "Mon Bar",
+        url: "/my-bars",
+        icon: Store,
+      })
+    }
+    return items
+  }, [user?.barMembers])
 
   return (
     <header className="bg-background sticky top-0 z-50 border-b">
@@ -34,7 +47,7 @@ export function AppHeader() {
         <div className="ml-4 flex-1 flex items-center justify-between">
           <div className="flex-1">
             <nav className="hidden md:flex gap-1">
-              {mainMenu.map(item =>
+              {menuItems.map(item =>
                 item.items && item.items.length > 0 ? (
                   <DropdownMenu key={item.url}>
                     <DropdownMenuTrigger className="focus-visible:outline-none">

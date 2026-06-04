@@ -1,5 +1,6 @@
 import { BarResDto } from "@/api"
 import { Star, Clock, Beer, Coffee } from "lucide-react"
+import { useNavigate } from "react-router-dom"
 
 type BarCardProps = Readonly<{
   bar: BarResDto
@@ -7,6 +8,7 @@ type BarCardProps = Readonly<{
 }>
 
 export function BarCard({ bar, onClick }: BarCardProps) {
+  const navigate = useNavigate()
   return (
     <button
       className="group cursor-pointer space-y-2 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 rounded-xl p-1 -m-1 text-left w-full bg-transparent"
@@ -34,10 +36,17 @@ export function BarCard({ bar, onClick }: BarCardProps) {
           <h3 className="font-bold text-lg leading-tight text-foreground">
             {bar.name}
           </h3>
-          <div className="flex items-center gap-1 bg-secondary/50 px-1.5 py-0.5 rounded-md">
+          <button
+            type="button"
+            className="flex items-center gap-1 bg-secondary/50 hover:bg-secondary px-1.5 py-0.5 rounded-md cursor-pointer transition-colors"
+            onClick={e => {
+              e.stopPropagation()
+              navigate(`/bar/${bar.id}/reviews`)
+            }}
+          >
             <span className="text-xs font-semibold">{bar.rating ?? "N/A"}</span>
             <Star className="h-3 w-3 fill-primary text-primary" />
-          </div>
+          </button>
         </div>
 
         {/* Subtitle: Type/Specialties */}

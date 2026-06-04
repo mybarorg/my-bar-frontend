@@ -129,8 +129,17 @@ function renderEventsList(
                 exit={{ opacity: 0, scale: 0.9 }}
               >
                 <Card
-                  className={`h-full flex flex-col ${event.isFinished ? "opacity-60" : ""} ${isCurrentlyEditing ? "ring-2 ring-primary" : ""}`}
+                  className={`h-full flex flex-col overflow-hidden ${event.isFinished ? "opacity-60" : ""} ${isCurrentlyEditing ? "ring-2 ring-primary" : ""}`}
                 >
+                  {event.favoritePicture && (
+                    <div className="relative h-36 overflow-hidden bg-muted">
+                      <img
+                        src={event.favoritePicture}
+                        alt={event.title}
+                        className="w-full h-full object-cover"
+                      />
+                    </div>
+                  )}
                   <CardHeader className="pb-3 flex flex-row items-start justify-between space-y-0">
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2 flex-wrap mb-1">
@@ -329,19 +338,10 @@ export function EventsTab({ barId }: EventsTabProps) {
       const data = await apiService.events.eventControllerFindManyV1({
         isNearToMe: false,
         isSoon: false,
+        barId,
         limit: 100,
       })
-      const allEvents = getOffsetPageItems<EventResDto>(data)
-      setEvents(
-        allEvents.filter(e => {
-          const anyEvent = e as Record<string, unknown>
-          return (
-            e.bar?.id === barId ||
-            anyEvent.barId === barId ||
-            (!e.bar && !anyEvent.barId)
-          )
-        })
-      )
+      setEvents(getOffsetPageItems<EventResDto>(data))
     } catch (error) {
       console.error("Failed to fetch events", error)
       toast.error("Impossible de charger les événements")

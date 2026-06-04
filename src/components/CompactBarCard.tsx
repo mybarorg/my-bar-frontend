@@ -41,10 +41,17 @@ export function CompactBarCard({ bar, onClick }: CompactBarCardProps) {
       <div className="flex-1 min-w-0">
         <div className="flex justify-between items-start">
           <h4 className="font-semibold text-base truncate pr-2">{bar.name}</h4>
-          <div className="flex items-center gap-1 bg-secondary/80 px-1.5 py-0.5 rounded text-xs font-medium shrink-0">
+          <button
+            type="button"
+            className="flex items-center gap-1 bg-secondary/80 hover:bg-secondary px-1.5 py-0.5 rounded text-xs font-medium shrink-0 cursor-pointer transition-colors"
+            onClick={e => {
+              e.stopPropagation()
+              navigate(`/bar/${bar.id}/reviews`)
+            }}
+          >
             <span>{bar.rating ?? "N/A"}</span>
             <Star className="h-3 w-3 fill-primary text-primary" />
-          </div>
+          </button>
         </div>
 
         {bar.favorites && bar.favorites.length > 0 && (

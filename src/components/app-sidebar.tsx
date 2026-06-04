@@ -1,4 +1,4 @@
-import { ChevronRight, Menu } from "lucide-react"
+import { ChevronRight, Menu, Store } from "lucide-react"
 import { mainMenu } from "@/config/menu"
 import { Link, NavLink } from "react-router-dom"
 import { Button } from "@/components/ui/button"
@@ -27,9 +27,24 @@ import {
 } from "@/components/ui/collapsible"
 import { cn } from "@/lib/utils"
 import { useIsMobile } from "@/hooks/use-mobile"
+import { useAuth } from "@/hooks/useAuth"
+import { useMemo } from "react"
 
 export function AppSidebar() {
   const isMobile = useIsMobile()
+  const { user } = useAuth()
+
+  const menuItems = useMemo(() => {
+    const items = [...mainMenu]
+    if (user?.barMembers?.length) {
+      items.splice(-1, 0, {
+        title: "Mon Bar",
+        url: "/my-bars",
+        icon: Store,
+      })
+    }
+    return items
+  }, [user?.barMembers])
 
   if (!isMobile) return null
 
@@ -55,7 +70,7 @@ export function AppSidebar() {
                 <SidebarGroup>
                   <SidebarGroupContent className="gap-0">
                     <SidebarMenu>
-                      {mainMenu.map(item =>
+                      {menuItems.map(item =>
                         item.items && item.items.length > 0 ? (
                           <Collapsible
                             key={item.title}
