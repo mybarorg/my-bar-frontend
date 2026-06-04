@@ -229,7 +229,7 @@ export default function EventsPage() {
           ) : (
             <>
               {/* Mes billets */}
-              <MyEventsHorizontalList />
+              <MyEventsHorizontalList limit={4} />
 
               {/* Prochainement */}
               <EventsHorizontalList
@@ -340,7 +340,7 @@ export default function EventsPage() {
         ) : (
           <div className="space-y-8">
             {/* Mes billets */}
-            <MyEventsHorizontalList variant="grid" />
+            <MyEventsHorizontalList limit={4} variant="grid" />
 
             {/* Prochainement */}
             <EventsHorizontalList

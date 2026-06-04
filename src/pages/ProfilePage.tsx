@@ -12,6 +12,7 @@ import { Separator } from "@/components/ui/separator"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Badge } from "@/components/ui/badge"
 import { useAuth } from "@/hooks/useAuth"
+import { useIsMobile } from "@/hooks/use-mobile"
 import { apiService } from "@/services/api"
 import type { MenuCategoryResDto } from "@/api/models/MenuCategoryResDto"
 import type { UserFavoriteResDto } from "@/api/models/UserFavoriteResDto"
@@ -25,6 +26,7 @@ export type profileItemType = {
 
 export default function ProfilePage() {
   const { user, logout } = useAuth()
+  const isMobile = useIsMobile()
   const [drinkCategories, setDrinkCategories] = useState<MenuCategoryResDto[]>(
     []
   )
@@ -149,217 +151,235 @@ export default function ProfilePage() {
       .toUpperCase()
   }
 
+  const rootClass = isMobile
+    ? "container mx-auto px-4 py-6 space-y-6"
+    : "flex-1 min-h-0 overflow-y-auto"
+
+  const innerClass = isMobile
+    ? ""
+    : "max-w-3xl mx-auto px-4 md:px-8 pt-8 pb-12 space-y-6"
+
   return (
-    <div className="container mx-auto px-4 py-6 space-y-6">
-      {/* En-tête du profil */}
-      <div className="text-center space-y-4">
-        <h1 className="text-3xl font-bold">Mon Profil</h1>
-        <p className="text-muted-foreground">
-          Gérez vos informations et paramètres
-        </p>
-      </div>
-
-      {/* Section informations personnelles */}
-      <Card className="bg-gradient-to-br from-primary/5 to-primary/10 border-primary/20">
-        <CardHeader className="pb-4">
-          <div className="flex flex-col sm:flex-row items-start sm:items-center space-y-4 sm:space-y-0 sm:space-x-4">
-            <div className="flex items-center space-x-4 w-full sm:w-auto">
-              <Avatar className="h-20 w-20 flex-shrink-0">
-                <AvatarImage src={user?.image} alt={user?.username} />
-                <AvatarFallback className="text-lg font-semibold">
-                  {user?.username ? getInitials(user.username) : "U"}
-                </AvatarFallback>
-              </Avatar>
-              <div className="flex-1 min-w-0">
-                <div className="flex flex-col sm:flex-row sm:items-center space-y-1 sm:space-y-0 sm:space-x-2 mb-2">
-                  <h2 className="text-2xl font-bold truncate">
-                    {user?.username || "Utilisateur"}
-                  </h2>
-                  <Badge variant="secondary" className="text-xs w-fit">
-                    Membre
-                  </Badge>
-                </div>
-                <div className="flex items-center space-x-1 text-muted-foreground">
-                  <Mail className="h-4 w-4 flex-shrink-0" />
-                  <span className="text-sm truncate">
-                    {user?.email || "email@example.com"}
-                  </span>
-                </div>
-              </div>
-            </div>
-          </div>
-        </CardHeader>
-        <CardContent className="space-y-3">
-          {user?.bio && (
-            <div className="bg-white/50 rounded-lg p-3">
-              <p className="text-sm text-muted-foreground mb-1">À propos</p>
-              <p className="text-sm">{user.bio}</p>
-            </div>
-          )}
-          <div className="grid grid-cols-2 gap-4 text-sm">
-            <div className="flex items-center space-x-2">
-              <Calendar className="h-4 w-4 text-muted-foreground" />
-              <div>
-                <p className="text-muted-foreground">Membre depuis</p>
-                <p className="font-medium">
-                  {user?.createdAt ? formatDate(user.createdAt) : "N/A"}
-                </p>
-              </div>
-            </div>
-          </div>
-        </CardContent>
-      </Card>
-
-      {/* Section paramètres et options */}
-      <div className="space-y-4">
-        <h3 className="text-xl font-semibold">Paramètres</h3>
-        <div className="grid gap-4">
-          {profileItems.map(item => {
-            const Icon = item.icon
-            return (
-              <Card
-                key={item.href}
-                className="hover:shadow-md transition-shadow cursor-pointer"
-              >
-                <CardHeader className="pb-3">
-                  <div className="flex items-center space-x-3">
-                    <div className="p-2 bg-primary/10 rounded-lg">
-                      <Icon className="h-5 w-5 text-primary" />
-                    </div>
-                    <div className="flex-1">
-                      <CardTitle className="text-lg">{item.title}</CardTitle>
-                      <CardDescription>{item.description}</CardDescription>
-                    </div>
-                  </div>
-                </CardHeader>
-              </Card>
-            )
-          })}
+    <div className={rootClass}>
+      <div className={innerClass}>
+        {/* En-tête du profil */}
+        <div className="text-center space-y-4">
+          <h1 className="text-3xl font-bold">Mon Profil</h1>
+          <p className="text-muted-foreground">
+            Gérez vos informations et paramètres
+          </p>
         </div>
-      </div>
 
-      <Separator />
-
-      {/* Section préférences utilisateur */}
-      <Card>
-        <CardHeader>
-          <div className="flex items-start justify-between gap-3">
-            <div>
-              <CardTitle>Préférences</CardTitle>
-              <CardDescription>
-                Modifiez vos goûts à tout moment après l&apos;onboarding.
-              </CardDescription>
+        {/* Section informations personnelles */}
+        <Card className="bg-gradient-to-br from-primary/5 to-primary/10 border-primary/20">
+          <CardHeader className="pb-4">
+            <div className="flex flex-col sm:flex-row items-start sm:items-center space-y-4 sm:space-y-0 sm:space-x-4">
+              <div className="flex items-center space-x-4 w-full sm:w-auto">
+                <Avatar className="h-20 w-20 flex-shrink-0">
+                  <AvatarImage src={user?.image} alt={user?.username} />
+                  <AvatarFallback className="text-lg font-semibold">
+                    {user?.username ? getInitials(user.username) : "U"}
+                  </AvatarFallback>
+                </Avatar>
+                <div className="flex-1 min-w-0">
+                  <div className="flex flex-col sm:flex-row sm:items-center space-y-1 sm:space-y-0 sm:space-x-2 mb-2">
+                    <h2 className="text-2xl font-bold truncate">
+                      {user?.username || "Utilisateur"}
+                    </h2>
+                    <Badge variant="secondary" className="text-xs w-fit">
+                      Membre
+                    </Badge>
+                  </div>
+                  <div className="flex items-center space-x-1 text-muted-foreground">
+                    <Mail className="h-4 w-4 flex-shrink-0" />
+                    <span className="text-sm truncate">
+                      {user?.email || "email@example.com"}
+                    </span>
+                  </div>
+                </div>
+              </div>
             </div>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => setIsPreferencesOpen(previous => !previous)}
-            >
-              {isPreferencesOpen ? "Replier" : "Déplier"}
-            </Button>
-          </div>
-        </CardHeader>
-        {isPreferencesOpen && (
-          <CardContent className="space-y-4">
-            {isLoadingPreferences && (
-              <div className="flex items-center gap-2 text-muted-foreground text-sm">
-                <Loader2 className="h-4 w-4 animate-spin" />
-                Chargement des préférences...
+          </CardHeader>
+          <CardContent className="space-y-3">
+            {user?.bio && (
+              <div className="bg-white/50 rounded-lg p-3">
+                <p className="text-sm text-muted-foreground mb-1">À propos</p>
+                <p className="text-sm">{user.bio}</p>
               </div>
             )}
-
-            {preferencesError && (
-              <p className="text-sm text-destructive">{preferencesError}</p>
-            )}
-            {preferencesSuccess && (
-              <p className="text-sm text-green-600">{preferencesSuccess}</p>
-            )}
-
-            {!isLoadingPreferences && !hasPreferences && !preferencesError && (
-              <p className="text-sm text-muted-foreground">
-                Aucune catégorie disponible pour le moment.
-              </p>
-            )}
-
-            {!isLoadingPreferences && drinkCategories.length > 0 && (
-              <div className="space-y-2">
-                <p className="text-sm font-medium">Boissons</p>
-                <div className="flex flex-wrap gap-2">
-                  {drinkCategories.map(category => {
-                    const isSelected = selectedCategoryIds.includes(category.id)
-                    const isSaving = isSavingCategoryId === category.id
-                    return (
-                      <Button
-                        key={category.id}
-                        variant={isSelected ? "default" : "outline"}
-                        size="sm"
-                        disabled={isSaving}
-                        onClick={() => togglePreference(category.id)}
-                      >
-                        {isSaving ? (
-                          <Loader2 className="h-3 w-3 mr-1 animate-spin" />
-                        ) : null}
-                        {category.icon ? `${category.icon} ` : ""}
-                        {category.name}
-                      </Button>
-                    )
-                  })}
+            <div className="grid grid-cols-2 gap-4 text-sm">
+              <div className="flex items-center space-x-2">
+                <Calendar className="h-4 w-4 text-muted-foreground" />
+                <div>
+                  <p className="text-muted-foreground">Membre depuis</p>
+                  <p className="font-medium">
+                    {user?.createdAt ? formatDate(user.createdAt) : "N/A"}
+                  </p>
                 </div>
               </div>
-            )}
-
-            {!isLoadingPreferences && moodCategories.length > 0 && (
-              <div className="space-y-2">
-                <p className="text-sm font-medium">Ambiances</p>
-                <div className="flex flex-wrap gap-2">
-                  {moodCategories.map(category => {
-                    const isSelected = selectedCategoryIds.includes(category.id)
-                    const isSaving = isSavingCategoryId === category.id
-                    return (
-                      <Button
-                        key={category.id}
-                        variant={isSelected ? "default" : "outline"}
-                        size="sm"
-                        disabled={isSaving}
-                        onClick={() => togglePreference(category.id)}
-                      >
-                        {isSaving ? (
-                          <Loader2 className="h-3 w-3 mr-1 animate-spin" />
-                        ) : null}
-                        {category.icon ? `${category.icon} ` : ""}
-                        {category.name}
-                      </Button>
-                    )
-                  })}
-                </div>
-              </div>
-            )}
+            </div>
           </CardContent>
-        )}
-      </Card>
+        </Card>
 
-      {/* Section déconnexion */}
-      <Card className="border-destructive/20">
-        <CardHeader className="pb-3">
-          <div className="flex items-center space-x-3">
-            <div className="p-2 bg-destructive/10 rounded-lg">
-              <LogOut className="h-5 w-5 text-destructive" />
-            </div>
-            <div>
-              <CardTitle className="text-lg text-destructive">
-                Déconnexion
-              </CardTitle>
-              <CardDescription>Se déconnecter de votre compte</CardDescription>
-            </div>
+        {/* Section paramètres et options */}
+        <div className="space-y-4">
+          <h3 className="text-xl font-semibold">Paramètres</h3>
+          <div className="grid gap-4">
+            {profileItems.map(item => {
+              const Icon = item.icon
+              return (
+                <Card
+                  key={item.href}
+                  className="hover:shadow-md transition-shadow cursor-pointer"
+                >
+                  <CardHeader className="pb-3">
+                    <div className="flex items-center space-x-3">
+                      <div className="p-2 bg-primary/10 rounded-lg">
+                        <Icon className="h-5 w-5 text-primary" />
+                      </div>
+                      <div className="flex-1">
+                        <CardTitle className="text-lg">{item.title}</CardTitle>
+                        <CardDescription>{item.description}</CardDescription>
+                      </div>
+                    </div>
+                  </CardHeader>
+                </Card>
+              )
+            })}
           </div>
-        </CardHeader>
-        <CardContent>
-          <Button variant="destructive" className="w-full" onClick={logout}>
-            <LogOut className="h-4 w-4 mr-2" />
-            Se déconnecter
-          </Button>
-        </CardContent>
-      </Card>
+        </div>
+
+        <Separator />
+
+        {/* Section préférences utilisateur */}
+        <Card>
+          <CardHeader>
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <CardTitle>Préférences</CardTitle>
+                <CardDescription>
+                  Modifiez vos goûts à tout moment après l&apos;onboarding.
+                </CardDescription>
+              </div>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setIsPreferencesOpen(previous => !previous)}
+              >
+                {isPreferencesOpen ? "Replier" : "Déplier"}
+              </Button>
+            </div>
+          </CardHeader>
+          {isPreferencesOpen && (
+            <CardContent className="space-y-4">
+              {isLoadingPreferences && (
+                <div className="flex items-center gap-2 text-muted-foreground text-sm">
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                  Chargement des préférences...
+                </div>
+              )}
+
+              {preferencesError && (
+                <p className="text-sm text-destructive">{preferencesError}</p>
+              )}
+              {preferencesSuccess && (
+                <p className="text-sm text-green-600">{preferencesSuccess}</p>
+              )}
+
+              {!isLoadingPreferences &&
+                !hasPreferences &&
+                !preferencesError && (
+                  <p className="text-sm text-muted-foreground">
+                    Aucune catégorie disponible pour le moment.
+                  </p>
+                )}
+
+              {!isLoadingPreferences && drinkCategories.length > 0 && (
+                <div className="space-y-2">
+                  <p className="text-sm font-medium">Boissons</p>
+                  <div className="flex flex-wrap gap-2">
+                    {drinkCategories.map(category => {
+                      const isSelected = selectedCategoryIds.includes(
+                        category.id
+                      )
+                      const isSaving = isSavingCategoryId === category.id
+                      return (
+                        <Button
+                          key={category.id}
+                          variant={isSelected ? "default" : "outline"}
+                          size="sm"
+                          disabled={isSaving}
+                          onClick={() => togglePreference(category.id)}
+                        >
+                          {isSaving ? (
+                            <Loader2 className="h-3 w-3 mr-1 animate-spin" />
+                          ) : null}
+                          {category.icon ? `${category.icon} ` : ""}
+                          {category.name}
+                        </Button>
+                      )
+                    })}
+                  </div>
+                </div>
+              )}
+
+              {!isLoadingPreferences && moodCategories.length > 0 && (
+                <div className="space-y-2">
+                  <p className="text-sm font-medium">Ambiances</p>
+                  <div className="flex flex-wrap gap-2">
+                    {moodCategories.map(category => {
+                      const isSelected = selectedCategoryIds.includes(
+                        category.id
+                      )
+                      const isSaving = isSavingCategoryId === category.id
+                      return (
+                        <Button
+                          key={category.id}
+                          variant={isSelected ? "default" : "outline"}
+                          size="sm"
+                          disabled={isSaving}
+                          onClick={() => togglePreference(category.id)}
+                        >
+                          {isSaving ? (
+                            <Loader2 className="h-3 w-3 mr-1 animate-spin" />
+                          ) : null}
+                          {category.icon ? `${category.icon} ` : ""}
+                          {category.name}
+                        </Button>
+                      )
+                    })}
+                  </div>
+                </div>
+              )}
+            </CardContent>
+          )}
+        </Card>
+
+        {/* Section déconnexion */}
+        <Card className="border-destructive/20">
+          <CardHeader className="pb-3">
+            <div className="flex items-center space-x-3">
+              <div className="p-2 bg-destructive/10 rounded-lg">
+                <LogOut className="h-5 w-5 text-destructive" />
+              </div>
+              <div>
+                <CardTitle className="text-lg text-destructive">
+                  Déconnexion
+                </CardTitle>
+                <CardDescription>
+                  Se déconnecter de votre compte
+                </CardDescription>
+              </div>
+            </div>
+          </CardHeader>
+          <CardContent>
+            <Button variant="destructive" className="w-full" onClick={logout}>
+              <LogOut className="h-4 w-4 mr-2" />
+              Se déconnecter
+            </Button>
+          </CardContent>
+        </Card>
+      </div>
     </div>
   )
 }

@@ -13,9 +13,13 @@ import { useAuth } from "@/hooks/useAuth"
 
 type Props = Readonly<{
   variant?: "horizontal" | "grid"
+  limit?: number
 }>
 
-export function MyEventsHorizontalList({ variant = "horizontal" }: Props) {
+export function MyEventsHorizontalList({
+  variant = "horizontal",
+  limit,
+}: Props) {
   const [events, setEvents] = useState<UserEventResDto[]>([])
   const [loading, setLoading] = useState(true)
   const [selectedTicket, setSelectedTicket] = useState<UserEventResDto | null>(
@@ -79,6 +83,8 @@ export function MyEventsHorizontalList({ variant = "horizontal" }: Props) {
 
   if (events.length === 0) return null
 
+  const displayedEvents = limit ? events.slice(0, limit) : events
+
   if (variant === "grid") {
     return (
       <>
@@ -97,7 +103,7 @@ export function MyEventsHorizontalList({ variant = "horizontal" }: Props) {
             </Button>
           </div>
           <div className="grid grid-cols-[repeat(auto-fill,minmax(280px,1fr))] gap-4">
-            {events.map(userEvent => {
+            {displayedEvents.map(userEvent => {
               const date = new Date(userEvent.event.startDate)
               return (
                 <button
@@ -207,7 +213,7 @@ export function MyEventsHorizontalList({ variant = "horizontal" }: Props) {
         title="Mes billets"
         onViewAll={() => navigate("/my-events")}
       >
-        {events.map(userEvent => {
+        {displayedEvents.map(userEvent => {
           const date = new Date(userEvent.event.startDate)
           return (
             <button
