@@ -7,6 +7,7 @@ import { Card, CardContent, CardFooter } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { useAuth } from "@/hooks/useAuth"
+import { useIsMobile } from "@/hooks/use-mobile"
 import { useNavigate } from "react-router-dom"
 import { useEffect, useState } from "react"
 import { apiService } from "@/services/api"
@@ -17,6 +18,7 @@ import { motion } from "framer-motion"
 
 export default function MyBarsPage() {
   const { user } = useAuth()
+  const isMobile = useIsMobile()
   const navigate = useNavigate()
   const [loading, setLoading] = useState(true)
   const [bars, setBars] = useState<BarResDto[]>([])
@@ -161,8 +163,12 @@ export default function MyBarsPage() {
     )
   }
 
+  const rootClass = isMobile
+    ? "min-h-screen bg-background pb-20"
+    : "flex-1 min-h-0 overflow-y-auto"
+
   return (
-    <div className="min-h-screen bg-background pb-20">
+    <div className={rootClass}>
       <div className="container mx-auto px-4 py-8 max-w-6xl">
         <PageHeader className="mb-8">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">

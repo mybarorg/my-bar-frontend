@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react"
 import { useParams, useNavigate } from "react-router-dom"
 import { useAuth } from "@/hooks/useAuth"
+import { useIsMobile } from "@/hooks/use-mobile"
 
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
@@ -38,6 +39,7 @@ export default function BarManagementPage() {
   const { barId } = useParams<{ barId: string }>()
   const navigate = useNavigate()
   const { user } = useAuth()
+  const isMobile = useIsMobile()
   const [bar, setBar] = useState<BarResDto | null>(null)
   const [isLoading, setIsLoading] = useState(true)
   const [activeTab, setActiveTab] = useState("dashboard")
@@ -84,8 +86,12 @@ export default function BarManagementPage() {
   const member = user?.barMembers?.find(m => m.barId === bar.id)
   const roleName = member?.role?.name
 
+  const rootClass = isMobile
+    ? "min-h-screen bg-background pb-24"
+    : "flex-1 min-h-0 overflow-y-auto"
+
   return (
-    <div className="min-h-screen bg-background pb-24">
+    <div className={rootClass}>
       <div className="container mx-auto px-4 py-8 max-w-6xl">
         {/* Header */}
         <div className="mb-8 flex flex-col md:flex-row md:items-start justify-between gap-4">
