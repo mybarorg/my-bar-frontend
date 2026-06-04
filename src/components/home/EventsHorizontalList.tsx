@@ -83,7 +83,7 @@ export function EventsHorizontalList({
           <div className="flex items-center justify-between px-1">
             <h2 className="text-lg font-semibold tracking-tight">{title}</h2>
           </div>
-          <div className="grid grid-cols-[repeat(auto-fill,minmax(280px,1fr))] gap-4">
+          <div className="grid grid-cols-[repeat(auto-fill,minmax(220px,1fr))] gap-4">
             {[1, 2, 3].map(i => (
               <div
                 key={`skeleton-${i}`}
@@ -100,7 +100,7 @@ export function EventsHorizontalList({
         {[1, 2, 3].map(i => (
           <div
             key={`skeleton-${i}`}
-            className="min-w-[300px] w-[300px] h-[260px] bg-muted/20 animate-pulse rounded-xl"
+            className="min-w-[260px] w-[260px] h-[220px] bg-muted/20 animate-pulse rounded-xl"
           />
         ))}
       </HorizontalList>
@@ -148,7 +148,7 @@ export function EventsHorizontalList({
             </Button>
           )}
         </div>
-        <div className="grid grid-cols-[repeat(auto-fill,minmax(280px,1fr))] gap-4">
+        <div className="grid grid-cols-[repeat(auto-fill,minmax(220px,1fr))] gap-4">
           {events.map(event => (
             <EventApiCard key={event.id} event={event} />
           ))}
@@ -160,7 +160,7 @@ export function EventsHorizontalList({
   return (
     <HorizontalList title={title} onViewAll={onViewAll}>
       {events.map(event => (
-        <div key={event.id} className="min-w-[300px] w-[300px] snap-center">
+        <div key={event.id} className="min-w-[260px] w-[260px] snap-center">
           <EventApiCard event={event} />
         </div>
       ))}

@@ -848,32 +848,6 @@ export default function BarPage() {
               </CardContent>
             </Card>
 
-            {/* Menu nav */}
-            <div className="space-y-3">
-              <h2 className="font-bold text-lg">La Carte</h2>
-              <button
-                className="w-full text-left border-none p-0 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 rounded-xl"
-                onClick={() => navigate(`/bar/${bar.id}/menu`)}
-              >
-                <Card className="border-none shadow-sm bg-secondary/20 cursor-pointer hover:bg-secondary/30 transition-colors">
-                  <CardContent className="p-4 flex items-center justify-between">
-                    <div className="flex items-center gap-3">
-                      <div className="h-10 w-10 rounded-full bg-primary/10 flex items-center justify-center">
-                        <Beer className="h-5 w-5 text-primary" />
-                      </div>
-                      <div>
-                        <h3 className="font-semibold">Voir la carte du bar</h3>
-                        <p className="text-sm text-muted-foreground">
-                          Boissons, Cocktails, Snacks...
-                        </p>
-                      </div>
-                    </div>
-                    <ChevronRight className="h-5 w-5 text-muted-foreground" />
-                  </CardContent>
-                </Card>
-              </button>
-            </div>
-
             {/* About */}
             <div className="space-y-2">
               <h2 className="font-bold text-lg">À propos</h2>
@@ -881,6 +855,17 @@ export default function BarPage() {
                 {"Aucune description disponible."}
               </p>
             </div>
+
+            {/* Events */}
+            <EventsHorizontalList
+              title="Événements"
+              barId={id}
+              isNearToMe={false}
+              isSoon={false}
+              limit={3}
+              variant="grid"
+              onViewAll={() => navigate(`/bar/${bar.id}/events`)}
+            />
           </div>
 
           {/* Right column */}
@@ -922,16 +907,31 @@ export default function BarPage() {
               </div>
             </div>
 
-            {/* Events */}
-            <EventsHorizontalList
-              title="Événements"
-              barId={id}
-              isNearToMe={false}
-              isSoon={false}
-              limit={3}
-              variant="horizontal"
-              onViewAll={() => navigate(`/bar/${bar.id}/events`)}
-            />
+            {/* Menu nav */}
+            <div className="space-y-3">
+              <h3 className="font-semibold">La Carte</h3>
+              <button
+                className="w-full text-left border-none p-0 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 rounded-xl"
+                onClick={() => navigate(`/bar/${bar.id}/menu`)}
+              >
+                <Card className="border-none shadow-sm bg-secondary/20 cursor-pointer hover:bg-secondary/30 transition-colors">
+                  <CardContent className="p-4 flex items-center justify-between">
+                    <div className="flex items-center gap-3">
+                      <div className="h-10 w-10 rounded-full bg-primary/10 flex items-center justify-center">
+                        <Beer className="h-5 w-5 text-primary" />
+                      </div>
+                      <div>
+                        <h3 className="font-semibold">Voir la carte du bar</h3>
+                        <p className="text-sm text-muted-foreground">
+                          Boissons, Cocktails, Snacks...
+                        </p>
+                      </div>
+                    </div>
+                    <ChevronRight className="h-5 w-5 text-muted-foreground" />
+                  </CardContent>
+                </Card>
+              </button>
+            </div>
           </div>
         </div>
 

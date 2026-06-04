@@ -56,7 +56,7 @@ export function EventApiCard({ event, onClick }: EventApiCardProps) {
       onClick={handleClick}
     >
       {/* Image */}
-      <div className="relative aspect-[16/9] overflow-hidden bg-muted">
+      <div className="relative aspect-[21/9] overflow-hidden bg-muted">
         {event.favoritePicture ? (
           <img
             src={event.favoritePicture}

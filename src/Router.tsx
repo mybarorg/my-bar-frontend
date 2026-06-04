@@ -35,7 +35,6 @@ export default function Router() {
 
         <Route path="/map" element={<MapPage />} />
         <Route path="/map/:barId" element={<MapPage />} />
-        <Route path="/events/:id" element={<EventDetailsPage />} />
         {/* Routes protégées */}
         <Route element={<AppLayout />}>
           <Route path="/events" element={<EventsPage />} />
@@ -47,6 +46,7 @@ export default function Router() {
           <Route path="/bar/:id/reviews" element={<ReviewsPage />} />
           <Route path="/bar/:id/review/new" element={<ReviewFormPage />} />
           <Route path="/bar/:id/events" element={<BarEventsPage />} />
+          <Route path="/events/:id" element={<EventDetailsPage />} />
           <Route
             path="/my-bars"
             element={
