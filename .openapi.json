@@ -3152,6 +3152,12 @@
             "schema": { "$ref": "#/components/schemas/Order" }
           },
           {
+            "name": "barId",
+            "required": false,
+            "in": "query",
+            "schema": { "type": "string" }
+          },
+          {
             "name": "is_near_to_me",
             "required": true,
             "in": "query",

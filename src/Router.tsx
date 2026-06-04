@@ -21,6 +21,7 @@ import MyBarsPage from "./pages/MyBarsPage"
 import BarManagementPage from "./pages/BarManagementPage"
 import MyEventsPage from "./pages/MyEventsPage"
 import BarsPage from "./pages/BarsPage"
+import BarEventsPage from "./pages/BarEventsPage"
 
 export default function Router() {
   const routes = (
@@ -34,10 +35,6 @@ export default function Router() {
 
         <Route path="/map" element={<MapPage />} />
         <Route path="/map/:barId" element={<MapPage />} />
-        <Route path="/bar/:id" element={<BarPage />} />
-        <Route path="/bar/:id/menu" element={<BarMenuPage />} />
-        <Route path="/bar/:id/reviews" element={<ReviewsPage />} />
-        <Route path="/bar/:id/review/new" element={<ReviewFormPage />} />
         <Route path="/events/:id" element={<EventDetailsPage />} />
         {/* Routes protégées */}
         <Route element={<AppLayout />}>
@@ -45,6 +42,11 @@ export default function Router() {
           <Route path="/" element={<Home />} />
           <Route path="/search" element={<SearchPage />} />
           <Route path="/bars" element={<BarsPage />} />
+          <Route path="/bar/:id" element={<BarPage />} />
+          <Route path="/bar/:id/menu" element={<BarMenuPage />} />
+          <Route path="/bar/:id/reviews" element={<ReviewsPage />} />
+          <Route path="/bar/:id/review/new" element={<ReviewFormPage />} />
+          <Route path="/bar/:id/events" element={<BarEventsPage />} />
           <Route
             path="/my-bars"
             element={
