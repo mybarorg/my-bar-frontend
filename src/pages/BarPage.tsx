@@ -320,7 +320,12 @@ export default function BarPage() {
               <span className="font-medium text-foreground">
                 {averageRating || "N/A"}
               </span>
-              <span>({ratings.length} avis)</span>
+              <span
+                className="underline cursor-pointer hover:text-foreground transition-colors"
+                onClick={() => navigate(`/bar/${bar.id}/reviews`)}
+              >
+                ({ratings.length} avis)
+              </span>
               <span>•</span>
               <span className="truncate">
                 {bar.address}, {bar.city}
@@ -728,7 +733,12 @@ export default function BarPage() {
                 <span className="font-medium text-foreground">
                   {averageRating || "N/A"}
                 </span>
-                <span>({ratings.length} avis)</span>
+                <span
+                  className="underline cursor-pointer hover:text-foreground transition-colors"
+                  onClick={() => navigate(`/bar/${bar.id}/reviews`)}
+                >
+                  ({ratings.length} avis)
+                </span>
                 <span>•</span>
                 <span className="truncate">
                   {bar.address}, {bar.city}
