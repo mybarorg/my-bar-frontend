@@ -21,6 +21,7 @@ import { apiService } from "@/services/api"
 import { format } from "date-fns"
 import { fr } from "date-fns/locale"
 import { useAuth } from "@/hooks/useAuth"
+import { useIsMobile } from "@/hooks/use-mobile"
 import { writeToClipboard } from "@/lib/clipboard"
 import { toast } from "sonner"
 import { cn } from "@/lib/utils"
@@ -111,6 +112,7 @@ export default function EventDetailsPage() {
   const { id } = useParams<{ id: string }>()
   const navigate = useNavigate()
   const { user } = useAuth()
+  const isMobile = useIsMobile()
   const { event, setEvent, loading, userEventId, setUserEventId } =
     useEventDetails(id, user ?? null)
 
@@ -280,262 +282,545 @@ export default function EventDetailsPage() {
       onClick: handleNavigation,
       disabled: !bar?.address,
     },
-    {
-      icon: Beer,
-      label: "Le Bar",
-      onClick: () => bar?.id && navigate(`/bar/${bar.id}`),
-      disabled: !bar?.id,
-    },
     { icon: Calendar, label: "Calendrier", onClick: handleAddToCalendar },
     { icon: Share2, label: "Partager", onClick: handleShare },
   ]
 
-  return (
-    <div className="min-h-screen bg-background pb-28">
-      {/* Header Image */}
-      <div className="relative h-72 w-full">
-        {event.favoritePicture || bar?.favoritePicture ? (
-          <button
-            type="button"
-            className="w-full h-full p-0 border-0 cursor-pointer hover:brightness-95 transition-all duration-300"
-            onClick={() => {
-              const img = event.favoritePicture || bar?.favoritePicture
-              if (img) setSelectedImage(img)
-            }}
-            aria-label="Agrandir l'image de l'événement"
-          >
-            <img
-              src={event.favoritePicture || bar?.favoritePicture}
-              alt={event.title}
-              className="w-full h-full object-cover pointer-events-none"
-            />
-          </button>
-        ) : (
-          <div className="flex h-full w-full items-center justify-center bg-muted">
-            <Calendar className="h-12 w-12 text-muted-foreground/20 animate-pulse" />
-          </div>
-        )}
-        <div className="absolute inset-0 bg-gradient-to-b from-black/50 via-transparent to-black/60" />
-
-        {/* Top Navigation */}
-        <div className="absolute top-5 left-0 right-0 p-4 flex justify-between items-center z-10 safe-area-pt">
-          <Button
-            variant="secondary"
-            size="icon"
-            className="rounded-full bg-background/20 backdrop-blur-md hover:bg-background/40 text-white border-none active:scale-95 transition-transform"
-            onClick={() => navigate(-1)}
-          >
-            <ArrowLeft className="h-5 w-5" />
-          </Button>
-          <Button
-            variant="secondary"
-            size="icon"
-            className="rounded-full bg-background/20 backdrop-blur-md hover:bg-background/40 text-white border-none active:scale-95 transition-transform"
-            onClick={handleShare}
-          >
-            <Share2 className="h-5 w-5" />
-          </Button>
-        </div>
-      </div>
-
-      <div className="px-5 -mt-12 relative z-20 space-y-6">
-        {/* Title and Badges */}
-        <div>
-          <div className="flex items-center gap-2 mb-3">
-            <EventStatusBadge event={event} />
-          </div>
-          <h1 className="text-3xl font-extrabold tracking-tight text-foreground mb-4 mt-10">
-            {event.title}
-          </h1>
-        </div>
-
-        {/* Action Buttons */}
-        <div className="flex justify-between gap-4 overflow-x-auto pb-2 scrollbar-hide">
-          {actions.map(action => (
+  if (isMobile) {
+    return (
+      // MOBILE LAYOUT — unchanged
+      <div className="min-h-screen bg-background pb-28">
+        {/* Header Image */}
+        <div className="relative h-72 w-full">
+          {event.favoritePicture || bar?.favoritePicture ? (
             <button
-              key={action.label}
-              onClick={action.onClick}
-              disabled={action.disabled}
-              className="flex flex-col items-center gap-2 min-w-[70px] focus:outline-none"
+              type="button"
+              className="w-full h-full p-0 border-0 cursor-pointer hover:brightness-95 transition-all duration-300"
+              onClick={() => {
+                const img = event.favoritePicture || bar?.favoritePicture
+                if (img) setSelectedImage(img)
+              }}
+              aria-label="Agrandir l'image de l'événement"
             >
+              <img
+                src={event.favoritePicture || bar?.favoritePicture}
+                alt={event.title}
+                className="w-full h-full object-cover pointer-events-none"
+              />
+            </button>
+          ) : (
+            <div className="flex h-full w-full items-center justify-center bg-muted">
+              <Calendar className="h-12 w-12 text-muted-foreground/20 animate-pulse" />
+            </div>
+          )}
+          <div className="absolute inset-0 bg-gradient-to-b from-black/50 via-transparent to-black/60" />
+
+          {/* Top Navigation */}
+          <div className="absolute top-5 left-0 right-0 p-4 flex justify-between items-center z-10 safe-area-pt">
+            <Button
+              variant="secondary"
+              size="icon"
+              className="rounded-full bg-background/20 backdrop-blur-md hover:bg-background/40 text-white border-none active:scale-95 transition-transform"
+              onClick={() => navigate(-1)}
+            >
+              <ArrowLeft className="h-5 w-5" />
+            </Button>
+            <Button
+              variant="secondary"
+              size="icon"
+              className="rounded-full bg-background/20 backdrop-blur-md hover:bg-background/40 text-white border-none active:scale-95 transition-transform"
+              onClick={handleShare}
+            >
+              <Share2 className="h-5 w-5" />
+            </Button>
+          </div>
+        </div>
+
+        <div className="px-5 -mt-12 relative z-20 space-y-6">
+          {/* Title and Badges */}
+          <div>
+            <div className="flex items-center gap-2 mb-3">
+              <EventStatusBadge event={event} />
+            </div>
+            <h1 className="text-3xl font-extrabold tracking-tight text-foreground mb-4 mt-10">
+              {event.title}
+            </h1>
+          </div>
+
+          {/* Action Buttons */}
+          <div className="flex justify-between gap-4 overflow-x-auto pb-2 scrollbar-hide">
+            {actions.map(action => (
+              <button
+                key={action.label}
+                onClick={action.onClick}
+                disabled={action.disabled}
+                className="flex flex-col items-center gap-2 min-w-[70px] focus:outline-none"
+              >
+                <div
+                  className={cn(
+                    "h-14 w-14 rounded-2xl flex items-center justify-center border transition-all duration-300",
+                    action.disabled
+                      ? "bg-muted text-muted-foreground cursor-not-allowed"
+                      : "bg-background hover:bg-primary/5 hover:border-primary/30 border-input active:scale-95 shadow-sm"
+                  )}
+                >
+                  <action.icon className="h-6 w-6 text-foreground" />
+                </div>
+                <span className="text-xs font-semibold text-foreground/80">
+                  {action.label}
+                </span>
+              </button>
+            ))}
+          </div>
+
+          {/* Capacity Progress Bar */}
+          <div className="space-y-2 bg-secondary/10 p-4 rounded-2xl border border-border/30 shadow-sm">
+            <div className="flex items-center justify-between text-sm font-semibold">
+              <div className="flex items-center gap-1.5 text-muted-foreground">
+                <Users className="h-4 w-4 text-primary" />
+                <span>Participants</span>
+              </div>
+              <span className="text-foreground">
+                {event.currentCapacity}{" "}
+                <span className="text-muted-foreground">
+                  / {event.capacity}
+                </span>
+              </span>
+            </div>
+            <div className="w-full h-2.5 bg-secondary rounded-full overflow-hidden relative">
               <div
                 className={cn(
-                  "h-14 w-14 rounded-2xl flex items-center justify-center border transition-all duration-300",
-                  action.disabled
-                    ? "bg-muted text-muted-foreground cursor-not-allowed"
-                    : "bg-background hover:bg-primary/5 hover:border-primary/30 border-input active:scale-95 shadow-sm"
+                  "h-full rounded-full transition-all duration-500 ease-out",
+                  getProgressBarColorClass(event.isFull, progressPercent)
                 )}
+                style={{ width: `${progressPercent}%` }}
+              />
+            </div>
+            {event.isFull && (
+              <p className="text-xs text-red-500 font-medium animate-pulse flex items-center gap-1">
+                ⚠️ Cet événement est complet. Les inscriptions sont fermées.
+              </p>
+            )}
+          </div>
+
+          {/* Info Cards Grid */}
+          <div className="grid grid-cols-2 gap-3">
+            <Card className="bg-secondary/10 border border-border/30 shadow-none rounded-2xl">
+              <CardContent className="p-4 flex flex-col items-center justify-center text-center gap-1">
+                <div className="h-10 w-10 rounded-full bg-primary/10 flex items-center justify-center mb-1">
+                  <Calendar className="h-5 w-5 text-primary" />
+                </div>
+                <span className="text-xs text-muted-foreground font-medium">
+                  Date
+                </span>
+                <span className="font-bold text-sm text-foreground">
+                  {format(new Date(event.startDate), "d MMMM yyyy", {
+                    locale: fr,
+                  })}
+                </span>
+              </CardContent>
+            </Card>
+            <Card className="bg-secondary/10 border border-border/30 shadow-none rounded-2xl">
+              <CardContent className="p-4 flex flex-col items-center justify-center text-center gap-1">
+                <div className="h-10 w-10 rounded-full bg-primary/10 flex items-center justify-center mb-1">
+                  <Clock className="h-5 w-5 text-primary" />
+                </div>
+                <span className="text-xs text-muted-foreground font-medium">
+                  Horaire
+                </span>
+                <span className="font-bold text-sm text-foreground">
+                  {format(new Date(event.startDate), "HH:mm")} -{" "}
+                  {format(new Date(event.finishDate), "HH:mm")}
+                </span>
+              </CardContent>
+            </Card>
+          </div>
+
+          {/* Description */}
+          {event.description && (
+            <div className="space-y-2.5">
+              <h2 className="font-extrabold text-lg text-foreground">
+                À propos
+              </h2>
+              <p className="text-muted-foreground leading-relaxed text-sm bg-secondary/5 p-4 rounded-2xl border border-border/20">
+                {event.description}
+              </p>
+            </div>
+          )}
+
+          {event.url && (
+            <div className="space-y-2">
+              <h2 className="font-extrabold text-lg text-foreground">
+                Lien de l'événement
+              </h2>
+              <a
+                href={event.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-primary hover:underline break-all text-sm font-medium"
               >
-                <action.icon className="h-6 w-6 text-foreground" />
-              </div>
-              <span className="text-xs font-semibold text-foreground/80">
-                {action.label}
-              </span>
-            </button>
-          ))}
+                {event.url}
+              </a>
+            </div>
+          )}
+
+          {/* Location / Bar */}
+          <div className="space-y-3">
+            <h2 className="font-extrabold text-lg text-foreground">Lieu</h2>
+            <Card
+              className="border border-border/50 shadow-sm bg-card cursor-pointer hover:bg-secondary/40 hover:border-primary/20 transition-all duration-300 rounded-2xl overflow-hidden active:scale-[0.99]"
+              onClick={() => bar?.id && navigate(`/bar/${bar.id}`)}
+            >
+              <CardContent className="p-3 flex items-center gap-3.5">
+                {bar?.favoritePicture ? (
+                  <div className="h-16 w-16 rounded-xl overflow-hidden shrink-0 border border-border/20 shadow-sm">
+                    <img
+                      src={bar.favoritePicture}
+                      alt={bar.name}
+                      className="h-full w-full object-cover"
+                    />
+                  </div>
+                ) : (
+                  <div className="h-16 w-16 rounded-xl bg-primary/5 flex items-center justify-center shrink-0 border border-border/20">
+                    <Beer className="h-6 w-6 text-primary/75" />
+                  </div>
+                )}
+                <div className="flex-1 min-w-0">
+                  <h3 className="font-bold text-foreground truncate">
+                    {bar?.name}
+                  </h3>
+                  <div className="flex items-center gap-1.5 text-sm text-muted-foreground mt-1">
+                    <MapPin className="h-3.5 w-3.5 shrink-0 text-primary/70" />
+                    <span className="truncate">
+                      {bar?.address}, {bar?.city}
+                    </span>
+                  </div>
+                </div>
+                <div className="shrink-0 pr-1">
+                  <ChevronRight className="h-5 w-5 text-muted-foreground" />
+                </div>
+              </CardContent>
+            </Card>
+          </div>
         </div>
 
-        {/* Capacity Progress Bar */}
-        <div className="space-y-2 bg-secondary/10 p-4 rounded-2xl border border-border/30 shadow-sm">
-          <div className="flex items-center justify-between text-sm font-semibold">
-            <div className="flex items-center gap-1.5 text-muted-foreground">
-              <Users className="h-4 w-4 text-primary" />
-              <span>Participants</span>
-            </div>
-            <span className="text-foreground">
-              {event.currentCapacity}{" "}
-              <span className="text-muted-foreground">/ {event.capacity}</span>
-            </span>
-          </div>
-          <div className="w-full h-2.5 bg-secondary rounded-full overflow-hidden relative">
-            <div
-              className={cn(
-                "h-full rounded-full transition-all duration-500 ease-out",
-                getProgressBarColorClass(event.isFull, progressPercent)
+        {/* Action bar at bottom */}
+        <div className="fixed bottom-0 left-0 right-0 p-4 bg-background/70 backdrop-blur-lg border-t border-border/50 z-40 flex gap-4 safe-area-pb">
+          {userEventId ? (
+            <Button
+              variant="destructive"
+              className="w-full h-12 rounded-xl text-md font-bold shadow-lg hover:shadow-red-500/10 active:scale-98 transition-all"
+              disabled={isSubmitting || event.isFinished}
+              onClick={handleUnregister}
+            >
+              {isSubmitting ? (
+                <>
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  Désinscription...
+                </>
+              ) : (
+                "Se désinscrire"
               )}
-              style={{ width: `${progressPercent}%` }}
-            />
-          </div>
-          {event.isFull && (
-            <p className="text-xs text-red-500 font-medium animate-pulse flex items-center gap-1">
-              ⚠️ Cet événement est complet. Les inscriptions sont fermées.
-            </p>
+            </Button>
+          ) : (
+            <Button
+              className="w-full h-12 rounded-xl text-md font-bold shadow-lg hover:shadow-primary/10 active:scale-98 transition-all"
+              disabled={isSubmitting || event.isFull || event.isFinished}
+              onClick={handleRegister}
+            >
+              {isSubmitting ? (
+                <>
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  {getRegisterButtonLabel(true, event.isFull)}
+                </>
+              ) : (
+                getRegisterButtonLabel(false, event.isFull)
+              )}
+            </Button>
           )}
         </div>
 
-        {/* Info Cards Grid */}
-        <div className="grid grid-cols-2 gap-3">
-          <Card className="bg-secondary/10 border border-border/30 shadow-none rounded-2xl">
-            <CardContent className="p-4 flex flex-col items-center justify-center text-center gap-1">
-              <div className="h-10 w-10 rounded-full bg-primary/10 flex items-center justify-center mb-1">
-                <Calendar className="h-5 w-5 text-primary" />
+        {/* Image Modal for Fullscreen View */}
+        {selectedImage && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/95 animate-in fade-in duration-200">
+            <button
+              className="absolute inset-0 w-full h-full bg-transparent border-none cursor-default"
+              onClick={() => setSelectedImage(null)}
+              aria-label="Fermer la vue"
+            />
+            <div className="relative w-full h-full flex flex-col items-center justify-center pointer-events-none">
+              <button
+                className="absolute top-4 right-4 text-white bg-white/10 p-2 rounded-full hover:bg-white/20 z-50 transition-colors backdrop-blur-md pointer-events-auto"
+                onClick={e => {
+                  e.stopPropagation()
+                  setSelectedImage(null)
+                }}
+              >
+                <X className="h-6 w-6" />
+              </button>
+              <div className="w-full h-full flex items-center justify-center pointer-events-auto p-4">
+                <img
+                  src={selectedImage}
+                  alt="Vue détaillée de l'événement"
+                  className="max-w-full max-h-[85dvh] object-contain rounded-lg shadow-2xl"
+                />
               </div>
-              <span className="text-xs text-muted-foreground font-medium">
-                Date
-              </span>
-              <span className="font-bold text-sm text-foreground">
-                {format(new Date(event.startDate), "d MMMM yyyy", {
-                  locale: fr,
-                })}
-              </span>
-            </CardContent>
-          </Card>
-          <Card className="bg-secondary/10 border border-border/30 shadow-none rounded-2xl">
-            <CardContent className="p-4 flex flex-col items-center justify-center text-center gap-1">
-              <div className="h-10 w-10 rounded-full bg-primary/10 flex items-center justify-center mb-1">
-                <Clock className="h-5 w-5 text-primary" />
-              </div>
-              <span className="text-xs text-muted-foreground font-medium">
-                Horaire
-              </span>
-              <span className="font-bold text-sm text-foreground">
-                {format(new Date(event.startDate), "HH:mm")} -{" "}
-                {format(new Date(event.finishDate), "HH:mm")}
-              </span>
-            </CardContent>
-          </Card>
+            </div>
+          </div>
+        )}
+      </div>
+    )
+  }
+
+  // DESKTOP LAYOUT
+  return (
+    <div className="flex-1 min-h-0 overflow-y-auto">
+      <div className="max-w-7xl mx-auto px-4 md:px-8 pt-6 pb-12 space-y-8">
+        {/* Hero Image */}
+        <div className="relative h-[350px] w-full rounded-xl overflow-hidden">
+          {event.favoritePicture || bar?.favoritePicture ? (
+            <button
+              type="button"
+              className="w-full h-full p-0 border-0 cursor-pointer hover:brightness-95 transition-all duration-300"
+              onClick={() => {
+                const img = event.favoritePicture || bar?.favoritePicture
+                if (img) setSelectedImage(img)
+              }}
+              aria-label="Agrandir l'image de l'événement"
+            >
+              <img
+                src={event.favoritePicture || bar?.favoritePicture}
+                alt={event.title}
+                className="w-full h-full object-cover pointer-events-none"
+              />
+            </button>
+          ) : (
+            <div className="flex h-full w-full items-center justify-center bg-muted">
+              <Calendar className="h-12 w-12 text-muted-foreground/20" />
+            </div>
+          )}
+          <div className="absolute inset-0 bg-gradient-to-b from-black/40 via-transparent to-black/20" />
+
+          {/* Top Navigation */}
+          <div className="absolute top-4 left-4 right-4 flex justify-between items-center z-10">
+            <Button
+              variant="secondary"
+              size="icon"
+              className="rounded-full bg-background/20 backdrop-blur-md hover:bg-background/40 text-white border-none"
+              onClick={() => navigate(-1)}
+            >
+              <ArrowLeft className="h-5 w-5" />
+            </Button>
+            <Button
+              variant="secondary"
+              size="icon"
+              className="rounded-full bg-background/20 backdrop-blur-md hover:bg-background/40 text-white border-none"
+              onClick={handleShare}
+            >
+              <Share2 className="h-5 w-5" />
+            </Button>
+          </div>
         </div>
 
-        {/* Description */}
-        {event.description && (
-          <div className="space-y-2.5">
-            <h2 className="font-extrabold text-lg text-foreground">À propos</h2>
-            <p className="text-muted-foreground leading-relaxed text-sm bg-secondary/5 p-4 rounded-2xl border border-border/20">
-              {event.description}
-            </p>
-          </div>
-        )}
+        {/* Two-column grid */}
+        <div className="grid grid-cols-1 lg:grid-cols-[1fr_320px] gap-8">
+          {/* Left column */}
+          <div className="space-y-6 min-w-0">
+            {/* Title + Status */}
+            <div>
+              <EventStatusBadge event={event} />
+              <h1 className="text-3xl font-extrabold tracking-tight text-foreground mt-3">
+                {event.title}
+              </h1>
+            </div>
 
-        {event.url && (
-          <div className="space-y-2">
-            <h2 className="font-extrabold text-lg text-foreground">
-              Lien de l'événement
-            </h2>
-            <a
-              href={event.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-primary hover:underline break-all text-sm font-medium"
-            >
-              {event.url}
-            </a>
-          </div>
-        )}
+            {/* Date + Time */}
+            <div className="grid grid-cols-2 gap-3">
+              <Card className="bg-secondary/10 border border-border/30 shadow-none rounded-2xl">
+                <CardContent className="p-4 flex flex-col items-center justify-center text-center gap-1">
+                  <div className="h-10 w-10 rounded-full bg-primary/10 flex items-center justify-center mb-1">
+                    <Calendar className="h-5 w-5 text-primary" />
+                  </div>
+                  <span className="text-xs text-muted-foreground font-medium">
+                    Date
+                  </span>
+                  <span className="font-bold text-sm text-foreground">
+                    {format(new Date(event.startDate), "d MMMM yyyy", {
+                      locale: fr,
+                    })}
+                  </span>
+                </CardContent>
+              </Card>
+              <Card className="bg-secondary/10 border border-border/30 shadow-none rounded-2xl">
+                <CardContent className="p-4 flex flex-col items-center justify-center text-center gap-1">
+                  <div className="h-10 w-10 rounded-full bg-primary/10 flex items-center justify-center mb-1">
+                    <Clock className="h-5 w-5 text-primary" />
+                  </div>
+                  <span className="text-xs text-muted-foreground font-medium">
+                    Horaire
+                  </span>
+                  <span className="font-bold text-sm text-foreground">
+                    {format(new Date(event.startDate), "HH:mm")} -{" "}
+                    {format(new Date(event.finishDate), "HH:mm")}
+                  </span>
+                </CardContent>
+              </Card>
+            </div>
 
-        {/* Location / Bar */}
-        <div className="space-y-3">
-          <h2 className="font-extrabold text-lg text-foreground">Lieu</h2>
-          <Card
-            className="border border-border/50 shadow-sm bg-card cursor-pointer hover:bg-secondary/40 hover:border-primary/20 transition-all duration-300 rounded-2xl overflow-hidden active:scale-[0.99]"
-            onClick={() => bar?.id && navigate(`/bar/${bar.id}`)}
-          >
-            <CardContent className="p-3 flex items-center gap-3.5">
-              {bar?.favoritePicture ? (
-                <div className="h-16 w-16 rounded-xl overflow-hidden shrink-0 border border-border/20 shadow-sm">
-                  <img
-                    src={bar.favoritePicture}
-                    alt={bar.name}
-                    className="h-full w-full object-cover"
-                  />
-                </div>
-              ) : (
-                <div className="h-16 w-16 rounded-xl bg-primary/5 flex items-center justify-center shrink-0 border border-border/20">
-                  <Beer className="h-6 w-6 text-primary/75" />
-                </div>
-              )}
-              <div className="flex-1 min-w-0">
-                <h3 className="font-bold text-foreground truncate">
-                  {bar?.name}
-                </h3>
-                <div className="flex items-center gap-1.5 text-sm text-muted-foreground mt-1">
-                  <MapPin className="h-3.5 w-3.5 shrink-0 text-primary/70" />
-                  <span className="truncate">
-                    {bar?.address}, {bar?.city}
+            {/* Description */}
+            {event.description && (
+              <div className="space-y-2.5">
+                <h2 className="font-bold text-lg text-foreground">À propos</h2>
+                <p className="text-muted-foreground leading-relaxed text-sm bg-secondary/5 p-4 rounded-2xl border border-border/20">
+                  {event.description}
+                </p>
+              </div>
+            )}
+
+            {/* URL */}
+            {event.url && (
+              <div className="space-y-2">
+                <h2 className="font-bold text-lg text-foreground">
+                  Lien de l'événement
+                </h2>
+                <a
+                  href={event.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-primary hover:underline break-all text-sm font-medium"
+                >
+                  {event.url}
+                </a>
+              </div>
+            )}
+
+            {/* Location / Bar */}
+            <div className="space-y-3">
+              <h2 className="font-bold text-lg text-foreground">Lieu</h2>
+              <Card
+                className="border border-border/50 shadow-sm bg-card cursor-pointer hover:bg-secondary/40 hover:border-primary/20 transition-all duration-300 rounded-2xl overflow-hidden"
+                onClick={() => bar?.id && navigate(`/bar/${bar.id}`)}
+              >
+                <CardContent className="p-3 flex items-center gap-3.5">
+                  {bar?.favoritePicture ? (
+                    <div className="h-16 w-16 rounded-xl overflow-hidden shrink-0 border border-border/20 shadow-sm">
+                      <img
+                        src={bar.favoritePicture}
+                        alt={bar.name}
+                        className="h-full w-full object-cover"
+                      />
+                    </div>
+                  ) : (
+                    <div className="h-16 w-16 rounded-xl bg-primary/5 flex items-center justify-center shrink-0 border border-border/20">
+                      <Beer className="h-6 w-6 text-primary/75" />
+                    </div>
+                  )}
+                  <div className="flex-1 min-w-0">
+                    <h3 className="font-bold text-foreground truncate">
+                      {bar?.name}
+                    </h3>
+                    <div className="flex items-center gap-1.5 text-sm text-muted-foreground mt-1">
+                      <MapPin className="h-3.5 w-3.5 shrink-0 text-primary/70" />
+                      <span className="truncate">
+                        {bar?.address}, {bar?.city}
+                      </span>
+                    </div>
+                  </div>
+                  <div className="shrink-0 pr-1">
+                    <ChevronRight className="h-5 w-5 text-muted-foreground" />
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
+          </div>
+
+          {/* Right column */}
+          <div className="space-y-6">
+            {/* Actions */}
+            <Card className="border-none shadow-sm bg-secondary/20">
+              <CardContent className="p-4 space-y-2">
+                {actions.map(action => (
+                  <Button
+                    key={action.label}
+                    variant="ghost"
+                    className="w-full justify-start gap-3 h-11 rounded-xl"
+                    onClick={action.onClick}
+                    disabled={action.disabled}
+                  >
+                    <action.icon className="h-5 w-5" />
+                    <span>{action.label}</span>
+                  </Button>
+                ))}
+              </CardContent>
+            </Card>
+
+            {/* Capacity */}
+            <Card className="border-none shadow-sm bg-secondary/20">
+              <CardContent className="p-4 space-y-3">
+                <div className="flex items-center justify-between text-sm font-semibold">
+                  <div className="flex items-center gap-1.5 text-muted-foreground">
+                    <Users className="h-4 w-4 text-primary" />
+                    <span>Participants</span>
+                  </div>
+                  <span className="text-foreground">
+                    {event.currentCapacity}{" "}
+                    <span className="text-muted-foreground">
+                      / {event.capacity}
+                    </span>
                   </span>
                 </div>
-              </div>
-              <div className="shrink-0 pr-1">
-                <ChevronRight className="h-5 w-5 text-muted-foreground" />
-              </div>
-            </CardContent>
-          </Card>
-        </div>
-      </div>
+                <div className="w-full h-2.5 bg-secondary rounded-full overflow-hidden relative">
+                  <div
+                    className={cn(
+                      "h-full rounded-full transition-all duration-500 ease-out",
+                      getProgressBarColorClass(event.isFull, progressPercent)
+                    )}
+                    style={{ width: `${progressPercent}%` }}
+                  />
+                </div>
+                {event.isFull && (
+                  <p className="text-xs text-red-500 font-medium">
+                    Cet événement est complet. Les inscriptions sont fermées.
+                  </p>
+                )}
+              </CardContent>
+            </Card>
 
-      {/* Action bar at bottom */}
-      <div className="fixed bottom-0 left-0 right-0 p-4 bg-background/70 backdrop-blur-lg border-t border-border/50 z-40 flex gap-4 safe-area-pb">
-        {userEventId ? (
-          <Button
-            variant="destructive"
-            className="w-full h-12 rounded-xl text-md font-bold shadow-lg hover:shadow-red-500/10 active:scale-98 transition-all"
-            disabled={isSubmitting || event.isFinished}
-            onClick={handleUnregister}
-          >
-            {isSubmitting ? (
-              <>
-                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                Désinscription...
-              </>
+            {/* Register / Unregister button */}
+            {userEventId ? (
+              <Button
+                variant="destructive"
+                className="w-full h-12 rounded-xl text-md font-bold"
+                disabled={isSubmitting || event.isFinished}
+                onClick={handleUnregister}
+              >
+                {isSubmitting ? (
+                  <>
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    Désinscription...
+                  </>
+                ) : (
+                  "Se désinscrire"
+                )}
+              </Button>
             ) : (
-              "Se désinscrire"
+              <Button
+                className="w-full h-12 rounded-xl text-md font-bold"
+                disabled={isSubmitting || event.isFull || event.isFinished}
+                onClick={handleRegister}
+              >
+                {isSubmitting ? (
+                  <>
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    {getRegisterButtonLabel(true, event.isFull)}
+                  </>
+                ) : (
+                  getRegisterButtonLabel(false, event.isFull)
+                )}
+              </Button>
             )}
-          </Button>
-        ) : (
-          <Button
-            className="w-full h-12 rounded-xl text-md font-bold shadow-lg hover:shadow-primary/10 active:scale-98 transition-all"
-            disabled={isSubmitting || event.isFull || event.isFinished}
-            onClick={handleRegister}
-          >
-            {isSubmitting ? (
-              <>
-                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                {getRegisterButtonLabel(true, event.isFull)}
-              </>
-            ) : (
-              getRegisterButtonLabel(false, event.isFull)
-            )}
-          </Button>
-        )}
+          </div>
+        </div>
       </div>
 
       {/* Image Modal for Fullscreen View */}

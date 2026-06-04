@@ -1,7 +1,7 @@
 import type { EventResDto } from "@/api/models/EventResDto"
 import { Card, CardContent } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
-import { Calendar, MapPin, Users } from "lucide-react"
+import { Calendar, MapPin, Users, Music } from "lucide-react"
 import { useNavigate } from "react-router-dom"
 
 type EventApiCardProps = Readonly<{
@@ -52,17 +52,30 @@ export function EventApiCard({ event, onClick }: EventApiCardProps) {
 
   return (
     <Card
-      className="min-w-[240px] w-[240px] snap-center overflow-hidden hover:shadow-md transition-all duration-300 cursor-pointer border-primary/10"
+      className="group overflow-hidden hover:shadow-md transition-all duration-300 cursor-pointer border-primary/10"
       onClick={handleClick}
     >
+      {/* Image */}
+      <div className="relative aspect-[21/9] overflow-hidden bg-muted">
+        {event.favoritePicture ? (
+          <img
+            src={event.favoritePicture}
+            alt={event.title}
+            className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+          />
+        ) : (
+          <div className="flex h-full w-full items-center justify-center bg-muted">
+            <Music className="h-10 w-10 text-muted-foreground/20" />
+          </div>
+        )}
+        <div className="absolute top-2 right-2">{getStatusBadge()}</div>
+      </div>
+
       <CardContent className="p-3 space-y-2">
-        {/* Title + Status */}
-        <div className="flex items-start justify-between gap-2">
-          <h3 className="font-semibold text-sm leading-tight line-clamp-2 flex-1">
-            {event.title}
-          </h3>
-          {getStatusBadge()}
-        </div>
+        {/* Title */}
+        <h3 className="font-semibold text-sm leading-tight line-clamp-2">
+          {event.title}
+        </h3>
 
         {/* Bar name */}
         <div className="flex items-center text-xs text-muted-foreground">

@@ -15,6 +15,8 @@ type EventsHorizontalListProps = Readonly<{
   onViewAll?: () => void
   search?: string
   variant?: "horizontal" | "grid"
+  barId?: string
+  limit?: number
 }>
 
 export function EventsHorizontalList({
@@ -24,6 +26,8 @@ export function EventsHorizontalList({
   onViewAll,
   search,
   variant = "horizontal",
+  barId,
+  limit,
 }: EventsHorizontalListProps) {
   const { getCurrentPosition } = useGeolocation()
   const [events, setEvents] = useState<EventResDto[]>([])
@@ -50,7 +54,8 @@ export function EventsHorizontalList({
         const response = await apiService.events.eventControllerFindManyV1({
           isNearToMe,
           isSoon,
-          limit: 10,
+          barId,
+          limit: limit ?? 10,
           page: 1,
           userPositionLat,
           userPositionLong,
@@ -67,7 +72,7 @@ export function EventsHorizontalList({
     }
 
     fetchEvents()
-  }, [isNearToMe, isSoon, getCurrentPosition, search])
+  }, [isNearToMe, isSoon, getCurrentPosition, search, barId, limit])
 
   if (locationDenied) return null
 
@@ -78,7 +83,7 @@ export function EventsHorizontalList({
           <div className="flex items-center justify-between px-1">
             <h2 className="text-lg font-semibold tracking-tight">{title}</h2>
           </div>
-          <div className="grid grid-cols-[repeat(auto-fill,minmax(280px,1fr))] gap-4">
+          <div className="grid grid-cols-[repeat(auto-fill,minmax(220px,1fr))] gap-4">
             {[1, 2, 3].map(i => (
               <div
                 key={`skeleton-${i}`}
@@ -95,7 +100,7 @@ export function EventsHorizontalList({
         {[1, 2, 3].map(i => (
           <div
             key={`skeleton-${i}`}
-            className="min-w-[260px] w-[260px] h-[200px] bg-muted/20 animate-pulse rounded-xl"
+            className="min-w-[260px] w-[260px] h-[220px] bg-muted/20 animate-pulse rounded-xl"
           />
         ))}
       </HorizontalList>
@@ -143,7 +148,7 @@ export function EventsHorizontalList({
             </Button>
           )}
         </div>
-        <div className="grid grid-cols-[repeat(auto-fill,minmax(280px,1fr))] gap-4">
+        <div className="grid grid-cols-[repeat(auto-fill,minmax(220px,1fr))] gap-4">
           {events.map(event => (
             <EventApiCard key={event.id} event={event} />
           ))}
@@ -155,7 +160,7 @@ export function EventsHorizontalList({
   return (
     <HorizontalList title={title} onViewAll={onViewAll}>
       {events.map(event => (
-        <div key={event.id} className="snap-center">
+        <div key={event.id} className="min-w-[260px] w-[260px] snap-center">
           <EventApiCard event={event} />
         </div>
       ))}

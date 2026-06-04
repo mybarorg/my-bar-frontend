@@ -1,11 +1,4 @@
-import {
-  Home,
-  Search,
-  Beer,
-  CalendarDays,
-  User,
-  LucideIcon,
-} from "lucide-react"
+import { Home, Search, CalendarDays, User, LucideIcon } from "lucide-react"
 
 type MenuItemType = {
   title: string
@@ -21,11 +14,6 @@ export const mainMenu: MenuType = [
     title: "Accueil",
     url: "/",
     icon: Home,
-  },
-  {
-    title: "Bars",
-    url: "/bars",
-    icon: Beer,
   },
   {
     title: "Événements",
