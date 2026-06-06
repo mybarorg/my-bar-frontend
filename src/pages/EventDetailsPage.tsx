@@ -505,7 +505,7 @@ export default function EventDetailsPage() {
         </div>
 
         {/* Action bar at bottom */}
-        <div className="fixed bottom-0 left-0 right-0 p-4 bg-background/70 backdrop-blur-lg border-t border-border/50 z-40 flex gap-4 safe-area-pb">
+        <div className="p-4 bg-background border-t border-border/50 flex gap-4 safe-area-pb">
           {userEventId ? (
             <Button
               variant="destructive"

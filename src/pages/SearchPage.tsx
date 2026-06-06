@@ -215,16 +215,21 @@ export default function SearchPage() {
             </h3>
             <div className="flex gap-3 overflow-x-auto pb-4 snap-x hide-scrollbar">
               {events.map(event => (
-                <EventApiCard
+                <div
                   key={event.id}
-                  event={event}
-                  onClick={() => {
-                    if (event.title) {
-                      saveRecentSearch(event.title.trim())
-                    }
-                    navigate(`/events/${event.id}`)
-                  }}
-                />
+                  className="min-w-[260px] w-[260px] snap-center"
+                >
+                  <EventApiCard
+                    key={event.id}
+                    event={event}
+                    onClick={() => {
+                      if (event.title) {
+                        saveRecentSearch(event.title.trim())
+                      }
+                      navigate(`/events/${event.id}`)
+                    }}
+                  />
+                </div>
               ))}
             </div>
           </div>
