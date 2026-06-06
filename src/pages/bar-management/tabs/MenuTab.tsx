@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { useState, useEffect } from "react"
 import {
   Card,
@@ -18,7 +19,16 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
-import { Loader2, Trash2, Plus, X, Pencil, Beer } from "lucide-react"
+import {
+  Loader2,
+  Trash2,
+  Plus,
+  X,
+  Pencil,
+  Beer,
+  ScanLine,
+  Upload,
+} from "lucide-react"
 import { apiService } from "@/services/api"
 import type { BarMenuItemResDto } from "@/api/models/BarMenuItemResDto"
 import type { MenuItemResDto } from "@/api/models/MenuItemResDto"
@@ -26,6 +36,7 @@ import type { PriceItemDto } from "@/api/models/PriceItemDto"
 import { PriceUnit } from "@/api/models/PriceUnit"
 import { toast } from "sonner"
 import { motion, AnimatePresence } from "framer-motion"
+import { useRef } from "react"
 
 type MenuTabProps = Readonly<{
   barId: string
@@ -47,6 +58,15 @@ export function MenuTab({ barId }: MenuTabProps) {
   const [prices, setPrices] = useState<PriceItemDto[]>([
     { price: 0, quantity: 0, unit: PriceUnit.CL },
   ])
+
+  // OCR State
+  const [ocrOpen, setOcrOpen] = useState(false)
+  const [ocrFile, setOcrFile] = useState<File | null>(null)
+  const [ocrScanning, setOcrScanning] = useState(false)
+  const [ocrPollCount, setOcrPollCount] = useState(0)
+  const [ocrResult, setOcrResult] = useState<any>(null)
+  const [ocrError, setOcrError] = useState<string | null>(null)
+  const ocrFileRef = useRef<HTMLInputElement>(null)
 
   const units: PriceUnit[] = [PriceUnit.L, PriceUnit.CL, PriceUnit.PIECE]
 
@@ -207,6 +227,130 @@ export function MenuTab({ barId }: MenuTabProps) {
 
   const isEditMode = editingItem !== null
 
+  // OCR Handlers
+  const handleOcrUpload = async () => {
+    if (!ocrFile) return
+    setOcrScanning(true)
+    setOcrError(null)
+    setOcrResult(null)
+    setOcrPollCount(0)
+    try {
+      const res =
+        await apiService.barMenuItems.barMenuItemControllerUploadMenuV1({
+          formData: { file: ocrFile },
+        })
+      const taskId = (res as any)?.taskId
+      if (!taskId) {
+        setOcrError("Impossible de démarrer l'analyse. Aucun ID de tâche reçu.")
+        setOcrScanning(false)
+        return
+      }
+      pollOcrStatus(taskId)
+    } catch (err) {
+      console.error("OCR upload failed", err)
+      setOcrError("Échec de l'envoi de l'image. Veuillez réessayer.")
+      setOcrScanning(false)
+    }
+  }
+
+  const pollOcrStatus = (taskId: string) => {
+    const maxAttempts = 20
+    let attempts = 0
+    const interval = setInterval(async () => {
+      attempts++
+      setOcrPollCount(attempts)
+      try {
+        const status =
+          await apiService.barMenuItems.barMenuItemControllerGetUploadStatusV1({
+            taskId,
+          })
+        if (status.state === "completed") {
+          clearInterval(interval)
+          setOcrResult(status.result)
+          setOcrScanning(false)
+          toast.success("Menu analysé avec succès !")
+        } else if (status.state === "failed") {
+          clearInterval(interval)
+          setOcrError(status.reason || "L'analyse a échoué.")
+          setOcrScanning(false)
+        } else if (status.state === "not_found") {
+          clearInterval(interval)
+          setOcrError("Tâche introuvable.")
+          setOcrScanning(false)
+        } else if (attempts >= maxAttempts) {
+          clearInterval(interval)
+          setOcrError(
+            "L'analyse prend trop de temps. Vous recevrez un email dès qu'elle sera terminée."
+          )
+          setOcrScanning(false)
+        }
+      } catch {
+        if (attempts >= maxAttempts) {
+          clearInterval(interval)
+          setOcrScanning(false)
+        }
+      }
+    }, 3000)
+  }
+
+  const handleOcrImportAll = async () => {
+    if (!ocrResult?.categories) return
+    let imported = 0
+    for (const cat of ocrResult.categories) {
+      for (const item of cat.items || []) {
+        try {
+          const existingMenuItemId = item.id || undefined
+          if (!existingMenuItemId) {
+            // Skip items without a matched global menu item for now
+            // Could show a UI to create new menu items, but that's complex
+            continue
+          }
+          const prices = (item.prix || []).map((p: any) => ({
+            price:
+              parseFloat(String(p.price).replace("€", "").replace(",", ".")) ||
+              0,
+            quantity: p.quantity || 0,
+            unit: (p.unit || "CL") as PriceUnit,
+          }))
+          await apiService.barMenuItems.barMenuItemControllerCreateV1({
+            requestBody: {
+              barId,
+              menuItemId: existingMenuItemId,
+              sort: 0,
+              description: item.description || undefined,
+              isAvailable: true,
+              prices,
+            },
+          })
+          imported++
+        } catch (err) {
+          console.error("Failed to import item", item.nom, err)
+        }
+      }
+    }
+    if (imported > 0) {
+      toast.success(`${imported} produit(s) importé(s) avec succès`)
+      await fetchData()
+    } else {
+      toast.error(
+        "Aucun produit importé. Vérifiez que les produits existent dans le catalogue."
+      )
+    }
+    setOcrOpen(false)
+    setOcrResult(null)
+    setOcrFile(null)
+    if (ocrFileRef.current) ocrFileRef.current.value = ""
+  }
+
+  const handleOcrDismiss = () => {
+    setOcrOpen(false)
+    setOcrResult(null)
+    setOcrFile(null)
+    setOcrError(null)
+    setOcrScanning(false)
+    if (ocrFileRef.current) ocrFileRef.current.value = ""
+  }
+
   const renderBarItemsContent = () => {
     if (isLoading) {
       return (
@@ -314,24 +458,183 @@ export function MenuTab({ barId }: MenuTabProps) {
               Gérez les boissons et plats proposés par votre bar
             </CardDescription>
           </div>
-          <Button
-            onClick={showForm ? closeForm : openAddForm}
-            variant={showForm ? "outline" : "default"}
-          >
-            {showForm ? (
-              <>
-                <X className="mr-2 h-4 w-4" /> Annuler
-              </>
-            ) : (
-              <>
-                <Plus className="mr-2 h-4 w-4" /> Ajouter un élément
-              </>
-            )}
-          </Button>
+          <div className="flex items-center gap-2">
+            <Button
+              variant={ocrOpen ? "outline" : "secondary"}
+              size="sm"
+              onClick={() => {
+                if (ocrOpen) handleOcrDismiss()
+                else setOcrOpen(true)
+              }}
+            >
+              <ScanLine className="mr-2 h-4 w-4" />
+              Scanner
+            </Button>
+            <Button
+              onClick={showForm ? closeForm : openAddForm}
+              variant={showForm ? "outline" : "default"}
+            >
+              {showForm ? (
+                <>
+                  <X className="mr-2 h-4 w-4" /> Annuler
+                </>
+              ) : (
+                <>
+                  <Plus className="mr-2 h-4 w-4" /> Ajouter un élément
+                </>
+              )}
+            </Button>
+          </div>
         </div>
       </CardHeader>
 
       <CardContent className="px-0">
+        {/* OCR Panel */}
+        <AnimatePresence>
+          {ocrOpen && (
+            <motion.div
+              initial={{ height: 0, opacity: 0, overflow: "hidden" }}
+              animate={{ height: "auto", opacity: 1, overflow: "visible" }}
+              exit={{ height: 0, opacity: 0, overflow: "hidden" }}
+              className="mb-8"
+            >
+              <Card>
+                <CardContent className="p-4 space-y-4">
+                  <div className="flex items-center justify-between">
+                    <h3 className="font-semibold text-lg">Scanner un menu</h3>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      onClick={handleOcrDismiss}
+                    >
+                      <X className="h-4 w-4" />
+                    </Button>
+                  </div>
+
+                  {!ocrResult && (
+                    <>
+                      <div className="flex items-center gap-4">
+                        <Input
+                          type="file"
+                          accept="image/*"
+                          ref={ocrFileRef}
+                          onChange={e => {
+                            const file = e.target.files?.[0]
+                            if (file) setOcrFile(file)
+                          }}
+                          className="file:text-foreground file:bg-secondary file:border-0 hover:file:bg-secondary/80 file:rounded-md file:px-2 cursor-pointer"
+                        />
+                      </div>
+
+                      <Button
+                        onClick={handleOcrUpload}
+                        disabled={!ocrFile || ocrScanning}
+                        className="w-full"
+                      >
+                        {ocrScanning ? (
+                          <>
+                            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                            Analyse en cours... ({ocrPollCount}s)
+                          </>
+                        ) : (
+                          <>
+                            <Upload className="mr-2 h-4 w-4" />
+                            Scanner l'image
+                          </>
+                        )}
+                      </Button>
+
+                      {ocrScanning && (
+                        <div className="bg-muted/50 rounded-lg p-3 text-sm text-muted-foreground">
+                          <Loader2 className="mr-2 h-3 w-3 animate-spin inline" />
+                          Analyse IA en cours... Cela peut prendre jusqu'à 60
+                          secondes.
+                        </div>
+                      )}
+
+                      {ocrError && (
+                        <div className="bg-destructive/10 text-destructive rounded-lg p-3 text-sm">
+                          {ocrError}
+                        </div>
+                      )}
+                    </>
+                  )}
+
+                  {ocrResult && (
+                    <div className="space-y-3">
+                      <div className="text-sm text-green-600 font-medium">
+                        ✅ Menu analysé — {ocrResult.categories?.length || 0}{" "}
+                        catégories,{" "}
+                        {ocrResult.categories?.reduce(
+                          (acc: number, c: any) => acc + (c.items?.length || 0),
+                          0
+                        ) || 0}{" "}
+                        articles
+                      </div>
+
+                      <div className="max-h-64 overflow-y-auto border rounded-lg divide-y">
+                        {ocrResult.categories?.map((cat: any, ci: number) => (
+                          <div key={ci} className="p-3">
+                            <div className="font-semibold text-sm mb-2">
+                              {cat.icon} {cat.nom}
+                              {cat.category_mere && (
+                                <Badge
+                                  variant="secondary"
+                                  className="ml-2 text-xs"
+                                >
+                                  {cat.category_mere}
+                                </Badge>
+                              )}
+                            </div>
+                            {cat.items?.map((item: any, ii: number) => (
+                              <div
+                                key={ii}
+                                className="flex items-center justify-between text-sm py-1 pl-4"
+                              >
+                                <div>
+                                  <span className="font-medium">
+                                    {item.nom}
+                                  </span>
+                                  {item.description && (
+                                    <span className="text-muted-foreground ml-1">
+                                      — {item.description}
+                                    </span>
+                                  )}
+                                </div>
+                                <div className="flex gap-2">
+                                  {item.prix?.map((p: any, pi: number) => (
+                                    <Badge
+                                      key={pi}
+                                      variant="outline"
+                                      className="text-xs"
+                                    >
+                                      {p.quantity}
+                                      {p.unit}: {p.price}
+                                    </Badge>
+                                  ))}
+                                </div>
+                              </div>
+                            ))}
+                          </div>
+                        ))}
+                      </div>
+
+                      <div className="flex gap-2">
+                        <Button onClick={handleOcrImportAll} className="flex-1">
+                          Importer tout
+                        </Button>
+                        <Button variant="outline" onClick={handleOcrDismiss}>
+                          Annuler
+                        </Button>
+                      </div>
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
+            </motion.div>
+          )}
+        </AnimatePresence>
+
         {/* Form Modal / Inline area */}
         <AnimatePresence>
           {showForm && (

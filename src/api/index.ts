@@ -13,6 +13,7 @@ export type { OpenAPIConfig } from './core/OpenAPI';
 export type { AdminLoginReqDto } from './models/AdminLoginReqDto';
 export type { AttachmentResDto } from './models/AttachmentResDto';
 export type { AverageBarRatingResDto } from './models/AverageBarRatingResDto';
+export type { BarCarteReqDto } from './models/BarCarteReqDto';
 export type { BarFavoriteResDto } from './models/BarFavoriteResDto';
 export type { BarFavoriteToggleResDto } from './models/BarFavoriteToggleResDto';
 export type { BarLikeResDto } from './models/BarLikeResDto';

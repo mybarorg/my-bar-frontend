@@ -2,6 +2,7 @@
 /* istanbul ignore file */
 /* tslint:disable */
 /* eslint-disable */
+import type { BarCarteReqDto } from '../models/BarCarteReqDto';
 import type { BarMenuItemPriceResDto } from '../models/BarMenuItemPriceResDto';
 import type { BarMenuItemResDto } from '../models/BarMenuItemResDto';
 import type { CreateBarMenuItemReqDto } from '../models/CreateBarMenuItemReqDto';
@@ -13,6 +14,59 @@ import type { CancelablePromise } from '../core/CancelablePromise';
 import type { BaseHttpRequest } from '../core/BaseHttpRequest';
 export class BarMenuItemsService {
     constructor(public readonly httpRequest: BaseHttpRequest) {}
+    /**
+     * Upload menu
+     * @returns BarCarteReqDto OK
+     * @throws ApiError
+     */
+    public barMenuItemControllerUploadMenuV1({
+        formData,
+    }: {
+        formData: {
+            file: Blob;
+        },
+    }): CancelablePromise<BarCarteReqDto> {
+        return this.httpRequest.request({
+            method: 'POST',
+            url: '/api/v1/bar-menu-items/upload-menu',
+            formData: formData,
+            mediaType: 'multipart/form-data',
+            errors: {
+                400: `Bad Request`,
+                401: `Unauthorized`,
+                403: `Forbidden`,
+                404: `Not Found`,
+                422: `Unprocessable Entity`,
+                500: `Internal Server Error`,
+            },
+        });
+    }
+    /**
+     * Get menu upload status
+     * @returns any OK
+     * @throws ApiError
+     */
+    public barMenuItemControllerGetUploadStatusV1({
+        taskId,
+    }: {
+        taskId: string,
+    }): CancelablePromise<any> {
+        return this.httpRequest.request({
+            method: 'GET',
+            url: '/api/v1/bar-menu-items/upload-status/{taskId}',
+            path: {
+                'taskId': taskId,
+            },
+            errors: {
+                400: `Bad Request`,
+                401: `Unauthorized`,
+                403: `Forbidden`,
+                404: `Not Found`,
+                422: `Unprocessable Entity`,
+                500: `Internal Server Error`,
+            },
+        });
+    }
     /**
      * Create bar menu item
      * @returns BarMenuItemResDto OK

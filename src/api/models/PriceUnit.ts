@@ -4,6 +4,6 @@
  
 export enum PriceUnit {
     L = 'L',
-    CL = 'cl',
-    PIECE = 'piece',
+    CL = 'CL',
+    PIECE = 'PIECE',
 }
