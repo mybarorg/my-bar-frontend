@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useState, ElementType } from "react"
-import { LogOut, Mail, Calendar, Settings, Loader2 } from "lucide-react"
+import { useEffect, useMemo, useState } from "react"
+import { LogOut, Mail, Calendar, Loader2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import {
   Card,
@@ -14,15 +14,10 @@ import { Badge } from "@/components/ui/badge"
 import { useAuth } from "@/hooks/useAuth"
 import { useIsMobile } from "@/hooks/use-mobile"
 import { apiService } from "@/services/api"
+import { cn } from "@/lib/utils"
+import { toast } from "sonner"
 import type { MenuCategoryResDto } from "@/api/models/MenuCategoryResDto"
 import type { UserFavoriteResDto } from "@/api/models/UserFavoriteResDto"
-
-export type profileItemType = {
-  icon: ElementType
-  title: string
-  description: string
-  href: string
-}
 
 export default function ProfilePage() {
   const { user, logout } = useAuth()
@@ -41,15 +36,28 @@ export default function ProfilePage() {
     null
   )
   const [isPreferencesOpen, setIsPreferencesOpen] = useState(false)
+  const [isMailSubscribed, setIsMailSubscribed] = useState(false)
 
-  const profileItems: profileItemType[] = [
-    {
-      icon: Settings,
-      title: "Paramètres",
-      description: "Gérer vos préférences de l'application",
-      href: "/settings",
-    },
-  ]
+  useEffect(() => {
+    setIsMailSubscribed(user?.isMailListSubscribed ?? false)
+  }, [user?.isMailListSubscribed])
+
+  const handleToggleMailList = async () => {
+    const newValue = !isMailSubscribed
+    setIsMailSubscribed(newValue)
+    try {
+      await apiService.users.userControllerUpdateUserV1({
+        id: user!.id,
+        requestBody: { isMailListSubscribed: newValue },
+      })
+      toast.success(
+        newValue ? "Abonné à la newsletter" : "Désabonné de la newsletter"
+      )
+    } catch {
+      setIsMailSubscribed(!newValue)
+      toast.error("Erreur lors de la mise à jour")
+    }
+  }
 
   const hasPreferences = useMemo(
     () => drinkCategories.length > 0 || moodCategories.length > 0,
@@ -225,27 +233,40 @@ export default function ProfilePage() {
         <div className="space-y-4">
           <h3 className="text-xl font-semibold">Paramètres</h3>
           <div className="grid gap-4">
-            {profileItems.map(item => {
-              const Icon = item.icon
-              return (
-                <Card
-                  key={item.href}
-                  className="hover:shadow-md transition-shadow cursor-pointer"
-                >
-                  <CardHeader className="pb-3">
-                    <div className="flex items-center space-x-3">
-                      <div className="p-2 bg-primary/10 rounded-lg">
-                        <Icon className="h-5 w-5 text-primary" />
-                      </div>
-                      <div className="flex-1">
-                        <CardTitle className="text-lg">{item.title}</CardTitle>
-                        <CardDescription>{item.description}</CardDescription>
-                      </div>
+            <Card>
+              <CardHeader className="pb-3">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center space-x-3">
+                    <div className="p-2 bg-primary/10 rounded-lg">
+                      <Mail className="h-5 w-5 text-primary" />
                     </div>
-                  </CardHeader>
-                </Card>
-              )
-            })}
+                    <div className="flex-1">
+                      <CardTitle className="text-lg">Notifications</CardTitle>
+                      <CardDescription>
+                        Recevoir les notifications par mail
+                      </CardDescription>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={handleToggleMailList}
+                    className={cn(
+                      "w-11 h-6 rounded-full transition-colors relative shrink-0",
+                      isMailSubscribed ? "bg-primary" : "bg-muted"
+                    )}
+                  >
+                    <span
+                      className={cn(
+                        "block w-4 h-4 rounded-full bg-white absolute top-1 transition-transform",
+                        isMailSubscribed
+                          ? "translate-x-[22px]"
+                          : "translate-x-1"
+                      )}
+                    />
+                  </button>
+                </div>
+              </CardHeader>
+            </Card>
           </div>
         </div>
 

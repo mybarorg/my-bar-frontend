@@ -410,9 +410,9 @@ describe("ProfilePage", () => {
     it("should display all icons", () => {
       render(<ProfilePage />)
 
-      expect(screen.getByTestId("icon-mail")).toBeInTheDocument()
+      expect(screen.getAllByTestId("icon-mail")).toHaveLength(2)
       expect(screen.getByTestId("icon-calendar")).toBeInTheDocument()
-      expect(screen.getAllByTestId("icon-logout")).toHaveLength(2) // Icon + button icon
+      expect(screen.getAllByTestId("icon-logout")).toHaveLength(2)
     })
 
     it("should render profile settings items", async () => {
@@ -425,7 +425,7 @@ describe("ProfilePage", () => {
       await waitFor(() => {
         expect(screen.getAllByText("Paramètres").length).toBeGreaterThan(0)
         expect(
-          screen.getByText("Gérer vos préférences de l'application")
+          screen.getByText("Recevoir les notifications par mail")
         ).toBeInTheDocument()
       })
     })
