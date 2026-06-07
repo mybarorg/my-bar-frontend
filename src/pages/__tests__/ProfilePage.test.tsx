@@ -55,6 +55,40 @@ vi.mock("@/components/ui/button", () => ({
   ),
 }))
 
+vi.mock("@/components/ui/select", () => ({
+  Select: ({
+    children,
+    value,
+    onValueChange: _onValueChange,
+  }: {
+    children: React.ReactNode
+    value?: string
+    onValueChange?: (_value: string) => void
+  }) => (
+    <div data-testid="select" data-value={value}>
+      {children}
+    </div>
+  ),
+  SelectContent: ({ children }: { children: React.ReactNode }) => (
+    <div data-testid="select-content">{children}</div>
+  ),
+  SelectItem: ({
+    children,
+    value,
+  }: {
+    children: React.ReactNode
+    value: string
+  }) => (
+    <div data-testid="select-item" data-value={value}>
+      {children}
+    </div>
+  ),
+  SelectTrigger: ({ children }: { children: React.ReactNode }) => (
+    <div data-testid="select-trigger">{children}</div>
+  ),
+  SelectValue: () => <span data-testid="select-value" />,
+}))
+
 vi.mock("@/components/ui/card", () => ({
   Card: ({
     children,
@@ -111,6 +145,10 @@ vi.mock("@/components/ui/badge", () => ({
   ),
 }))
 
+vi.mock("@/contexts/ThemeContext", () => ({
+  useTheme: () => ({ theme: "system", setTheme: vi.fn() }),
+}))
+
 // Mock des icônes Lucide
 vi.mock("lucide-react", () => ({
   LogOut: () => <svg data-testid="icon-logout" />,
@@ -118,6 +156,9 @@ vi.mock("lucide-react", () => ({
   Settings: () => <svg data-testid="icon-settings" />,
   Calendar: () => <svg data-testid="icon-calendar" />,
   Loader2: () => <svg data-testid="icon-loader" />,
+  Sun: () => <svg data-testid="icon-sun" />,
+  Moon: () => <svg data-testid="icon-moon" />,
+  Monitor: () => <svg data-testid="icon-monitor" />,
 }))
 
 const mockUser: UserResDto = {
@@ -413,6 +454,7 @@ describe("ProfilePage", () => {
       expect(screen.getAllByTestId("icon-mail")).toHaveLength(2)
       expect(screen.getByTestId("icon-calendar")).toBeInTheDocument()
       expect(screen.getAllByTestId("icon-logout")).toHaveLength(2)
+      expect(screen.getAllByTestId("icon-monitor").length).toBeGreaterThan(0)
     })
 
     it("should render profile settings items", async () => {
@@ -427,7 +469,17 @@ describe("ProfilePage", () => {
         expect(
           screen.getByText("Recevoir les notifications par mail")
         ).toBeInTheDocument()
+        expect(
+          screen.getByText("Choisissez l'apparence de l'application")
+        ).toBeInTheDocument()
       })
+    })
+
+    it("should render theme card", () => {
+      render(<ProfilePage />)
+
+      expect(screen.getByText("Thème")).toBeInTheDocument()
+      expect(screen.getByTestId("select")).toBeInTheDocument()
     })
   })
 

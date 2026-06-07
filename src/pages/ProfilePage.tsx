@@ -1,5 +1,13 @@
 import { useEffect, useMemo, useState } from "react"
-import { LogOut, Mail, Calendar, Loader2 } from "lucide-react"
+import {
+  LogOut,
+  Mail,
+  Calendar,
+  Loader2,
+  Sun,
+  Moon,
+  Monitor,
+} from "lucide-react"
 import { Button } from "@/components/ui/button"
 import {
   Card,
@@ -8,6 +16,13 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card"
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
 import { Separator } from "@/components/ui/separator"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Badge } from "@/components/ui/badge"
@@ -16,6 +31,7 @@ import { useIsMobile } from "@/hooks/use-mobile"
 import { apiService } from "@/services/api"
 import { cn } from "@/lib/utils"
 import { toast } from "sonner"
+import { useTheme } from "@/contexts/ThemeContext"
 import type { MenuCategoryResDto } from "@/api/models/MenuCategoryResDto"
 import type { UserFavoriteResDto } from "@/api/models/UserFavoriteResDto"
 
@@ -37,6 +53,9 @@ export default function ProfilePage() {
   )
   const [isPreferencesOpen, setIsPreferencesOpen] = useState(false)
   const [isMailSubscribed, setIsMailSubscribed] = useState(false)
+  const { theme, setTheme } = useTheme()
+
+  const ThemeIcon = theme === "dark" ? Moon : theme === "light" ? Sun : Monitor
 
   useEffect(() => {
     setIsMailSubscribed(user?.isMailListSubscribed ?? false)
@@ -264,6 +283,49 @@ export default function ProfilePage() {
                       )}
                     />
                   </button>
+                </div>
+              </CardHeader>
+            </Card>
+
+            <Card>
+              <CardHeader className="pb-3">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center space-x-3">
+                    <div className="p-2 bg-primary/10 rounded-lg">
+                      <ThemeIcon className="h-5 w-5 text-primary" />
+                    </div>
+                    <div className="flex-1">
+                      <CardTitle className="text-lg">Thème</CardTitle>
+                      <CardDescription>
+                        Choisissez l&apos;apparence de l&apos;application
+                      </CardDescription>
+                    </div>
+                  </div>
+                  <Select value={theme} onValueChange={setTheme}>
+                    <SelectTrigger className="w-[130px] shrink-0">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="light">
+                        <div className="flex items-center gap-2">
+                          <Sun className="h-4 w-4" />
+                          Clair
+                        </div>
+                      </SelectItem>
+                      <SelectItem value="dark">
+                        <div className="flex items-center gap-2">
+                          <Moon className="h-4 w-4" />
+                          Sombre
+                        </div>
+                      </SelectItem>
+                      <SelectItem value="system">
+                        <div className="flex items-center gap-2">
+                          <Monitor className="h-4 w-4" />
+                          Système
+                        </div>
+                      </SelectItem>
+                    </SelectContent>
+                  </Select>
                 </div>
               </CardHeader>
             </Card>

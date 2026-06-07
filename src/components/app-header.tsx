@@ -16,6 +16,7 @@ import { Button } from "./ui/button"
 import { Avatar, AvatarFallback } from "./ui/avatar"
 import { useAuth } from "@/hooks/useAuth"
 import { useMemo } from "react"
+import { ModeToggle } from "./mode-toggle"
 
 export function AppHeader() {
   const location = useLocation()
@@ -106,6 +107,7 @@ export function AppHeader() {
             </nav>
           </div>
           <nav className="flex gap-1">
+            <ModeToggle />
             {isAuthenticated ? (
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>

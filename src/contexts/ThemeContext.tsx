@@ -1,3 +1,4 @@
+import { Preferences } from "@capacitor/preferences"
 import {
   createContext,
   ReactNode,
@@ -14,34 +15,46 @@ type ThemeType = {
 
 export const ThemeContext = createContext<ThemeType | null>(null)
 
+const STORAGE_KEY = "theme"
+const LOCAL_STORAGE_KEY = "shadcn-ui-theme"
+
 export function ThemeProvider({
   children,
   defaultTheme = "system",
-  storageKey = "shadcn-ui-theme",
 }: Readonly<{
   children: ReactNode
   defaultTheme?: string
-  storageKey?: string
 }>) {
   const [theme, setTheme] = useState(
-    () => localStorage.getItem(storageKey) ?? defaultTheme
+    () => localStorage.getItem(LOCAL_STORAGE_KEY) ?? defaultTheme
   )
 
   useEffect(() => {
-    const root = globalThis.document.documentElement
+    Preferences.get({ key: STORAGE_KEY }).then(({ value }) => {
+      if (value && value !== theme) {
+        setTheme(value)
+      }
+    })
+  }, [])
 
-    root.classList.remove("light", "dark")
+  useEffect(() => {
+    const root = document.documentElement
 
     if (theme === "system") {
-      const systemTheme = window.matchMedia("(prefers-color-scheme: dark)")
-        .matches
-        ? "dark"
-        : "light"
+      const mq = window.matchMedia("(prefers-color-scheme: dark)")
 
-      root.classList.add(systemTheme)
-      return
+      const applySystem = () => {
+        root.classList.remove("light", "dark")
+        root.classList.add(mq.matches ? "dark" : "light")
+      }
+
+      applySystem()
+
+      mq.addEventListener("change", applySystem)
+      return () => mq.removeEventListener("change", applySystem)
     }
 
+    root.classList.remove("light", "dark")
     root.classList.add(theme)
   }, [theme])
 
@@ -49,11 +62,12 @@ export function ThemeProvider({
     () => ({
       theme,
       setTheme: (nextTheme: string) => {
-        localStorage.setItem(storageKey, nextTheme)
+        localStorage.setItem(LOCAL_STORAGE_KEY, nextTheme)
+        Preferences.set({ key: STORAGE_KEY, value: nextTheme })
         setTheme(nextTheme)
       },
     }),
-    [theme, storageKey]
+    [theme]
   )
 
   return <ThemeContext value={value}>{children}</ThemeContext>
