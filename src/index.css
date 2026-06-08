@@ -188,6 +188,15 @@
     touch-action: pan-y;
     overscroll-behavior: contain;
   }
+
+  /* Aucune barre de scroll visible en vue mobile (le scroll reste fonctionnel) */
+  * {
+    scrollbar-width: none; /* Firefox */
+    -ms-overflow-style: none; /* IE/Edge */
+  }
+  *::-webkit-scrollbar {
+    display: none; /* Chrome / Safari / WebView */
+  }
 }
 
 /* Capacitor : min-height 100dvh + clavier Android → souvent une bande blanche ; hauteur contrainte au WebView (voir Keyboard plugin). */
@@ -506,11 +515,15 @@ html.capacitor-native .min-h-svh {
 }
 
 /* Hide scrollbar utility */
-.hide-scrollbar {
+.hide-scrollbar,
+.scrollbar-hide,
+.no-scrollbar {
   -ms-overflow-style: none; /* IE and Edge */
   scrollbar-width: none; /* Firefox */
 }
-.hide-scrollbar::-webkit-scrollbar {
+.hide-scrollbar::-webkit-scrollbar,
+.scrollbar-hide::-webkit-scrollbar,
+.no-scrollbar::-webkit-scrollbar {
   display: none;
 }
 
