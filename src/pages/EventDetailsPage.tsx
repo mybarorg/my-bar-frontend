@@ -373,33 +373,69 @@ export default function EventDetailsPage() {
             ))}
           </div>
 
-          {/* Capacity Progress Bar */}
-          <div className="space-y-2 bg-secondary/10 p-4 rounded-2xl border border-border/30 shadow-sm">
-            <div className="flex items-center justify-between text-sm font-semibold">
-              <div className="flex items-center gap-1.5 text-muted-foreground">
-                <Users className="h-4 w-4 text-primary" />
-                <span>Participants</span>
-              </div>
-              <span className="text-foreground">
-                {event.currentCapacity}{" "}
-                <span className="text-muted-foreground">
-                  / {event.capacity}
+          {/* Participants + Register */}
+          <div className="space-y-4 bg-secondary/10 p-4 rounded-2xl border border-border/30 shadow-sm">
+            <div className="space-y-2">
+              <div className="flex items-center justify-between text-sm font-semibold">
+                <div className="flex items-center gap-1.5 text-muted-foreground">
+                  <Users className="h-4 w-4 text-primary" />
+                  <span>Participants</span>
+                </div>
+                <span className="text-foreground">
+                  {event.currentCapacity}{" "}
+                  <span className="text-muted-foreground">
+                    / {event.capacity}
+                  </span>
                 </span>
-              </span>
+              </div>
+              <div className="w-full h-2.5 bg-secondary rounded-full overflow-hidden relative">
+                <div
+                  className={cn(
+                    "h-full rounded-full transition-all duration-500 ease-out",
+                    getProgressBarColorClass(event.isFull, progressPercent)
+                  )}
+                  style={{ width: `${progressPercent}%` }}
+                />
+              </div>
+              {event.isFull && (
+                <p className="text-xs text-red-500 font-medium animate-pulse flex items-center gap-1">
+                  ⚠️ Cet événement est complet. Les inscriptions sont fermées.
+                </p>
+              )}
             </div>
-            <div className="w-full h-2.5 bg-secondary rounded-full overflow-hidden relative">
-              <div
-                className={cn(
-                  "h-full rounded-full transition-all duration-500 ease-out",
-                  getProgressBarColorClass(event.isFull, progressPercent)
+
+            {/* Register / Unregister button */}
+            {userEventId ? (
+              <Button
+                variant="destructive"
+                className="w-full h-12 rounded-xl text-md font-bold shadow-lg hover:shadow-red-500/10 active:scale-98 transition-all"
+                disabled={isSubmitting || event.isFinished}
+                onClick={handleUnregister}
+              >
+                {isSubmitting ? (
+                  <>
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    Désinscription...
+                  </>
+                ) : (
+                  "Se désinscrire"
                 )}
-                style={{ width: `${progressPercent}%` }}
-              />
-            </div>
-            {event.isFull && (
-              <p className="text-xs text-red-500 font-medium animate-pulse flex items-center gap-1">
-                ⚠️ Cet événement est complet. Les inscriptions sont fermées.
-              </p>
+              </Button>
+            ) : (
+              <Button
+                className="w-full h-12 rounded-xl text-md font-bold shadow-lg hover:shadow-primary/10 active:scale-98 transition-all"
+                disabled={isSubmitting || event.isFull || event.isFinished}
+                onClick={handleRegister}
+              >
+                {isSubmitting ? (
+                  <>
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    {getRegisterButtonLabel(true, event.isFull)}
+                  </>
+                ) : (
+                  getRegisterButtonLabel(false, event.isFull)
+                )}
+              </Button>
             )}
           </div>
 
@@ -442,7 +478,7 @@ export default function EventDetailsPage() {
               <h2 className="font-extrabold text-lg text-foreground">
                 À propos
               </h2>
-              <p className="text-muted-foreground leading-relaxed text-sm bg-secondary/5 p-4 rounded-2xl border border-border/20">
+              <p className="text-foreground leading-relaxed text-sm">
                 {event.description}
               </p>
             </div>
@@ -502,42 +538,6 @@ export default function EventDetailsPage() {
               </CardContent>
             </Card>
           </div>
-        </div>
-
-        {/* Action bar at bottom */}
-        <div className="p-4 bg-background border-t border-border/50 flex gap-4 safe-area-pb">
-          {userEventId ? (
-            <Button
-              variant="destructive"
-              className="w-full h-12 rounded-xl text-md font-bold shadow-lg hover:shadow-red-500/10 active:scale-98 transition-all"
-              disabled={isSubmitting || event.isFinished}
-              onClick={handleUnregister}
-            >
-              {isSubmitting ? (
-                <>
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  Désinscription...
-                </>
-              ) : (
-                "Se désinscrire"
-              )}
-            </Button>
-          ) : (
-            <Button
-              className="w-full h-12 rounded-xl text-md font-bold shadow-lg hover:shadow-primary/10 active:scale-98 transition-all"
-              disabled={isSubmitting || event.isFull || event.isFinished}
-              onClick={handleRegister}
-            >
-              {isSubmitting ? (
-                <>
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  {getRegisterButtonLabel(true, event.isFull)}
-                </>
-              ) : (
-                getRegisterButtonLabel(false, event.isFull)
-              )}
-            </Button>
-          )}
         </div>
 
         {/* Image Modal for Fullscreen View */}
@@ -671,7 +671,7 @@ export default function EventDetailsPage() {
             {event.description && (
               <div className="space-y-2.5">
                 <h2 className="font-bold text-lg text-foreground">À propos</h2>
-                <p className="text-muted-foreground leading-relaxed text-sm bg-secondary/5 p-4 rounded-2xl border border-border/20">
+                <p className="text-foreground leading-relaxed text-sm">
                   {event.description}
                 </p>
               </div>
