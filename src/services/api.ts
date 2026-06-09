@@ -23,6 +23,9 @@ class ApiService extends ApiClient {
     super(
       {
         ...OpenAPI,
+        get TOKEN() {
+          return OpenAPI.TOKEN
+        },
         BASE: apiUrl,
       },
       AxiosHttpRequest
@@ -41,13 +44,12 @@ class ApiService extends ApiClient {
         requestBody: credentials,
       })
 
-      // Sauvegarder les tokens
       AuthTokenService.setTokens(response.accessToken, response.refreshToken)
 
       return response
     } catch (error) {
       console.error("Erreur lors de la connexion:", error)
-      throw new Error("Échec de la connexion. Vérifiez vos identifiants.")
+      throw error
     }
   }
 

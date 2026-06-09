@@ -66,6 +66,17 @@ export function AuthProvider({ children }: AuthProviderProps) {
     }
   }, [])
 
+  useEffect(() => {
+    const handleForceLogout = () => {
+      setUser(null)
+      localStorage.removeItem("user")
+    }
+
+    globalThis.addEventListener("auth:logout", handleForceLogout)
+    return () =>
+      globalThis.removeEventListener("auth:logout", handleForceLogout)
+  }, [])
+
   const value: AuthContextType = useMemo(
     () => ({
       user,

@@ -1,6 +1,7 @@
 import { useState, useContext } from "react"
 import { AuthContext } from "@/contexts/AuthContext"
 import { apiService } from "@/services/api"
+import { AuthTokenService } from "@/services/auth-token"
 import { LoginReqDto } from "@/api/models/LoginReqDto"
 import { RegisterReqDto } from "@/api/models/RegisterReqDto"
 import { SocialLogin } from "@capgo/capacitor-social-login"
@@ -12,7 +13,14 @@ export function useAuth() {
     throw new Error("useAuth doit être utilisé dans un AuthProvider")
   }
 
-  const { user, isAuthenticated, login, logout, refreshProfile } = context
+  const {
+    user,
+    isAuthenticated,
+    isLoading: isContextLoading,
+    login,
+    logout,
+    refreshProfile,
+  } = context
   const [isLoading, setIsLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
@@ -21,14 +29,15 @@ export function useAuth() {
     setError(null)
 
     try {
-      // 1. Se connecter et récupérer les tokens
       const loginResponse = await apiService.login(credentials)
 
-      // 2. Récupérer les informations complètes de l'utilisateur
-      const userInfo = await apiService.getCurrentUser()
-
-      // 3. Stocker les informations complètes
-      login(userInfo)
+      try {
+        const userInfo = await apiService.getCurrentUser()
+        login(userInfo)
+      } catch (userError) {
+        AuthTokenService.clearTokens()
+        throw userError
+      }
 
       return loginResponse
     } catch (err) {
@@ -65,8 +74,15 @@ export function useAuth() {
 
     try {
       const loginResponse = await apiService.loginWithGoogle(googleToken)
-      const userInfo = await apiService.getCurrentUser()
-      login(userInfo)
+
+      try {
+        const userInfo = await apiService.getCurrentUser()
+        login(userInfo)
+      } catch (userError) {
+        AuthTokenService.clearTokens()
+        throw userError
+      }
+
       return loginResponse
     } catch (err) {
       const errorMessage =
@@ -111,7 +127,7 @@ export function useAuth() {
   return {
     user,
     isAuthenticated,
-    isLoading,
+    isLoading: isContextLoading || isLoading,
     error,
     login: handleLogin,
     register: handleRegister,
