@@ -1,6 +1,7 @@
 import { useEffect, useState, useRef } from "react"
 import { useNavigate } from "react-router-dom"
 import { useGeolocation } from "@/hooks/useGeolocation"
+import { useIsMobile } from "@/hooks/use-mobile"
 import { MapBarCard } from "@/components/map/MapBarCard"
 import { Clock, Beer, Euro, Star, Loader2, Expand } from "lucide-react"
 import { Button } from "@/components/ui/button"
@@ -27,6 +28,7 @@ export function MapComponent({
   compact = false,
 }: MapProps) {
   const navigate = useNavigate()
+  const isMobile = useIsMobile()
   const { position, getCurrentPosition } = useGeolocation()
   const [selectedBar, setSelectedBar] = useState<BarResDto | null>(null)
   const [filters, setFilters] = useState({
@@ -231,7 +233,9 @@ export function MapComponent({
 
         {/* Top Controls: Filters & Modes */}
         {!compact && (
-          <div className="absolute left-4 right-4 top-[calc(1rem+env(safe-area-inset-top))] flex flex-col gap-2 z-10 pointer-events-none">
+          <div
+            className={`absolute left-4 right-4 flex flex-row justify-between items-start gap-2 z-10 pointer-events-none ${isMobile ? "top-14" : "top-[calc(1rem+env(safe-area-inset-top))]"}`}
+          >
             {/* Filters Row */}
             <div className="flex gap-2 overflow-x-auto pb-1 pointer-events-auto no-scrollbar">
               <Button
@@ -261,8 +265,8 @@ export function MapComponent({
               </Button>
             </div>
 
-            {/* View Mode Row */}
-            <div className="flex justify-end pointer-events-auto">
+            {/* View Mode */}
+            <div className="flex shrink-0 pointer-events-auto">
               <div className="bg-background/90 backdrop-blur rounded-lg shadow-md p-1 flex gap-1">
                 <Button
                   size="icon"
