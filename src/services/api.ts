@@ -49,7 +49,7 @@ class ApiService extends ApiClient {
       return response
     } catch (error) {
       console.error("Erreur lors de la connexion:", error)
-      throw error
+      throw new Error("Email ou mot de passe incorrect")
     }
   }
 
