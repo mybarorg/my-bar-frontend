@@ -12,6 +12,8 @@ import {
   Beer,
   Navigation,
   X,
+  CheckCircle2,
+  AlertCircle,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
@@ -118,6 +120,16 @@ export default function EventDetailsPage() {
 
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [selectedImage, setSelectedImage] = useState<string | null>(null)
+  const [alert, setAlert] = useState<{
+    type: "success" | "error"
+    message: string
+  } | null>(null)
+
+  useEffect(() => {
+    if (!alert) return
+    const timer = setTimeout(() => setAlert(null), 5000)
+    return () => clearTimeout(timer)
+  }, [alert])
 
   const handleRegister = async () => {
     if (!event) return
@@ -144,10 +156,18 @@ export default function EventDetailsPage() {
             }
           : null
       )
-      toast.success("Vous êtes inscrit à l'événement !")
+      setAlert({
+        type: "success",
+        message:
+          "Vous êtes bien inscrit à cet événement. Rendez-vous dans Mes billets pour voir votre QR code.",
+      })
     } catch (error) {
       console.error("Failed to register for event:", error)
-      toast.error("Erreur lors de l'inscription.")
+      setAlert({
+        type: "error",
+        message:
+          "Une erreur est survenue lors de l'inscription. Veuillez réessayer.",
+      })
     } finally {
       setIsSubmitting(false)
     }
@@ -170,10 +190,17 @@ export default function EventDetailsPage() {
             }
           : null
       )
-      toast.success("Vous êtes désinscrit de l'événement.")
+      setAlert({
+        type: "success",
+        message: "Vous êtes désinscrit de cet événement.",
+      })
     } catch (error) {
       console.error("Failed to unregister from event:", error)
-      toast.error("Erreur lors de la désinscription.")
+      setAlert({
+        type: "error",
+        message:
+          "Une erreur est survenue lors de la désinscription. Veuillez réessayer.",
+      })
     } finally {
       setIsSubmitting(false)
     }
@@ -290,6 +317,55 @@ export default function EventDetailsPage() {
     return (
       // MOBILE LAYOUT — unchanged
       <div className="min-h-screen bg-background pb-28">
+        {alert && (
+          <div
+            className={cn(
+              "fixed top-4 left-4 right-4 z-50 flex items-start gap-3 rounded-xl border p-4 shadow-lg animate-in slide-in-from-top-4 fade-in duration-300",
+              alert.type === "success"
+                ? "bg-emerald-50 border-emerald-200 dark:bg-emerald-950 dark:border-emerald-800"
+                : "bg-red-50 border-red-200 dark:bg-red-950 dark:border-red-800"
+            )}
+          >
+            {alert.type === "success" ? (
+              <CheckCircle2 className="h-6 w-6 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
+            ) : (
+              <AlertCircle className="h-6 w-6 text-red-600 dark:text-red-400 shrink-0 mt-0.5" />
+            )}
+            <div className="flex-1 min-w-0">
+              <p
+                className={cn(
+                  "font-semibold",
+                  alert.type === "success"
+                    ? "text-emerald-800 dark:text-emerald-200"
+                    : "text-red-800 dark:text-red-200"
+                )}
+              >
+                {alert.type === "success" ? "Inscription confirmée" : "Erreur"}
+              </p>
+              <p
+                className={cn(
+                  "text-sm mt-0.5",
+                  alert.type === "success"
+                    ? "text-emerald-700 dark:text-emerald-300"
+                    : "text-red-700 dark:text-red-300"
+                )}
+              >
+                {alert.message}
+              </p>
+            </div>
+            <button
+              onClick={() => setAlert(null)}
+              className={cn(
+                "p-1 rounded-md shrink-0",
+                alert.type === "success"
+                  ? "hover:bg-emerald-200 dark:hover:bg-emerald-800"
+                  : "hover:bg-red-200 dark:hover:bg-red-800"
+              )}
+            >
+              <X className="h-4 w-4" />
+            </button>
+          </div>
+        )}
         {/* Header Image */}
         <div className="relative h-72 w-full">
           {event.favoritePicture || bar?.favoritePicture ? (
@@ -576,6 +652,55 @@ export default function EventDetailsPage() {
   return (
     <div className="flex-1 min-h-0 overflow-y-auto">
       <div className="max-w-7xl mx-auto px-4 md:px-8 pt-6 pb-12 space-y-8">
+        {alert && (
+          <div
+            className={cn(
+              "fixed top-16 left-4 right-4 z-50 flex items-start gap-3 rounded-xl border p-4 shadow-lg animate-in slide-in-from-top-4 fade-in duration-300 max-w-7xl mx-auto",
+              alert.type === "success"
+                ? "bg-emerald-50 border-emerald-200 dark:bg-emerald-950 dark:border-emerald-800"
+                : "bg-red-50 border-red-200 dark:bg-red-950 dark:border-red-800"
+            )}
+          >
+            {alert.type === "success" ? (
+              <CheckCircle2 className="h-6 w-6 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
+            ) : (
+              <AlertCircle className="h-6 w-6 text-red-600 dark:text-red-400 shrink-0 mt-0.5" />
+            )}
+            <div className="flex-1 min-w-0">
+              <p
+                className={cn(
+                  "font-semibold text-lg",
+                  alert.type === "success"
+                    ? "text-emerald-800 dark:text-emerald-200"
+                    : "text-red-800 dark:text-red-200"
+                )}
+              >
+                {alert.type === "success" ? "Inscription confirmée" : "Erreur"}
+              </p>
+              <p
+                className={cn(
+                  "text-sm mt-0.5",
+                  alert.type === "success"
+                    ? "text-emerald-700 dark:text-emerald-300"
+                    : "text-red-700 dark:text-red-300"
+                )}
+              >
+                {alert.message}
+              </p>
+            </div>
+            <button
+              onClick={() => setAlert(null)}
+              className={cn(
+                "p-1 rounded-md shrink-0",
+                alert.type === "success"
+                  ? "hover:bg-emerald-200 dark:hover:bg-emerald-800"
+                  : "hover:bg-red-200 dark:hover:bg-red-800"
+              )}
+            >
+              <X className="h-4 w-4" />
+            </button>
+          </div>
+        )}
         {/* Hero Image */}
         <div className="relative h-[350px] w-full rounded-xl overflow-hidden">
           {event.favoritePicture || bar?.favoritePicture ? (

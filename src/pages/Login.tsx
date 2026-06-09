@@ -29,13 +29,10 @@ export default function Login() {
             alt="Bar ambiance"
             className="h-full w-full object-cover"
           />
-          <div className="absolute inset-0 bg-gradient-to-b from-black/30 to-background" />
-          <h1 className="absolute bottom-4 left-6 text-3xl font-bold text-white z-10">
-            Connexion
-          </h1>
         </div>
 
-        <div className="flex flex-col items-center px-4 py-8">
+        <div className="flex flex-col items-center px-4 pt-6 pb-8 -mt-6 rounded-t-3xl bg-background relative z-10">
+          <h1 className="text-3xl font-bold mb-2">Connexion</h1>
           <p className="text-center text-muted-foreground mb-6 max-w-md">
             Entrez vos identifiants pour accéder à votre compte
           </p>

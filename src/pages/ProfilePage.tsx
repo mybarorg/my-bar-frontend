@@ -179,11 +179,11 @@ export default function ProfilePage() {
   }
 
   const rootClass = isMobile
-    ? "container mx-auto px-4 py-6 space-y-6"
+    ? "container mx-auto px-4 py-6"
     : "flex-1 min-h-0 overflow-y-auto"
 
   const innerClass = isMobile
-    ? ""
+    ? "space-y-6"
     : "max-w-3xl mx-auto px-4 md:px-8 pt-8 pb-12 space-y-6"
 
   return (

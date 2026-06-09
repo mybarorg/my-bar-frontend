@@ -9,6 +9,7 @@ import {
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { useNavigate } from "react-router-dom"
+import { useIsMobile } from "@/hooks/use-mobile"
 import { BarResDto } from "@/api"
 
 type MapBarCardProps = Readonly<{
@@ -18,6 +19,7 @@ type MapBarCardProps = Readonly<{
 
 export function MapBarCard({ bar, onClose }: MapBarCardProps) {
   const navigate = useNavigate()
+  const isMobile = useIsMobile()
 
   const handleNavigation = () => {
     // Open native maps app
@@ -30,7 +32,13 @@ export function MapBarCard({ bar, onClose }: MapBarCardProps) {
   }
 
   return (
-    <div className="absolute left-4 right-4 bottom-[calc(1rem+env(safe-area-inset-bottom))] bg-background/95 backdrop-blur-md border border-border/50 rounded-xl shadow-lg overflow-hidden animate-in slide-in-from-bottom-10 fade-in duration-300 z-50">
+    <div
+      className={
+        isMobile
+          ? "absolute left-4 right-4 bottom-[calc(1rem+env(safe-area-inset-bottom))] bg-background/95 backdrop-blur-md border border-border/50 rounded-xl shadow-lg overflow-hidden animate-in slide-in-from-bottom-10 fade-in duration-300 z-50"
+          : "absolute right-4 bottom-4 w-[380px] bg-background/95 backdrop-blur-md border border-border/50 rounded-xl shadow-lg overflow-hidden animate-in slide-in-from-bottom-10 fade-in duration-300 z-50"
+      }
+    >
       <div className="flex flex-col">
         {/* Header with Image and Basic Info */}
         <div className="relative h-32 w-full">
