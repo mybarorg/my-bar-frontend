@@ -17,6 +17,7 @@ import { Preferences } from "@capacitor/preferences"
 import { MapPin, Building2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { useGeolocation } from "@/hooks/useGeolocation"
+import { AppLogo } from "@/components/app-logo"
 
 export default function Home() {
   const { isLoading: authLoading, isAuthenticated, user } = useAuth()
@@ -64,12 +65,15 @@ export default function Home() {
       <div className="flex flex-col gap-6 pb-24 pt-4 px-4 max-w-md mx-auto w-full">
         {/* 1. Search Bar */}
         <div className="sticky top-0 z-20 bg-background/80 backdrop-blur-md py-2 -mx-4 px-4">
-          <Search
-            placeholder="Bar, ville, ambiance..."
-            className="shadow-sm"
-            readOnly
-            onClick={() => navigate("/search")}
-          />
+          <div className="flex items-center gap-3">
+            <AppLogo withName={false} />
+            <Search
+              placeholder="Bar, ville, ambiance..."
+              className="shadow-sm flex-1"
+              readOnly
+              onClick={() => navigate("/search")}
+            />
+          </div>
         </div>
 
         {/* 2. Categories */}
