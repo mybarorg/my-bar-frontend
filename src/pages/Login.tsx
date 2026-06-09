@@ -1,17 +1,17 @@
 import { useState, useEffect } from "react"
 import { useNavigate, useLocation, Link } from "react-router-dom"
 import { LoginForm } from "@/components/auth/LoginForm"
+import { useIsMobile } from "@/hooks/use-mobile"
 
 export default function Login() {
   const navigate = useNavigate()
   const location = useLocation()
+  const isMobile = useIsMobile()
   const [successMessage, setSuccessMessage] = useState<string | null>(null)
 
   useEffect(() => {
-    // Afficher le message de succès d'inscription s'il existe
     if (location.state?.message) {
       setSuccessMessage(location.state.message)
-      // Nettoyer l'état de navigation pour éviter de réafficher le message
       navigate(location.pathname, { replace: true })
     }
   }, [location.state, navigate, location.pathname])
@@ -20,51 +20,89 @@ export default function Login() {
     navigate("/")
   }
 
-  return (
-    <div className="min-h-screen flex flex-col items-center justify-center bg-gradient-to-b from-background to-muted/20 py-8 px-4 sm:px-6 lg:px-8 relative overflow-x-hidden overflow-y-auto bg-white">
-      {/* Images décoratives en haut - masquées sur mobile */}
-      <img
-        src="/beer.png"
-        alt="Bière décorative"
-        className="absolute top-20 -left-20 w-50 h-50 object-contain transform rotate-25 z-0"
-      />
+  if (isMobile) {
+    return (
+      <div className="min-h-screen flex flex-col bg-background">
+        <div className="relative h-[220px] w-full shrink-0">
+          <img
+            src="/login.jpg"
+            alt="Bar ambiance"
+            className="h-full w-full object-cover"
+          />
+          <div className="absolute inset-0 bg-gradient-to-b from-black/30 to-background" />
+          <h1 className="absolute bottom-4 left-6 text-3xl font-bold text-white z-10">
+            Connexion
+          </h1>
+        </div>
 
-      <img
-        src="/drink.png"
-        alt="Verre décoratif"
-        className="absolute top-10 -right-18 w-40 h-40 object-contain transform -rotate-30 z-0"
-      />
+        <div className="flex flex-col items-center px-4 py-8">
+          <p className="text-center text-muted-foreground mb-6 max-w-md">
+            Entrez vos identifiants pour accéder à votre compte
+          </p>
 
-      {/* Titre principal - responsive */}
-      <h1 className="text-6xl md:text-6xl font-bold text-center mb-6 md:mb-8 text-foreground z-10">
-        Connexion
-      </h1>
+          {successMessage && (
+            <div className="w-full max-w-md mb-4 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-md p-3">
+              <p className="text-sm text-green-600 dark:text-green-400">
+                {successMessage}
+              </p>
+            </div>
+          )}
 
-      {/* Description */}
-      <p className="text-center text-muted-foreground mb-8 max-w-md px-4">
-        Entrez vos identifiants pour accéder à votre compte
-      </p>
+          <LoginForm onSuccess={handleSuccess} />
 
-      {successMessage && (
-        <div className="w-full max-w-md mb-4 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-md p-3">
-          <p className="text-sm text-green-600 dark:text-green-400">
-            {successMessage}
+          <p className="text-center mt-6 text-sm text-muted-foreground">
+            Pas encore de compte ?{" "}
+            <Link
+              to="/register"
+              className="font-medium text-primary hover:text-primary/80"
+            >
+              Créer un compte
+            </Link>
           </p>
         </div>
-      )}
+      </div>
+    )
+  }
 
-      <LoginForm onSuccess={handleSuccess} />
-      {/* Lien vers l'inscription */}
-      <div className="text-center mt-6">
-        <p className="text-sm text-muted-foreground">
-          Pas encore de compte ?{" "}
-          <Link
-            to="/register"
-            className="font-medium text-primary hover:text-primary/80"
-          >
-            Créer un compte
-          </Link>
-        </p>
+  return (
+    <div className="h-screen flex">
+      <div className="flex-1 flex flex-col items-center justify-center px-8 py-12 overflow-y-auto">
+        <div className="w-full max-w-md">
+          <h1 className="text-5xl font-bold mb-3 text-foreground">Connexion</h1>
+
+          <p className="text-muted-foreground mb-8">
+            Entrez vos identifiants pour accéder à votre compte
+          </p>
+
+          {successMessage && (
+            <div className="mb-4 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-md p-3">
+              <p className="text-sm text-green-600 dark:text-green-400">
+                {successMessage}
+              </p>
+            </div>
+          )}
+
+          <LoginForm onSuccess={handleSuccess} />
+
+          <p className="text-center mt-6 text-sm text-muted-foreground">
+            Pas encore de compte ?{" "}
+            <Link
+              to="/register"
+              className="font-medium text-primary hover:text-primary/80"
+            >
+              Créer un compte
+            </Link>
+          </p>
+        </div>
+      </div>
+
+      <div className="hidden lg:flex flex-1 relative">
+        <img
+          src="/login.jpg"
+          alt="Bar ambiance"
+          className="h-full w-full object-cover"
+        />
+        <div className="absolute inset-0 bg-gradient-to-r from-background via-transparent to-transparent" />
       </div>
     </div>
   )

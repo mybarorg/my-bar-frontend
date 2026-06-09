@@ -1,5 +1,9 @@
 import { z } from "zod"
 
+const PASSWORD_REGEX = /^[\d!#$%&*@A-Z^a-z]*$/
+const PASSWORD_REGEX_MESSAGE =
+  "Caractères autorisés : lettres, chiffres, ! # $ % & * @ ^"
+
 // Schéma pour la connexion
 export const loginSchema = z.object({
   email: z
@@ -9,7 +13,8 @@ export const loginSchema = z.object({
   password: z
     .string()
     .min(1, "Le mot de passe est requis")
-    .min(6, "Le mot de passe doit contenir au moins 6 caractères"),
+    .min(6, "Le mot de passe doit contenir au moins 6 caractères")
+    .regex(PASSWORD_REGEX, PASSWORD_REGEX_MESSAGE),
 })
 
 // Schéma pour l'inscription
@@ -27,7 +32,8 @@ export const registerSchema = z
     password: z
       .string()
       .min(1, "Le mot de passe est requis")
-      .min(6, "Le mot de passe doit contenir au moins 6 caractères"),
+      .min(6, "Le mot de passe doit contenir au moins 6 caractères")
+      .regex(PASSWORD_REGEX, PASSWORD_REGEX_MESSAGE),
     confirmPassword: z
       .string()
       .min(1, "La confirmation du mot de passe est requise"),

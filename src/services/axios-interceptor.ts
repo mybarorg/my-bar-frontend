@@ -66,16 +66,14 @@ export class AxiosInterceptor {
             } catch (refreshError) {
               this.processQueue(refreshError)
               AuthTokenService.clearTokens()
-
-              // Rediriger vers la page de login
-              globalThis.location.href = "/login"
+              globalThis.dispatchEvent(new CustomEvent("auth:logout"))
               throw refreshError
             } finally {
               this.isRefreshing = false
             }
           } else {
             AuthTokenService.clearTokens()
-            globalThis.location.href = "/login"
+            globalThis.dispatchEvent(new CustomEvent("auth:logout"))
             throw error
           }
         }

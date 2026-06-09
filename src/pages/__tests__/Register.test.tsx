@@ -17,6 +17,7 @@ vi.mock("react-router-dom", async () => {
 
 // Mock du hook useAuth
 const mockRegister = vi.fn()
+const mockLogin = vi.fn()
 const mockLoginWithGoogle = vi.fn()
 const mockClearError = vi.fn()
 
@@ -83,7 +84,7 @@ describe("Register Page", () => {
     vi.mocked(useAuthModule.useAuth).mockReturnValue({
       user: null,
       isAuthenticated: false,
-      login: vi.fn(),
+      login: mockLogin,
       register: mockRegister,
       loginWithGoogle: mockLoginWithGoogle,
       logout: vi.fn(),
@@ -116,6 +117,7 @@ describe("Register Page", () => {
   it("should submit form with valid data and navigate to login", async () => {
     const user = userEvent.setup()
     mockRegister.mockResolvedValue({})
+    mockLogin.mockResolvedValue({})
 
     render(
       <BrowserRouter>
@@ -151,12 +153,11 @@ describe("Register Page", () => {
         confirmPassword: "password123",
         bio: "This is my bio",
       })
-      expect(mockNavigate).toHaveBeenCalledWith("/login", {
-        state: {
-          message:
-            "Inscription réussie ! Vous pouvez maintenant vous connecter.",
-        },
+      expect(mockLogin).toHaveBeenCalledWith({
+        email: "test@example.com",
+        password: "password123",
       })
+      expect(mockNavigate).toHaveBeenCalledWith("/")
     })
   })
 
@@ -203,7 +204,7 @@ describe("Register Page", () => {
     vi.mocked(useAuthModule.useAuth).mockReturnValue({
       user: null,
       isAuthenticated: false,
-      login: vi.fn(),
+      login: mockLogin,
       register: mockRegister,
       loginWithGoogle: mockLoginWithGoogle,
       logout: vi.fn(),
@@ -226,7 +227,7 @@ describe("Register Page", () => {
     vi.mocked(useAuthModule.useAuth).mockReturnValue({
       user: null,
       isAuthenticated: false,
-      login: vi.fn(),
+      login: mockLogin,
       register: mockRegister,
       loginWithGoogle: mockLoginWithGoogle,
       logout: vi.fn(),

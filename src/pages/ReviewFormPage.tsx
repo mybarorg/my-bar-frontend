@@ -92,7 +92,7 @@ export default function ReviewFormPage() {
                   "h-10 w-10 transition-colors",
                   star <= (hoveredRating || rating)
                     ? "fill-yellow-400 text-yellow-400"
-                    : "fill-muted text-muted"
+                    : "fill-transparent stroke-muted-foreground/60"
                 )}
               />
             </button>

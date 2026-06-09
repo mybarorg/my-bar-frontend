@@ -2,6 +2,7 @@ import { useState, useEffect } from "react"
 import { useNavigate, Link } from "react-router-dom"
 import { motion, AnimatePresence } from "framer-motion"
 import { useAuth } from "@/hooks/useAuth"
+import { useIsMobile } from "@/hooks/use-mobile"
 import { Preferences } from "@capacitor/preferences"
 import { apiService } from "@/services/api"
 import { Button } from "@/components/ui/button"
@@ -10,12 +11,11 @@ import { NotificationStep } from "@/components/onboarding/NotificationStep"
 import { GeolocationStep } from "@/components/onboarding/GeolocationStep"
 import { DrinkPreferenceStep } from "@/components/onboarding/DrinkPreferenceStep"
 import { BarStyleStep } from "@/components/onboarding/BarStyleStep"
-import { X } from "lucide-react"
-
 type Step = "WELCOME" | "NOTIFICATIONS" | "GEOLOCATION" | "DRINKS" | "STYLES"
 
 export default function OnboardingPage() {
   const navigate = useNavigate()
+  const isMobile = useIsMobile()
   const { isAuthenticated, user, refreshProfile } = useAuth()
   const [step, setStep] = useState<Step>("WELCOME")
   const [isGuest, setIsGuest] = useState(false)
@@ -80,17 +80,40 @@ export default function OnboardingPage() {
   const renderStep = () => {
     switch (step) {
       case "WELCOME":
-        return (
-          <div className="w-full flex flex-col items-center">
-            <div className="mb-8 text-center pt-10">
-              {/* Matches Login.tsx h1 */}
-              <h1 className="text-6xl md:text-6xl font-bold text-center mb-6 md:mb-8 text-foreground z-10">
-                Connexion
-              </h1>
-              <p className="text-center text-muted-foreground mb-4 max-w-md px-4">
-                Entrez vos identifiants pour accéder à votre compte
-              </p>
-            </div>
+        return null
+      case "NOTIFICATIONS":
+        return <NotificationStep onNext={nextStep} />
+      case "GEOLOCATION":
+        return <GeolocationStep onNext={nextStep} />
+      case "DRINKS":
+        return <DrinkPreferenceStep onNext={nextStep} />
+      case "STYLES":
+        return <BarStyleStep onNext={nextStep} />
+      default:
+        return null
+    }
+  }
+
+  if (step === "WELCOME") {
+    if (isMobile) {
+      return (
+        <div className="min-h-screen flex flex-col bg-background">
+          <div className="relative h-[220px] w-full shrink-0">
+            <img
+              src="/login.jpg"
+              alt="Bar ambiance"
+              className="h-full w-full object-cover"
+            />
+            <div className="absolute inset-0 bg-gradient-to-b from-black/30 to-background" />
+            <h1 className="absolute bottom-4 left-6 text-3xl font-bold text-white z-10">
+              Connexion
+            </h1>
+          </div>
+
+          <div className="flex flex-col items-center px-4 py-8">
+            <p className="text-center text-muted-foreground mb-6 max-w-md">
+              Entrez vos identifiants pour accéder à votre compte
+            </p>
 
             <div className="w-full">
               <LoginForm onSuccess={handleLoginSuccess} />
@@ -111,46 +134,56 @@ export default function OnboardingPage() {
               </Button>
             </div>
           </div>
-        )
-      case "NOTIFICATIONS":
-        return <NotificationStep onNext={nextStep} />
-      case "GEOLOCATION":
-        return <GeolocationStep onNext={nextStep} />
-      case "DRINKS":
-        return <DrinkPreferenceStep onNext={nextStep} />
-      case "STYLES":
-        return <BarStyleStep onNext={nextStep} />
-      default:
-        return null
+        </div>
+      )
     }
+
+    return (
+      <div className="h-screen flex">
+        <div className="flex-1 flex flex-col items-center justify-center px-8 py-12 overflow-y-auto">
+          <div className="w-full max-w-md">
+            <h1 className="text-5xl font-bold mb-3 text-foreground">
+              Connexion
+            </h1>
+
+            <p className="text-muted-foreground mb-8">
+              Entrez vos identifiants pour accéder à votre compte
+            </p>
+
+            <LoginForm onSuccess={handleLoginSuccess} />
+
+            <div className="text-center mt-6">
+              <p className="text-sm text-muted-foreground mb-4">
+                Pas encore de compte ?{" "}
+                <Link
+                  to="/register"
+                  className="font-medium text-primary hover:text-primary/80"
+                >
+                  Créer un compte
+                </Link>
+              </p>
+              <Button variant="link" onClick={handleGuest}>
+                Continuer sans compte
+              </Button>
+            </div>
+          </div>
+        </div>
+
+        <div className="hidden lg:flex flex-1 relative">
+          <img
+            src="/login.jpg"
+            alt="Bar ambiance"
+            className="h-full w-full object-cover"
+          />
+          <div className="absolute inset-0 bg-gradient-to-r from-background via-transparent to-transparent" />
+        </div>
+      </div>
+    )
   }
 
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center bg-gradient-to-b from-background to-muted/20 relative overflow-hidden">
-      {/* Background Images - Matched with Login.tsx */}
-      <div className="absolute top-0 left-0 w-full h-full overflow-hidden pointer-events-none z-0">
-        <img
-          src="/beer.png"
-          alt="Bière décorative"
-          className="absolute top-20 -left-20 w-50 h-50 object-contain transform rotate-25 z-0 opacity-100"
-        />
-        <img
-          src="/drink.png"
-          alt="Verre décoratif"
-          className="absolute top-10 -right-18 w-40 h-40 object-contain transform -rotate-30 z-0 opacity-100"
-        />
-      </div>
-
+    <div className="min-h-screen flex flex-col items-center justify-center bg-gradient-to-b from-background to-muted/20">
       <div className="w-full max-w-md z-10 flex flex-col relative px-4 text-center">
-        {/* Close/Guest Button Top Right - Only visible on Welcome? OR always? User said "User can close". */}
-        {step === "WELCOME" && (
-          <div className="absolute -top-30 right-0 z-20">
-            <Button variant="ghost" size="icon" onClick={handleGuest}>
-              <X className="h-6 w-6" />
-            </Button>
-          </div>
-        )}
-
         <AnimatePresence mode="wait">
           <motion.div
             key={step}
@@ -158,35 +191,32 @@ export default function OnboardingPage() {
             animate={{ opacity: 1, x: 0 }}
             exit={{ opacity: 0, x: -20 }}
             transition={{ duration: 0.3 }}
-            className={`flex-1 flex flex-col ${step !== "WELCOME" ? "bg-card/80 backdrop-blur-sm sm:border sm:shadow-lg sm:rounded-xl p-6 min-h-[500px]" : ""}`}
+            className="flex-1 flex flex-col bg-card/80 backdrop-blur-sm sm:border sm:shadow-lg sm:rounded-xl p-6"
           >
             {renderStep()}
           </motion.div>
         </AnimatePresence>
       </div>
 
-      {/* Stepper Indicator */}
-      {step !== "WELCOME" && (
-        <div className="fixed bottom-8 flex space-x-2 z-20">
-          {[1, 2, 3, 4].map(i => {
-            const totalSteps = isAuthenticated && !isGuest ? 4 : 2
-            if (i > totalSteps) return null
+      <div className="mt-6 flex space-x-2 z-20">
+        {[1, 2, 3, 4].map(i => {
+          const totalSteps = isAuthenticated && !isGuest ? 4 : 2
+          if (i > totalSteps) return null
 
-            let active = false
-            if (step === "NOTIFICATIONS" && i === 1) active = true
-            if (step === "GEOLOCATION" && i === 2) active = true
-            if (step === "DRINKS" && i === 3) active = true
-            if (step === "STYLES" && i === 4) active = true
+          let active = false
+          if (step === "NOTIFICATIONS" && i === 1) active = true
+          if (step === "GEOLOCATION" && i === 2) active = true
+          if (step === "DRINKS" && i === 3) active = true
+          if (step === "STYLES" && i === 4) active = true
 
-            return (
-              <div
-                key={`onboarding-step-${i}`}
-                className={`h-2 rounded-full transition-all duration-300 ${active ? "w-8 bg-primary" : "w-2 bg-muted-foreground/30"}`}
-              />
-            )
-          })}
-        </div>
-      )}
+          return (
+            <div
+              key={`onboarding-step-${i}`}
+              className={`h-2 rounded-full transition-all duration-300 ${active ? "w-8 bg-primary" : "w-2 bg-muted-foreground/30"}`}
+            />
+          )
+        })}
+      </div>
     </div>
   )
 }

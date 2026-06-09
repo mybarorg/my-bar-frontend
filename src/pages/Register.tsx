@@ -10,6 +10,7 @@ import { Textarea } from "@/components/ui/textarea"
 import {
   Form,
   FormControl,
+  FormDescription,
   FormField,
   FormItem,
   FormLabel,
@@ -25,7 +26,8 @@ import {
 
 export default function Register() {
   const navigate = useNavigate()
-  const { register, loginWithGoogle, isLoading, error, clearError } = useAuth()
+  const { register, login, loginWithGoogle, isLoading, error, clearError } =
+    useAuth()
 
   const form = useForm<RegisterFormData>({
     resolver: zodResolver(registerSchema),
@@ -42,13 +44,8 @@ export default function Register() {
     clearError()
     try {
       await register(data)
-      // Rediriger vers la page de login après inscription réussie
-      navigate("/login", {
-        state: {
-          message:
-            "Inscription réussie ! Vous pouvez maintenant vous connecter.",
-        },
-      })
+      await login({ email: data.email, password: data.password })
+      navigate("/")
     } catch (err) {
       console.error("Erreur lors de l'inscription:", err)
     }
@@ -184,6 +181,10 @@ export default function Register() {
                       {...field}
                     />
                   </FormControl>
+                  <FormDescription className="text-xs">
+                    6 caractères minimum. Caractères autorisés : lettres,
+                    chiffres, ! # $ % & * @ ^
+                  </FormDescription>
                   <FormMessage />
                 </FormItem>
               )}

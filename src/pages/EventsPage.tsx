@@ -114,7 +114,7 @@ export default function EventsPage() {
       // MOBILE LAYOUT — unchanged
       <div className="min-h-screen bg-background px-4 md:px-8 pb-24">
         {/* Header */}
-        <div className="sticky top-0 z-20 bg-background/80 backdrop-blur-md border-b p-4 space-y-4">
+        <div className="sticky top-0 z-20 bg-background/80 backdrop-blur-md border-b -mx-4 p-4 space-y-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
               <Button
@@ -141,7 +141,7 @@ export default function EventsPage() {
           </div>
         </div>
 
-        <div className="p-5 space-y-8">
+        <div className="py-5 space-y-8">
           {showListResults ? (
             <div className="space-y-4">
               <h2 className="text-lg font-semibold">{listTitle}</h2>
@@ -229,7 +229,7 @@ export default function EventsPage() {
           ) : (
             <>
               {/* Mes billets */}
-              <MyEventsHorizontalList limit={4} />
+              <MyEventsHorizontalList limit={4} variant="grid" />
 
               {/* Prochainement */}
               <EventsHorizontalList

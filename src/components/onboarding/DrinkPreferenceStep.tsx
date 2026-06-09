@@ -195,7 +195,7 @@ export function DrinkPreferenceStep({ onNext }: DrinkPreferenceStepProps) {
       )}
 
       {!isLoading && !error && drinks.length > 0 && (
-        <div className="flex flex-wrap gap-2 flex-1 overflow-y-auto pb-4">
+        <div className="flex flex-wrap gap-2 max-h-[500px] overflow-y-auto pb-4">
           {drinks.map(drink => (
             <motion.button
               key={drink.id}

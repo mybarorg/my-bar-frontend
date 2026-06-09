@@ -579,8 +579,8 @@ export default function BarPage() {
                               <ReviewStarRating rating={review.rating} />
                             </div>
                           </div>
-                          <p className="text-sm text-muted-foreground italic leading-relaxed">
-                            “{review.comment}”
+                          <p className="text-sm text-muted-foreground leading-relaxed">
+                            {review.comment}
                           </p>
                         </CardContent>
                       </Card>
@@ -1000,8 +1000,8 @@ export default function BarPage() {
                         <ReviewStarRating rating={review.rating} />
                       </div>
                     </div>
-                    <p className="text-sm text-muted-foreground italic leading-relaxed">
-                      "{review.comment}"
+                    <p className="text-sm text-muted-foreground leading-relaxed">
+                      {review.comment}
                     </p>
                   </CardContent>
                 </Card>

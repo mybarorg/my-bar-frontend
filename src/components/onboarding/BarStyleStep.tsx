@@ -197,7 +197,7 @@ export function BarStyleStep({ onNext }: BarStyleStepProps) {
       )}
 
       {!isLoading && !error && categories.length > 0 && (
-        <div className="flex flex-wrap gap-2 flex-1 overflow-y-auto pb-4">
+        <div className="flex flex-wrap gap-2 max-h-[500px] overflow-y-auto pb-4">
           {categories.map(category => (
             <motion.button
               key={category.id}
