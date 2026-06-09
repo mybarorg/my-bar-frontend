@@ -10,6 +10,7 @@ import { Textarea } from "@/components/ui/textarea"
 import {
   Form,
   FormControl,
+  FormDescription,
   FormField,
   FormItem,
   FormLabel,
@@ -180,6 +181,10 @@ export default function Register() {
                       {...field}
                     />
                   </FormControl>
+                  <FormDescription className="text-xs">
+                    6 caractères minimum. Caractères autorisés : lettres,
+                    chiffres, ! # $ % & * @ ^
+                  </FormDescription>
                   <FormMessage />
                 </FormItem>
               )}
