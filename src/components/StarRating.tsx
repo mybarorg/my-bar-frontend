@@ -25,7 +25,7 @@ export function StarRating({
             starClassName,
             level <= filledThrough
               ? "fill-yellow-400 text-yellow-400"
-              : "fill-muted text-muted"
+              : "fill-transparent stroke-muted-foreground/60"
           )}
         />
       ))}
@@ -53,7 +53,7 @@ export function ReviewStarRating({
             starClassName,
             level <= rating
               ? "fill-yellow-400 text-yellow-400"
-              : "fill-muted text-muted"
+              : "fill-transparent stroke-muted-foreground/60"
           )}
         />
       ))}
