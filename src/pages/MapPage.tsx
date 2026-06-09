@@ -21,7 +21,7 @@ export default function MapPage() {
   }
 
   return (
-    <div className="w-full h-screen">
+    <div className="w-full h-screen overflow-hidden">
       {!isMobile && <AppHeader />}
       <div
         className="w-full relative"
