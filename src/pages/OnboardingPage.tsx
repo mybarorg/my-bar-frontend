@@ -10,8 +10,6 @@ import { NotificationStep } from "@/components/onboarding/NotificationStep"
 import { GeolocationStep } from "@/components/onboarding/GeolocationStep"
 import { DrinkPreferenceStep } from "@/components/onboarding/DrinkPreferenceStep"
 import { BarStyleStep } from "@/components/onboarding/BarStyleStep"
-import { X } from "lucide-react"
-
 type Step = "WELCOME" | "NOTIFICATIONS" | "GEOLOCATION" | "DRINKS" | "STYLES"
 
 export default function OnboardingPage() {
@@ -142,15 +140,6 @@ export default function OnboardingPage() {
       </div>
 
       <div className="w-full max-w-md z-10 flex flex-col relative px-4 text-center">
-        {/* Close/Guest Button Top Right - Only visible on Welcome? OR always? User said "User can close". */}
-        {step === "WELCOME" && (
-          <div className="absolute -top-30 right-0 z-20">
-            <Button variant="ghost" size="icon" onClick={handleGuest}>
-              <X className="h-6 w-6" />
-            </Button>
-          </div>
-        )}
-
         <AnimatePresence mode="wait">
           <motion.div
             key={step}
@@ -158,7 +147,7 @@ export default function OnboardingPage() {
             animate={{ opacity: 1, x: 0 }}
             exit={{ opacity: 0, x: -20 }}
             transition={{ duration: 0.3 }}
-            className={`flex-1 flex flex-col ${step !== "WELCOME" ? "bg-card/80 backdrop-blur-sm sm:border sm:shadow-lg sm:rounded-xl p-6 min-h-[500px]" : ""}`}
+            className={`flex-1 flex flex-col ${step !== "WELCOME" ? "bg-card/80 backdrop-blur-sm sm:border sm:shadow-lg sm:rounded-xl p-6" : ""}`}
           >
             {renderStep()}
           </motion.div>
@@ -167,7 +156,7 @@ export default function OnboardingPage() {
 
       {/* Stepper Indicator */}
       {step !== "WELCOME" && (
-        <div className="fixed bottom-8 flex space-x-2 z-20">
+        <div className="mt-6 flex space-x-2 z-20">
           {[1, 2, 3, 4].map(i => {
             const totalSteps = isAuthenticated && !isGuest ? 4 : 2
             if (i > totalSteps) return null
