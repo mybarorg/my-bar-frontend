@@ -351,7 +351,7 @@ export default function SearchPage() {
                 value={query}
                 onChange={setQuery}
                 placeholder="Rechercher événements, bars..."
-                className="shadow-none"
+                className="shadow-none h-12 [&_input]:h-full"
               />
             </div>
             <Sheet>
@@ -359,9 +359,9 @@ export default function SearchPage() {
                 <Button
                   variant={hasFilters ? "default" : "outline"}
                   size="icon"
-                  className="shrink-0 relative"
+                  className="h-12 w-12 shrink-0 relative rounded-xl"
                 >
-                  <Filter className="h-5 w-5" />
+                  <Filter className="h-6 w-6" />
                   {hasFilters && (
                     <span className="absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-primary text-[10px] text-primary-foreground border-2 border-background">
                       {activeFiltersCount}
