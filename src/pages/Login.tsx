@@ -32,7 +32,7 @@ export default function Login() {
         </div>
 
         <div className="flex flex-col items-center px-4 pt-6 pb-8 -mt-6 rounded-t-3xl bg-background relative z-10">
-          <h1 className="text-3xl font-bold mb-2">Connexion</h1>
+          <h1 className="text-4xl font-bold mb-2">Connexion</h1>
           <p className="text-center text-muted-foreground mb-6 max-w-md">
             Entrez vos identifiants pour accéder à votre compte
           </p>
@@ -63,13 +63,17 @@ export default function Login() {
 
   return (
     <div className="h-screen flex">
-      <div className="flex-1 flex flex-col items-center justify-center px-8 py-12 overflow-y-auto">
+      <div className="w-3/5 flex flex-col items-center justify-center px-8 py-12 overflow-y-auto">
         <div className="w-full max-w-md">
-          <h1 className="text-5xl font-bold mb-3 text-foreground">Connexion</h1>
+          <div className="flex flex-col items-center text-center">
+            <h1 className="text-5xl font-bold mb-3 text-foreground">
+              Connexion
+            </h1>
 
-          <p className="text-muted-foreground mb-8">
-            Entrez vos identifiants pour accéder à votre compte
-          </p>
+            <p className="text-muted-foreground mb-8">
+              Entrez vos identifiants pour accéder à votre compte
+            </p>
+          </div>
 
           {successMessage && (
             <div className="mb-4 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-md p-3">
@@ -93,13 +97,14 @@ export default function Login() {
         </div>
       </div>
 
-      <div className="hidden lg:flex flex-1 relative">
-        <img
-          src="/login.jpg"
-          alt="Bar ambiance"
-          className="h-full w-full object-cover"
-        />
-        <div className="absolute inset-0 bg-gradient-to-r from-background via-transparent to-transparent" />
+      <div className="hidden lg:flex w-2/5 relative pt-4 pr-4 pb-4">
+        <div className="h-full w-full overflow-hidden rounded-3xl bg-[#3150D5]">
+          <img
+            src="/login.png"
+            alt="Bar ambiance"
+            className="h-full w-full object-cover scale-100 xl:scale-110"
+          />
+        </div>
       </div>
     </div>
   )

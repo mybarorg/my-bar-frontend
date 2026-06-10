@@ -90,203 +90,200 @@ export default function Register() {
   }
 
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center bg-gradient-to-b from-background to-muted/20 py-8 px-4 sm:px-6 lg:px-8 relative overflow-x-hidden overflow-y-auto">
-      {/* Images décoratives en haut - masquées sur mobile */}
-      <img
-        src="/beer.png"
-        alt="Bière décorative"
-        className="absolute top-20 -left-20 w-50 h-50 object-contain transform rotate-25 z-0"
-      />
+    <div className="h-screen flex">
+      <div className="w-full lg:w-3/5 flex flex-col items-center justify-center px-8 py-12 overflow-y-auto">
+        <div className="w-full max-w-md space-y-6">
+          <div className="flex flex-col items-center text-center">
+            <h1 className="text-4xl lg:text-5xl font-bold mb-3 text-foreground">
+              Inscription
+            </h1>
+            <p className="text-muted-foreground">
+              Créez votre compte pour rejoindre notre communauté
+            </p>
+          </div>
 
-      <img
-        src="/drink.png"
-        alt="Verre décoratif"
-        className="absolute top-10 -right-18 w-40 h-40 object-contain transform -rotate-30 z-0"
-      />
+          <Form {...form}>
+            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+              {error && (
+                <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-md p-3">
+                  <p className="text-sm text-red-600 dark:text-red-400">
+                    {error}
+                  </p>
+                </div>
+              )}
 
-      {/* Titre principal - responsive */}
-      <h1 className="text-6xl md:text-6xl font-bold text-center mb-6 md:mb-8 text-foreground z-10">
-        Inscription
-      </h1>
+              <FormField
+                control={form.control}
+                name="username"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Nom d'utilisateur</FormLabel>
+                    <FormControl>
+                      <Input
+                        type="text"
+                        placeholder="votre_nom_utilisateur"
+                        disabled={isLoading}
+                        className="h-12"
+                        {...field}
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
 
-      {/* Description */}
-      <p className="text-center text-muted-foreground mb-8 max-w-md px-4">
-        Créez votre compte pour rejoindre notre communauté
-      </p>
+              <FormField
+                control={form.control}
+                name="email"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Email</FormLabel>
+                    <FormControl>
+                      <Input
+                        type="email"
+                        placeholder="votre@email.com"
+                        disabled={isLoading}
+                        className="h-12"
+                        {...field}
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
 
-      {/* Formulaire sans card */}
-      <div className="w-full max-w-md z-10 space-y-6">
-        <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-            {error && (
-              <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-md p-3">
-                <p className="text-sm text-red-600 dark:text-red-400">
-                  {error}
-                </p>
+              <FormField
+                control={form.control}
+                name="password"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Mot de passe</FormLabel>
+                    <FormControl>
+                      <Input
+                        type="password"
+                        placeholder="••••••••"
+                        disabled={isLoading}
+                        className="h-12"
+                        {...field}
+                      />
+                    </FormControl>
+                    <FormDescription className="text-xs">
+                      6 caractères minimum. Caractères autorisés : lettres,
+                      chiffres, ! # $ % & * @ ^
+                    </FormDescription>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="confirmPassword"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Confirmer le mot de passe</FormLabel>
+                    <FormControl>
+                      <Input
+                        type="password"
+                        placeholder="••••••••"
+                        disabled={isLoading}
+                        className="h-12"
+                        {...field}
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="bio"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Bio (optionnel)</FormLabel>
+                    <FormControl>
+                      <Textarea
+                        placeholder="Parlez-nous de vous..."
+                        disabled={isLoading}
+                        className="min-h-[50px]"
+                        {...field}
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <Button
+                type="submit"
+                className="w-full h-12 text-lg"
+                disabled={isLoading}
+              >
+                {isLoading ? "Création du compte..." : "Créer un compte"}
+              </Button>
+            </form>
+          </Form>
+
+          {/* Divider avec bouton Google */}
+          <div className="space-y-4">
+            <div className="relative">
+              <div className="absolute inset-0 flex items-center">
+                <Separator className="w-full" />
               </div>
-            )}
-
-            <FormField
-              control={form.control}
-              name="username"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Nom d'utilisateur</FormLabel>
-                  <FormControl>
-                    <Input
-                      type="text"
-                      placeholder="votre_nom_utilisateur"
-                      disabled={isLoading}
-                      className="h-12"
-                      {...field}
-                    />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-
-            <FormField
-              control={form.control}
-              name="email"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Email</FormLabel>
-                  <FormControl>
-                    <Input
-                      type="email"
-                      placeholder="votre@email.com"
-                      disabled={isLoading}
-                      className="h-12"
-                      {...field}
-                    />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-
-            <FormField
-              control={form.control}
-              name="password"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Mot de passe</FormLabel>
-                  <FormControl>
-                    <Input
-                      type="password"
-                      placeholder="••••••••"
-                      disabled={isLoading}
-                      className="h-12"
-                      {...field}
-                    />
-                  </FormControl>
-                  <FormDescription className="text-xs">
-                    6 caractères minimum. Caractères autorisés : lettres,
-                    chiffres, ! # $ % & * @ ^
-                  </FormDescription>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-
-            <FormField
-              control={form.control}
-              name="confirmPassword"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Confirmer le mot de passe</FormLabel>
-                  <FormControl>
-                    <Input
-                      type="password"
-                      placeholder="••••••••"
-                      disabled={isLoading}
-                      className="h-12"
-                      {...field}
-                    />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-
-            <FormField
-              control={form.control}
-              name="bio"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Bio (optionnel)</FormLabel>
-                  <FormControl>
-                    <Textarea
-                      placeholder="Parlez-nous de vous..."
-                      disabled={isLoading}
-                      className="min-h-[50px]"
-                      {...field}
-                    />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-
-            <Button
-              type="submit"
-              className="w-full h-12 text-lg"
-              disabled={isLoading}
-            >
-              {isLoading ? "Création du compte..." : "Créer un compte"}
-            </Button>
-          </form>
-        </Form>
-
-        {/* Divider avec bouton Google */}
-        <div className="space-y-4">
-          <div className="relative">
-            <div className="absolute inset-0 flex items-center">
-              <Separator className="w-full" />
+              <div className="relative flex justify-center text-xs uppercase">
+                <span className="bg-background px-2 text-muted-foreground">
+                  Ou continuer avec
+                </span>
+              </div>
             </div>
-            <div className="relative flex justify-center text-xs uppercase">
-              <span className="bg-background px-2 text-muted-foreground">
-                Ou continuer avec
-              </span>
+
+            <div className="w-full flex justify-center">
+              {Capacitor.isNativePlatform() ? (
+                <GoogleNativeButton
+                  onClick={logInNativeWithGoogle}
+                  label="Se connecter avec Google"
+                />
+              ) : (
+                <GoogleLogin
+                  onSuccess={handleGoogleSuccess}
+                  onError={handleGoogleError}
+                  useOneTap={false}
+                  theme="outline"
+                  size="large"
+                  i18nIsDynamicList
+                  ux_mode="popup"
+                  width={globalThis.innerWidth * 0.8}
+                  text="signup_with"
+                  shape="circle"
+                  logo_alignment="left"
+                />
+              )}
             </div>
           </div>
 
-          <div className="w-full flex justify-center">
-            {Capacitor.isNativePlatform() ? (
-              <GoogleNativeButton
-                onClick={logInNativeWithGoogle}
-                label="Se connecter avec Google"
-              />
-            ) : (
-              <GoogleLogin
-                onSuccess={handleGoogleSuccess}
-                onError={handleGoogleError}
-                useOneTap={false}
-                theme="outline"
-                size="large"
-                i18nIsDynamicList
-                ux_mode="popup"
-                width={globalThis.innerWidth * 0.8}
-                text="signup_with"
-                shape="circle"
-                logo_alignment="left"
-              />
-            )}
+          {/* Lien vers la connexion */}
+          <div className="text-center">
+            <p className="text-sm text-muted-foreground">
+              Vous avez déjà un compte ?{" "}
+              <Link
+                to="/login"
+                className="font-medium text-primary hover:text-primary/80"
+              >
+                Se connecter
+              </Link>
+            </p>
           </div>
         </div>
+      </div>
 
-        {/* Lien vers la connexion */}
-        <div className="text-center">
-          <p className="text-sm text-muted-foreground">
-            Vous avez déjà un compte ?{" "}
-            <Link
-              to="/login"
-              className="font-medium text-primary hover:text-primary/80"
-            >
-              Se connecter
-            </Link>
-          </p>
+      <div className="hidden lg:flex w-2/5 relative pt-4 pr-4 pb-4">
+        <div className="h-full w-full overflow-hidden rounded-3xl bg-[#3150D5]">
+          <img
+            src="/login.png"
+            alt="Bar ambiance"
+            className="h-full w-full object-cover scale-100 xl:scale-110"
+          />
         </div>
       </div>
     </div>
