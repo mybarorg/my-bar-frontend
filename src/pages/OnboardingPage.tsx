@@ -137,7 +137,7 @@ export default function OnboardingPage() {
 
     return (
       <div className="h-screen flex">
-        <div className="flex-1 flex flex-col items-center justify-center px-8 py-12 overflow-y-auto">
+        <div className="w-full lg:w-3/5 flex flex-col items-center justify-center px-8 py-12 overflow-y-auto">
           <div className="w-full max-w-md">
             <h1 className="text-5xl font-bold mb-3 text-foreground">
               Connexion
@@ -166,13 +166,14 @@ export default function OnboardingPage() {
           </div>
         </div>
 
-        <div className="hidden lg:flex flex-1 relative">
-          <img
-            src="/login.jpg"
-            alt="Bar ambiance"
-            className="h-full w-full object-cover"
-          />
-          <div className="absolute inset-0 bg-gradient-to-r from-background via-transparent to-transparent" />
+        <div className="hidden lg:flex w-2/5 relative pt-4 pr-4 pb-4">
+          <div className="h-full w-full overflow-hidden rounded-3xl bg-[#3150D5]">
+            <img
+              src="/login.png"
+              alt="Bar ambiance"
+              className="h-full w-full object-cover scale-100 xl:scale-110"
+            />
+          </div>
         </div>
       </div>
     )
