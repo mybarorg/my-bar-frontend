@@ -373,18 +373,9 @@ export default function SearchPage() {
                 side="bottom"
                 className="h-[80vh] flex flex-col p-4 rounded-t-2xl"
               >
-                <SheetHeader className="mb-4">
+                <SheetHeader className="">
                   <SheetTitle>Filtres de recherche</SheetTitle>
                 </SheetHeader>
-
-                <div className="mb-4">
-                  <Search
-                    value={filterQuery}
-                    onChange={setFilterQuery}
-                    placeholder="Rechercher ambiance, boisson..."
-                    className="shadow-sm border-gray-200"
-                  />
-                </div>
 
                 <div className="flex-1 overflow-y-auto space-y-6 px-1 hide-scrollbar">
                   {/* Categories / Ambiance Section */}

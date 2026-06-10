@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react"
+import { Star } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Separator } from "@/components/ui/separator"
 import {
@@ -13,11 +14,57 @@ import type { MenuCategoryResDto } from "@/api/models/MenuCategoryResDto"
 type FilterPopupProps = Readonly<{
   trigger: ReactNode
   selectedCategoryIds: string[]
-  onApply: (ids: string[]) => void
+  selectedRating?: number | null
+  onApply: (ids: string[], rating: number | null) => void
 }>
 
 /** Roughly two rows of tags shown when collapsed. */
 const INITIAL_VISIBLE = 8
+
+/** Available minimum-average-rating filter options. */
+const RATING_OPTIONS = [1, 2, 3, 4, 5] as const
+
+type RatingSectionProps = Readonly<{
+  value: number | null
+  onSelect: (rating: number | null) => void
+}>
+
+function RatingSection({ value, onSelect }: RatingSectionProps) {
+  return (
+    <div className="space-y-3">
+      <h3 className="text-base font-semibold">Note moyenne</h3>
+      <div className="flex flex-wrap gap-2">
+        {RATING_OPTIONS.map(rating => {
+          const active = value === rating
+          return (
+            <button
+              key={rating}
+              type="button"
+              aria-pressed={active}
+              onClick={() => onSelect(active ? null : rating)}
+              className={cn(
+                "inline-flex items-center gap-1.5 rounded-full border px-4 py-2 text-sm transition-colors",
+                active
+                  ? "border-foreground bg-foreground/5 font-medium text-foreground"
+                  : "border-border text-foreground/80 hover:border-foreground/40"
+              )}
+            >
+              {rating}
+              <Star
+                className={cn(
+                  "h-4 w-4",
+                  active
+                    ? "fill-foreground text-foreground"
+                    : "text-foreground/60"
+                )}
+              />
+            </button>
+          )
+        })}
+      </div>
+    </div>
+  )
+}
 
 type FilterSectionProps = Readonly<{
   title: string
@@ -80,6 +127,7 @@ function FilterSection({
 export function FilterPopup({
   trigger,
   selectedCategoryIds,
+  selectedRating = null,
   onApply,
 }: FilterPopupProps) {
   const [open, setOpen] = useState(false)
@@ -88,6 +136,7 @@ export function FilterPopup({
   const [draft, setDraft] = useState<Set<string>>(
     () => new Set(selectedCategoryIds)
   )
+  const [ratingDraft, setRatingDraft] = useState<number | null>(selectedRating)
 
   useEffect(() => {
     Promise.all([
@@ -113,10 +162,16 @@ export function FilterPopup({
 
   // Re-sync the draft with the applied selection whenever the popup opens.
   useEffect(() => {
-    if (open) setDraft(new Set(selectedCategoryIds))
-  }, [open, selectedCategoryIds])
+    if (open) {
+      setDraft(new Set(selectedCategoryIds))
+      setRatingDraft(selectedRating)
+    }
+  }, [open, selectedCategoryIds, selectedRating])
 
-  const selectedCount = useMemo(() => draft.size, [draft])
+  const selectedCount = useMemo(
+    () => draft.size + (ratingDraft !== null ? 1 : 0),
+    [draft, ratingDraft]
+  )
 
   const toggle = (id: string) => {
     setDraft(prev => {
@@ -158,6 +213,7 @@ export function FilterPopup({
             draft={draft}
             onToggle={toggle}
           />
+          <RatingSection value={ratingDraft} onSelect={setRatingDraft} />
         </div>
 
         {/* Footer */}
@@ -166,14 +222,17 @@ export function FilterPopup({
           <Button
             variant="ghost"
             className="h-10 px-5 font-semibold underline-offset-2 hover:underline"
-            onClick={() => setDraft(new Set())}
+            onClick={() => {
+              setDraft(new Set())
+              setRatingDraft(null)
+            }}
           >
             Réinitialiser
           </Button>
           <Button
             className="h-10 px-5"
             onClick={() => {
-              onApply([...draft])
+              onApply([...draft], ratingDraft)
               setOpen(false)
             }}
           >
