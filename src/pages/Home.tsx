@@ -164,66 +164,69 @@ export default function Home() {
           key={refreshKey}
         >
           {/* Search + City row */}
-          <div className="flex items-center gap-3">
+          <div className="flex items-center justify-between gap-3">
             <Search
               placeholder="Bar, ville, ambiance..."
               variant="default"
+              className="flex-1 max-w-[600px] mx-0"
               readOnly
               onClick={() => navigate("/search")}
             />
-            <FilterPopup
-              selectedCategoryIds={selectedCategoryIds}
-              onApply={setSelectedCategoryIds}
-              trigger={
-                <Button
-                  variant="outline"
-                  size="sm"
-                  className="h-12 px-4 gap-2 shrink-0 rounded-xl"
-                >
-                  <SlidersHorizontal className="h-4 w-4" />
-                  <span className="hidden sm:inline">Filtres</span>
-                  {selectedCategoryIds.length > 0 && (
-                    <span className="ml-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1 text-xs font-semibold text-primary-foreground">
-                      {selectedCategoryIds.length}
+            <div className="flex items-center gap-3">
+              <FilterPopup
+                selectedCategoryIds={selectedCategoryIds}
+                onApply={setSelectedCategoryIds}
+                trigger={
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="h-12 px-4 gap-2 shrink-0 rounded-xl"
+                  >
+                    <SlidersHorizontal className="h-4 w-4" />
+                    <span className="hidden sm:inline">Filtres</span>
+                    {selectedCategoryIds.length > 0 && (
+                      <span className="ml-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1 text-xs font-semibold text-primary-foreground">
+                        {selectedCategoryIds.length}
+                      </span>
+                    )}
+                  </Button>
+                }
+              />
+              <Popover open={cityModalOpen} onOpenChange={setCityModalOpen}>
+                <PopoverTrigger asChild>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="h-12 px-4 gap-2 shrink-0 rounded-xl"
+                  >
+                    <Building2 className="h-4 w-4" />
+                    <span className="hidden sm:inline">
+                      {selectedCity ? selectedCity.name : "Ville"}
                     </span>
-                  )}
-                </Button>
-              }
-            />
-            <Popover open={cityModalOpen} onOpenChange={setCityModalOpen}>
-              <PopoverTrigger asChild>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  className="h-12 px-4 gap-2 shrink-0 rounded-xl"
+                  </Button>
+                </PopoverTrigger>
+                <PopoverContent
+                  align="end"
+                  sideOffset={8}
+                  className="w-[min(24rem,calc(100vw-2rem))] rounded-2xl p-6 shadow-xl"
                 >
-                  <Building2 className="h-4 w-4" />
-                  <span className="hidden sm:inline">
-                    {selectedCity ? selectedCity.name : "Ville"}
-                  </span>
-                </Button>
-              </PopoverTrigger>
-              <PopoverContent
-                align="end"
-                sideOffset={8}
-                className="w-[min(24rem,calc(100vw-2rem))] rounded-2xl p-6 shadow-xl"
-              >
-                <h2 className="text-lg font-semibold mb-4">
-                  Sélectionner une ville
-                </h2>
-                <CitySelector
-                  onCitySelected={async city => {
-                    await Preferences.set({
-                      key: "city_fallback",
-                      value: JSON.stringify(city),
-                    })
-                    setSelectedCity(city)
-                    setCityModalOpen(false)
-                    setRefreshKey(k => k + 1)
-                  }}
-                />
-              </PopoverContent>
-            </Popover>
+                  <h2 className="text-lg font-semibold mb-4">
+                    Sélectionner une ville
+                  </h2>
+                  <CitySelector
+                    onCitySelected={async city => {
+                      await Preferences.set({
+                        key: "city_fallback",
+                        value: JSON.stringify(city),
+                      })
+                      setSelectedCity(city)
+                      setCityModalOpen(false)
+                      setRefreshKey(k => k + 1)
+                    }}
+                  />
+                </PopoverContent>
+              </Popover>
+            </div>
           </div>
 
           {/* Map Section */}

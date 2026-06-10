@@ -385,7 +385,7 @@ export default function BarPage() {
                     {isOpen ? "Ouvert" : "Fermé"}
                   </span>
                   {bar.is_happy_hour && (
-                    <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-amber-100 text-amber-700 flex items-center gap-1">
+                    <span className="text-xs font-semibold px-4 py-2 rounded-full bg-amber-100 text-amber-700 flex items-center gap-1">
                       <Coffee className="h-3 w-3" />
                       Happy Hour
                     </span>

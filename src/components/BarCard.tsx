@@ -1,6 +1,7 @@
 import { BarResDto } from "@/api"
 import { Star, Clock, Beer, Coffee } from "lucide-react"
 import { useNavigate } from "react-router-dom"
+import type { KeyboardEvent } from "react"
 
 type BarCardProps = Readonly<{
   bar: BarResDto
@@ -9,10 +10,21 @@ type BarCardProps = Readonly<{
 
 export function BarCard({ bar, onClick }: BarCardProps) {
   const navigate = useNavigate()
+
+  const handleKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault()
+      onClick?.()
+    }
+  }
+
   return (
-    <button
+    <div
+      role="button"
+      tabIndex={0}
       className="group cursor-pointer space-y-2 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 rounded-xl p-1 -m-1 text-left w-full bg-transparent"
       onClick={onClick}
+      onKeyDown={handleKeyDown}
     >
       {/* Image Container */}
       <div className="relative aspect-[4/3] overflow-hidden rounded-xl bg-muted">
@@ -67,6 +79,6 @@ export function BarCard({ bar, onClick }: BarCardProps) {
           )}
         </div>
       </div>
-    </button>
+    </div>
   )
 }
