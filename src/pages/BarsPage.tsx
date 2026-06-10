@@ -136,7 +136,7 @@ export default function BarsPage() {
   }
 
   return (
-    <div className="flex-1 min-h-0 overflow-y-auto">
+    <div className="flex-1">
       <div className="px-4 md:px-8 pt-8 pb-12 space-y-6">
         <h1 className="text-2xl font-bold tracking-tight">{getTitle()}</h1>
         <div className="grid grid-cols-[repeat(auto-fill,minmax(280px,1fr))] gap-4">

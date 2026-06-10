@@ -6,16 +6,18 @@ import { CategorySection } from "@/components/home/CategorySection"
 import { BarsHorizontalList } from "@/components/home/BarsHorizontalList"
 import { EventsHorizontalList } from "@/components/home/EventsHorizontalList"
 import { QRCodeSection } from "@/components/home/QRCodeSection"
-import {
-  DesktopSidebar,
-  type SidebarFilter,
-} from "@/components/home/DesktopSidebar"
+import { FilterPopup } from "@/components/home/FilterPopup"
 import { MapComponent } from "@/components/Map"
 import { useNavigate } from "react-router-dom"
 import { CitySelector, type CityData } from "@/components/CitySelector"
 import { Preferences } from "@capacitor/preferences"
-import { MapPin, Building2 } from "lucide-react"
+import { MapPin, Building2, SlidersHorizontal } from "lucide-react"
 import { Button } from "@/components/ui/button"
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover"
 import { useGeolocation } from "@/hooks/useGeolocation"
 import { AppLogo } from "@/components/app-logo"
 
@@ -26,7 +28,7 @@ export default function Home() {
   const isMobileView = useIsMobile()
 
   const [selectedCity, setSelectedCity] = useState<CityData | null>(null)
-  const [activeFilter, setActiveFilter] = useState<SidebarFilter | null>(null)
+  const [selectedCategoryIds, setSelectedCategoryIds] = useState<string[]>([])
   const [cityModalOpen, setCityModalOpen] = useState(false)
   const [refreshKey, setRefreshKey] = useState(0)
 
@@ -53,12 +55,7 @@ export default function Home() {
   }
 
   const categoryIds =
-    activeFilter?.type === "category" ? [activeFilter.id] : undefined
-
-  const showFavorites =
-    activeFilter?.type === "filter" && activeFilter.id === "favorites"
-  const showNear = activeFilter?.type === "filter" && activeFilter.id === "near"
-  const hasActiveQuickFilter = showFavorites || showNear
+    selectedCategoryIds.length > 0 ? selectedCategoryIds : undefined
 
   if (isMobileView) {
     return (
@@ -160,36 +157,76 @@ export default function Home() {
   }
 
   return (
-    <div className="flex flex-1 min-h-0">
-      <DesktopSidebar
-        activeFilter={activeFilter}
-        onFilterChange={setActiveFilter}
-      />
-
-      <main className="flex-1 min-w-0 overflow-y-auto isolate">
+    <div className="flex flex-1">
+      <main className="flex-1 min-w-0 isolate">
         <div
           className="max-w-7xl mx-auto px-4 md:px-8 pt-8 pb-12 space-y-8"
           key={refreshKey}
         >
           {/* Search + City row */}
-          <div className="flex items-center gap-3">
+          <div className="flex items-center justify-between gap-3">
             <Search
               placeholder="Bar, ville, ambiance..."
               variant="default"
+              className="flex-1 max-w-[600px] mx-0"
               readOnly
               onClick={() => navigate("/search")}
             />
-            <Button
-              variant="outline"
-              size="sm"
-              className="h-12 px-4 gap-2 shrink-0 rounded-xl"
-              onClick={() => setCityModalOpen(true)}
-            >
-              <Building2 className="h-4 w-4" />
-              <span className="hidden sm:inline">
-                {selectedCity ? selectedCity.name : "Ville"}
-              </span>
-            </Button>
+            <div className="flex items-center gap-3">
+              <FilterPopup
+                selectedCategoryIds={selectedCategoryIds}
+                onApply={setSelectedCategoryIds}
+                trigger={
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="h-12 px-4 gap-2 shrink-0 rounded-xl"
+                  >
+                    <SlidersHorizontal className="h-4 w-4" />
+                    <span className="hidden sm:inline">Filtres</span>
+                    {selectedCategoryIds.length > 0 && (
+                      <span className="ml-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1 text-xs font-semibold text-primary-foreground">
+                        {selectedCategoryIds.length}
+                      </span>
+                    )}
+                  </Button>
+                }
+              />
+              <Popover open={cityModalOpen} onOpenChange={setCityModalOpen}>
+                <PopoverTrigger asChild>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="h-12 px-4 gap-2 shrink-0 rounded-xl"
+                  >
+                    <Building2 className="h-4 w-4" />
+                    <span className="hidden sm:inline">
+                      {selectedCity ? selectedCity.name : "Ville"}
+                    </span>
+                  </Button>
+                </PopoverTrigger>
+                <PopoverContent
+                  align="end"
+                  sideOffset={8}
+                  className="w-[min(24rem,calc(100vw-2rem))] rounded-2xl p-6 shadow-xl"
+                >
+                  <h2 className="text-lg font-semibold mb-4">
+                    Sélectionner une ville
+                  </h2>
+                  <CitySelector
+                    onCitySelected={async city => {
+                      await Preferences.set({
+                        key: "city_fallback",
+                        value: JSON.stringify(city),
+                      })
+                      setSelectedCity(city)
+                      setCityModalOpen(false)
+                      setRefreshKey(k => k + 1)
+                    }}
+                  />
+                </PopoverContent>
+              </Popover>
+            </div>
           </div>
 
           {/* Map Section */}
@@ -234,7 +271,7 @@ export default function Home() {
           )}
 
           {/* Bars à proximité */}
-          {permissionStatus === "granted" && !showFavorites && (
+          {permissionStatus === "granted" && (
             <BarsHorizontalList
               title={
                 selectedCity
@@ -247,8 +284,8 @@ export default function Home() {
             />
           )}
 
-          {/* Favoris (when filter active) */}
-          {isAuthenticated && (showFavorites || !hasActiveQuickFilter) && (
+          {/* Favoris */}
+          {isAuthenticated && (
             <BarsHorizontalList
               title="Vos bars favoris"
               liked={true}
@@ -259,55 +296,25 @@ export default function Home() {
           )}
 
           {/* QR Code Section */}
-          {!hasActiveQuickFilter && <QRCodeSection />}
+          <QRCodeSection />
 
           {/* Événements */}
-          {!hasActiveQuickFilter && (
-            <EventsHorizontalList
-              title="Événements à proximité"
-              isNearToMe={true}
-              isSoon={false}
-              variant="grid"
-              onViewAll={() => navigate("/events?scope=near")}
-            />
-          )}
+          <EventsHorizontalList
+            title="Événements à proximité"
+            isNearToMe={true}
+            isSoon={false}
+            variant="grid"
+            onViewAll={() => navigate("/events?scope=near")}
+          />
 
           {/* Recommandés */}
-          {!hasActiveQuickFilter && (
-            <BarsHorizontalList
-              title="Recommandés pour vous"
-              variant="grid"
-              categoryIds={categoryIds}
-            />
-          )}
+          <BarsHorizontalList
+            title="Recommandés pour vous"
+            variant="grid"
+            categoryIds={categoryIds}
+          />
         </div>
       </main>
-
-      {/* City Selector Modal */}
-      {cityModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-start justify-center pt-[15vh]">
-          <div
-            className="absolute inset-0 bg-black/50"
-            onClick={() => setCityModalOpen(false)}
-          />
-          <div className="relative bg-background rounded-xl shadow-xl border w-full max-w-md mx-4 p-6">
-            <h2 className="text-lg font-semibold mb-4">
-              Sélectionner une ville
-            </h2>
-            <CitySelector
-              onCitySelected={async city => {
-                await Preferences.set({
-                  key: "city_fallback",
-                  value: JSON.stringify(city),
-                })
-                setSelectedCity(city)
-                setCityModalOpen(false)
-                setRefreshKey(k => k + 1)
-              }}
-            />
-          </div>
-        </div>
-      )}
     </div>
   )
 }

@@ -1,6 +1,7 @@
 import { BarResDto } from "@/api/models/BarResDto"
 import { Star, MapPin, Beer } from "lucide-react"
 import { useNavigate } from "react-router-dom"
+import type { KeyboardEvent } from "react"
 
 type CompactBarCardProps = Readonly<{
   bar: BarResDto
@@ -18,11 +19,20 @@ export function CompactBarCard({ bar, onClick }: CompactBarCardProps) {
     }
   }
 
+  const handleKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault()
+      handleClick()
+    }
+  }
+
   return (
-    <button
-      type="button"
+    <div
+      role="button"
+      tabIndex={0}
       className="w-full text-left flex items-center gap-3 p-3 bg-card hover:bg-accent/50 rounded-xl cursor-pointer transition-colors border border-border/40 shadow-sm"
       onClick={handleClick}
+      onKeyDown={handleKeyDown}
     >
       {/* Image */}
       <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-lg bg-muted flex items-center justify-center">
@@ -81,6 +91,6 @@ export function CompactBarCard({ bar, onClick }: CompactBarCardProps) {
           )}
         </div>
       </div>
-    </button>
+    </div>
   )
 }

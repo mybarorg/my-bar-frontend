@@ -178,9 +178,7 @@ export default function ProfilePage() {
       .toUpperCase()
   }
 
-  const rootClass = isMobile
-    ? "container mx-auto px-4 py-6"
-    : "flex-1 min-h-0 overflow-y-auto"
+  const rootClass = isMobile ? "container mx-auto px-4 py-6" : "flex-1"
 
   const innerClass = isMobile
     ? "space-y-6"

@@ -385,7 +385,7 @@ export default function BarPage() {
                     {isOpen ? "Ouvert" : "Fermé"}
                   </span>
                   {bar.is_happy_hour && (
-                    <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-amber-100 text-amber-700 flex items-center gap-1">
+                    <span className="text-xs font-semibold px-4 py-2 rounded-full bg-amber-100 text-amber-700 flex items-center gap-1">
                       <Coffee className="h-3 w-3" />
                       Happy Hour
                     </span>
@@ -676,7 +676,7 @@ export default function BarPage() {
 
   // DESKTOP LAYOUT
   return (
-    <div className="flex-1 min-h-0 overflow-y-auto">
+    <div className="flex-1">
       <div className="max-w-7xl mx-auto px-4 md:px-8 pt-6 pb-12 space-y-8">
         {/* Hero Image */}
         <div className="relative h-[350px] w-full rounded-xl overflow-hidden">

@@ -1,5 +1,6 @@
 import { Outlet, useLocation, useNavigate } from "react-router"
 import { AppHeader } from "./app-header"
+import { AppFooter } from "./app-footer"
 import { BottomNavigation } from "./bottom-navigation"
 import { Capacitor } from "@capacitor/core"
 import { useIsMobile } from "@/hooks/use-mobile"
@@ -99,7 +100,7 @@ export function AppLayout() {
             ? "w-full mx-auto md:px-8 flex flex-1 min-h-0 flex-col"
             : displayBottomNavigation
               ? "w-full mx-auto md:px-8 flex flex-grow flex-col pb-24"
-              : "w-full mx-auto flex flex-1 min-h-0 flex-col"
+              : "w-full flex flex-1 min-h-0 flex-col overflow-y-auto"
         }
         style={{ touchAction: "pan-y", WebkitOverflowScrolling: "touch" }}
       >
@@ -109,11 +110,12 @@ export function AppLayout() {
               ? "flex w-full flex-col"
               : displayBottomNavigation
                 ? "flex flex-grow flex-col"
-                : "flex flex-1 min-h-0 flex-col"
+                : "flex flex-1 flex-col"
           }
         >
           <Outlet />
         </div>
+        {!displayBottomNavigation && <AppFooter />}
       </div>
       {displayBottomNavigation && <BottomNavigation />}
     </div>

@@ -31,7 +31,7 @@ export function Search({
       type="button"
       className={cn(
         variant === "floating" && "floating-search",
-        variant === "default" && "w-full bg-muted border rounded-xl",
+        variant === "default" && "w-full bg-white border rounded-xl",
         "relative text-left block w-full max-w-md mx-auto",
         className
       )}

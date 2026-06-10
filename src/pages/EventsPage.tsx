@@ -1,6 +1,6 @@
-import { useEffect, useMemo, useState } from "react"
-import { Calendar, MapPin, Search, Loader2, ArrowLeft } from "lucide-react"
-import { Input } from "@/components/ui/input"
+import { useEffect, useMemo, useRef, useState } from "react"
+import { Calendar, MapPin, Loader2, ArrowLeft } from "lucide-react"
+import { Search } from "@/components/Search"
 import { useNavigate, useSearchParams } from "react-router-dom"
 import { EventsHorizontalList } from "@/components/home/EventsHorizontalList"
 import { MyEventsHorizontalList } from "@/components/home/MyEventsHorizontalList"
@@ -22,7 +22,9 @@ export default function EventsPage() {
   const [isLoading, setIsLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [page, setPage] = useState(1)
-  const [totalPages, setTotalPages] = useState(1)
+  const [hasMore, setHasMore] = useState(true)
+  const [loadingMore, setLoadingMore] = useState(false)
+  const loadMoreRef = useRef<HTMLDivElement | null>(null)
   const [searchParams] = useSearchParams()
   const { getCurrentPosition } = useGeolocation()
   const navigate = useNavigate()
@@ -52,60 +54,82 @@ export default function EventsPage() {
     return () => clearTimeout(timer)
   }, [searchQuery])
 
-  useEffect(() => {
-    setPage(1)
-  }, [scope, debouncedSearchQuery])
+  const fetchEvents = async (pageNum: number, isLoadMore: boolean) => {
+    if (isLoadMore) setLoadingMore(true)
+    else setIsLoading(true)
+    setError(null)
 
-  useEffect(() => {
-    const fetchListEvents = async () => {
-      if (!isListMode) return
+    try {
+      let userPositionLat: number | undefined
+      let userPositionLong: number | undefined
 
-      setIsLoading(true)
-      setError(null)
+      const isNearToMe = scope === "near"
+      const isSoon = scope === "soon"
 
-      try {
-        let userPositionLat: number | undefined
-        let userPositionLong: number | undefined
-
-        const isNearToMe = scope === "near"
-        const isSoon = scope === "soon"
-
-        if (isNearToMe) {
-          const position = await getCurrentPosition()
-          if (!position) {
-            setEvents([])
-            setTotalPages(1)
-            setError(
-              "La géolocalisation est nécessaire pour afficher les événements proches."
-            )
-            return
-          }
-          userPositionLat = position.latitude
-          userPositionLong = position.longitude
+      if (isNearToMe) {
+        const position = await getCurrentPosition()
+        if (!position) {
+          setEvents([])
+          setHasMore(false)
+          setError(
+            "La géolocalisation est nécessaire pour afficher les événements proches."
+          )
+          return
         }
-
-        const response = await apiService.events.eventControllerFindManyV1({
-          isNearToMe,
-          isSoon,
-          page,
-          limit: 10,
-          userPositionLat,
-          userPositionLong,
-          search: debouncedSearchQuery.trim() || undefined,
-        })
-
-        setEvents(getOffsetPageItems<EventResDto>(response))
-        setTotalPages(response.pagination?.totalPages ?? 1)
-      } catch (fetchError) {
-        console.error("Erreur lors du chargement des événements:", fetchError)
-        setError("Impossible de charger les événements pour le moment.")
-      } finally {
-        setIsLoading(false)
+        userPositionLat = position.latitude
+        userPositionLong = position.longitude
       }
-    }
 
-    fetchListEvents()
-  }, [isListMode, scope, page, debouncedSearchQuery, getCurrentPosition])
+      const response = await apiService.events.eventControllerFindManyV1({
+        isNearToMe,
+        isSoon,
+        page: pageNum,
+        limit: 10,
+        userPositionLat,
+        userPositionLong,
+        search: debouncedSearchQuery.trim() || undefined,
+      })
+
+      const newEvents = getOffsetPageItems<EventResDto>(response)
+      setEvents(prev => (isLoadMore ? [...prev, ...newEvents] : newEvents))
+
+      const pages = response.pagination?.totalPages ?? 1
+      setHasMore(pageNum < pages)
+    } catch (fetchError) {
+      console.error("Erreur lors du chargement des événements:", fetchError)
+      setError("Impossible de charger les événements pour le moment.")
+    } finally {
+      if (isLoadMore) setLoadingMore(false)
+      else setIsLoading(false)
+    }
+  }
+
+  // Reset and load the first page whenever the query (scope/search) changes.
+  useEffect(() => {
+    if (!isListMode) return
+    setPage(1)
+    fetchEvents(1, false)
+  }, [isListMode, scope, debouncedSearchQuery, getCurrentPosition])
+
+  // Infinite scroll: load the next page when the sentinel scrolls into view.
+  useEffect(() => {
+    const node = loadMoreRef.current
+    if (!node || !hasMore || isLoading) return
+
+    const observer = new IntersectionObserver(
+      entries => {
+        if (entries[0].isIntersecting && !loadingMore) {
+          const nextPage = page + 1
+          setPage(nextPage)
+          fetchEvents(nextPage, true)
+        }
+      },
+      { rootMargin: "200px" }
+    )
+
+    observer.observe(node)
+    return () => observer.disconnect()
+  }, [hasMore, isLoading, loadingMore, page, scope, debouncedSearchQuery])
 
   const showListResults = isListMode
 
@@ -130,15 +154,12 @@ export default function EventsPage() {
             </div>
           </div>
 
-          <div className="relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-            <Input
-              placeholder="Rechercher un événement..."
-              className="pl-9 bg-secondary/50 border-none"
-              value={searchQuery}
-              onChange={e => setSearchQuery(e.target.value)}
-            />
-          </div>
+          <Search
+            placeholder="Rechercher un événement..."
+            className="shadow-sm"
+            value={searchQuery}
+            onChange={setSearchQuery}
+          />
         </div>
 
         <div className="py-5 space-y-8">
@@ -200,29 +221,14 @@ export default function EventsPage() {
                     ))}
                   </div>
 
-                  <div className="flex items-center justify-between pt-2">
-                    <Button
-                      variant="outline"
-                      disabled={page <= 1}
-                      onClick={() =>
-                        setPage(previous => Math.max(1, previous - 1))
-                      }
-                    >
-                      Précédent
-                    </Button>
-                    <p className="text-sm text-muted-foreground">
-                      Page {page} / {totalPages}
-                    </p>
-                    <Button
-                      variant="outline"
-                      disabled={page >= totalPages}
-                      onClick={() =>
-                        setPage(previous => Math.min(totalPages, previous + 1))
-                      }
-                    >
-                      Suivant
-                    </Button>
-                  </div>
+                  <div ref={loadMoreRef} className="h-px" />
+
+                  {loadingMore && (
+                    <div className="flex items-center justify-center py-4 text-muted-foreground">
+                      <Loader2 className="h-5 w-5 animate-spin mr-2" />
+                      Chargement...
+                    </div>
+                  )}
                 </>
               )}
             </div>
@@ -263,18 +269,17 @@ export default function EventsPage() {
 
   // DESKTOP LAYOUT
   return (
-    <div className="flex-1 min-h-0 overflow-y-auto">
+    <div className="flex-1">
       <div className="max-w-7xl mx-auto px-4 md:px-8 pt-8 pb-12 space-y-8">
         {/* Header */}
         <div className="flex items-center gap-4">
           <h1 className="text-2xl font-bold shrink-0">Événements</h1>
-          <div className="relative flex-1 max-w-md">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-            <Input
+          <div className="ml-auto w-full max-w-md">
+            <Search
+              variant="default"
               placeholder="Rechercher un événement..."
-              className="pl-9 bg-secondary/50 border-none"
               value={searchQuery}
-              onChange={e => setSearchQuery(e.target.value)}
+              onChange={setSearchQuery}
             />
           </div>
         </div>
@@ -311,29 +316,14 @@ export default function EventsPage() {
                   ))}
                 </div>
 
-                <div className="flex items-center justify-between pt-2">
-                  <Button
-                    variant="outline"
-                    disabled={page <= 1}
-                    onClick={() =>
-                      setPage(previous => Math.max(1, previous - 1))
-                    }
-                  >
-                    Précédent
-                  </Button>
-                  <p className="text-sm text-muted-foreground">
-                    Page {page} / {totalPages}
-                  </p>
-                  <Button
-                    variant="outline"
-                    disabled={page >= totalPages}
-                    onClick={() =>
-                      setPage(previous => Math.min(totalPages, previous + 1))
-                    }
-                  >
-                    Suivant
-                  </Button>
-                </div>
+                <div ref={loadMoreRef} className="h-px" />
+
+                {loadingMore && (
+                  <div className="flex items-center justify-center py-4 text-muted-foreground">
+                    <Loader2 className="h-5 w-5 animate-spin mr-2" />
+                    Chargement...
+                  </div>
+                )}
               </>
             )}
           </div>
