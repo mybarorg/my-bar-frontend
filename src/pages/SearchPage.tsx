@@ -546,7 +546,7 @@ export default function SearchPage() {
 
   // DESKTOP LAYOUT
   return (
-    <div className="flex-1 min-h-0 overflow-y-auto">
+    <div className="flex-1">
       <div className="max-w-7xl mx-auto px-4 md:px-8 pt-8 pb-12 space-y-6">
         {/* Search bar + filter button */}
         <div className="flex items-center gap-3">

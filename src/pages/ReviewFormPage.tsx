@@ -167,7 +167,7 @@ export default function ReviewFormPage() {
   }
 
   return (
-    <div className="flex-1 min-h-0 overflow-y-auto">
+    <div className="flex-1">
       <div className="max-w-lg mx-auto px-4 md:px-8 pt-10 pb-12 space-y-8">
         <div>
           <h1 className="text-2xl font-bold">Laisser un avis</h1>

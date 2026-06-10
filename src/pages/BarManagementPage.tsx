@@ -86,9 +86,7 @@ export default function BarManagementPage() {
   const member = user?.barMembers?.find(m => m.barId === bar.id)
   const roleName = member?.role?.name
 
-  const rootClass = isMobile
-    ? "min-h-screen bg-background pb-24"
-    : "flex-1 min-h-0 overflow-y-auto"
+  const rootClass = isMobile ? "min-h-screen bg-background pb-24" : "flex-1"
 
   return (
     <div className={rootClass}>

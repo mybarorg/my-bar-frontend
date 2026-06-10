@@ -676,7 +676,7 @@ export default function BarPage() {
 
   // DESKTOP LAYOUT
   return (
-    <div className="flex-1 min-h-0 overflow-y-auto">
+    <div className="flex-1">
       <div className="max-w-7xl mx-auto px-4 md:px-8 pt-6 pb-12 space-y-8">
         {/* Hero Image */}
         <div className="relative h-[350px] w-full rounded-xl overflow-hidden">
