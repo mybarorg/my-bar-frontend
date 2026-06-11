@@ -1,5 +1,8 @@
 name: Deploy frontend to dev
 
+# Chemin qui CRÉE le release candidate : build-once (build.yml) puis déploiement dev (deploy.yml).
+# Le digest produit ici est celui que deploy-prod.yml promouvra en prod, sans rebuild.
+
 on:
   workflow_dispatch:
   push:
@@ -11,13 +14,17 @@ concurrency:
 
 permissions:
   contents: read
-  id-token: write # propagé au workflow réutilisé pour l'auth GCP via OIDC
+  id-token: write # propagé aux workflows réutilisés pour l'auth GCP via OIDC
 
 jobs:
+  build:
+    uses: ./.github/workflows/build.yml
+    with:
+      environment: dev
+
   deploy:
+    needs: build
     uses: ./.github/workflows/deploy.yml
     with:
       environment: dev
-    secrets:
-      GCP_SA_KEY: ${{ secrets.GCP_SA_KEY }}
-      GCP_PROJECT: ${{ secrets.GCP_PROJECT }}
+      image_digest: ${{ needs.build.outputs.image_digest }}

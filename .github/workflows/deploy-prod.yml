@@ -1,23 +1,82 @@
-name: Deploy frontend to prod
+name: Promote image to prod
+
+# Promotion build-once : NE rebuild PAS. Déploie en prod le DIGEST déjà construit, scellé
+# (scan/sign/SBOM) et validé en dev → l'octet servi en prod est identique à celui de dev.
+#   - push main          → promeut le digest actuellement servi par le service dev (option 1).
+#   - workflow_dispatch  → promeut un digest explicite si fourni (option 2), sinon idem option 1.
 
 on:
   workflow_dispatch:
+    inputs:
+      image_digest:
+        description: "Digest précis à promouvoir (repo@sha256:...). Vide = digest actuellement servi par dev."
+        required: false
+        type: string
   push:
     branches: [main]
 
 concurrency:
   group: deploy-prod
-  cancel-in-progress: false
+  cancel-in-progress: false # on n'annule jamais une promotion prod en cours
 
 permissions:
   contents: read
-  id-token: write # propagé au workflow réutilisé pour l'auth GCP via OIDC
+  id-token: write # propagé aux workflows réutilisés pour l'auth GCP via OIDC
 
 jobs:
-  deploy:
+  resolve-digest:
+    name: Resolve digest to promote
+    runs-on: ubuntu-latest
+    environment: dev # lit le service Cloud Run dev → credentials de l'environnement dev
+    timeout-minutes: 10
+
+    permissions:
+      contents: read
+      id-token: write
+
+    outputs:
+      image_digest: ${{ steps.resolve.outputs.image_digest }}
+
+    env:
+      REGION: europe-west1
+      DEV_SERVICE: my-bar-frontend-dev
+      INPUT_DIGEST: ${{ inputs.image_digest }}
+
+    steps:
+      - name: Auth to GCP
+        # Workload Identity Federation (sans clé) : jeton OIDC GitHub échangé contre un jeton GCP court.
+        uses: google-github-actions/auth@c200f3691d83b41bf9bbd8638997a462592937ed # ratchet:google-github-actions/auth@v2
+        with:
+          project_id: ${{ vars.GCP_PROJECT }}
+          workload_identity_provider: ${{ vars.WIF_PROVIDER }}
+          service_account: ${{ vars.WIF_SERVICE_ACCOUNT }}
+
+      - name: Setup gcloud SDK
+        uses: google-github-actions/setup-gcloud@e427ad8a34f8676edf47cf7d7925499adf3eb74f # ratchet:google-github-actions/setup-gcloud@v2
+
+      - name: Resolve digest
+        id: resolve
+        # Option 2 (dispatch avec digest) prioritaire ; sinon option 1 (digest live de dev).
+        # Garde-fou : on refuse de promouvoir autre chose qu'une référence immuable @sha256.
+        run: |
+          if [ -n "$INPUT_DIGEST" ]; then
+            DIGEST="$INPUT_DIGEST"
+            echo "Promotion d'un digest explicite : $DIGEST"
+          else
+            DIGEST=$(gcloud run services describe "$DEV_SERVICE" --region="$REGION" \
+              --format='value(spec.template.spec.containers[0].image)')
+            echo "Promotion du digest actuellement servi par dev : $DIGEST"
+          fi
+          case "$DIGEST" in
+            *@sha256:*) ;;
+            *) echo "::error::Digest non immuable (attendu repo@sha256:...) : '$DIGEST'"; exit 1 ;;
+          esac
+          echo "image_digest=$DIGEST" >> "$GITHUB_OUTPUT"
+
+  promote:
+    name: Promote to prod
+    needs: resolve-digest
     uses: ./.github/workflows/deploy.yml
     with:
       environment: prod
-    secrets:
-      GCP_SA_KEY: ${{ secrets.GCP_SA_KEY }}
-      GCP_PROJECT: ${{ secrets.GCP_PROJECT }}
+      image_digest: ${{ needs.resolve-digest.outputs.image_digest }}
