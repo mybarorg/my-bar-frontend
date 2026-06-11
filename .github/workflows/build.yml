@@ -47,6 +47,7 @@ jobs:
     env:
       REGION: ${{ inputs.region }}
       IMAGE_REPO: ${{ inputs.image_repository }}
+      GCP_PROJECT: ${{ vars.GCP_PROJECT }}
 
     steps:
       - name: Checkout
@@ -64,12 +65,12 @@ jobs:
         uses: google-github-actions/setup-gcloud@e427ad8a34f8676edf47cf7d7925499adf3eb74f # ratchet:google-github-actions/setup-gcloud@v2
 
       - name: Configure Docker for Artifact Registry
-        run: gcloud auth configure-docker ${{ env.REGION }}-docker.pkg.dev --quiet
+        run: gcloud auth configure-docker "${REGION}-docker.pkg.dev" --quiet
 
       - name: Resolve image repository
         id: meta
         # Dépôt NEUTRE partagé : .../<repo>/<repo> (pas de suffixe d'env) → même image promue dev→prod.
-        run: echo "image=${REGION}-docker.pkg.dev/${{ vars.GCP_PROJECT }}/${IMAGE_REPO}/${IMAGE_REPO}" >> "$GITHUB_OUTPUT"
+        run: echo "image=${REGION}-docker.pkg.dev/${GCP_PROJECT}/${IMAGE_REPO}/${IMAGE_REPO}" >> "$GITHUB_OUTPUT"
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # ratchet:docker/setup-buildx-action@v3
@@ -119,7 +120,7 @@ jobs:
         uses: google-github-actions/setup-gcloud@e427ad8a34f8676edf47cf7d7925499adf3eb74f # ratchet:google-github-actions/setup-gcloud@v2
 
       - name: Configure Docker for Artifact Registry
-        run: gcloud auth configure-docker ${{ env.REGION }}-docker.pkg.dev --quiet
+        run: gcloud auth configure-docker "${REGION}-docker.pkg.dev" --quiet
 
       - name: Vulnerability scan (blocking)
         # Bloque la publication si CVE corrigeable CRITICAL/HIGH dans l'image.

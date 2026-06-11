@@ -44,9 +44,13 @@ jobs:
       id-token: write # requis pour l'auth GCP via OIDC / Workload Identity Federation
 
     env:
+      ENVIRONMENT: ${{ inputs.environment }}
       SERVICE: my-bar-frontend-${{ inputs.environment }}
       REGION: ${{ inputs.region }}
       IMAGE_DIGEST: ${{ inputs.image_digest }}
+      HEALTH_PATH: ${{ inputs.health_path }}
+      CANARY_PERCENT: ${{ inputs.canary_percent }}
+      CANARY_BAKE_SECONDS: ${{ inputs.canary_bake_seconds }}
 
     steps:
       - name: Checkout
@@ -67,7 +71,7 @@ jobs:
         # Valeurs runtime publiques versionnées par environnement (deploy/runtime.<env>.env).
         # Transformées en config.js au démarrage du conteneur (cf. docker/40-render-runtime-config.sh).
         run: |
-          ENV_FILE="deploy/runtime.${{ inputs.environment }}.env"
+          ENV_FILE="deploy/runtime.${ENVIRONMENT}.env"
           ENV_VARS=$(grep -vE '^\s*(#|$)' "$ENV_FILE" | paste -sd, -)
           echo "RUNTIME_ENV_VARS=$ENV_VARS" >> "$GITHUB_ENV"
 
@@ -95,7 +99,7 @@ jobs:
             | jq -r --arg t "$TAG" '.status.traffic[] | select(.tag==$t) | .url')
           echo "Candidate URL: $URL"
           for i in $(seq 1 5); do
-            STATUS=$(curl -s -o /dev/null -w "%{http_code}" "${URL}${{ inputs.health_path }}")
+            STATUS=$(curl -s -o /dev/null -w "%{http_code}" "${URL}${HEALTH_PATH}")
             echo "Attempt $i — HTTP $STATUS"
             if [ "$STATUS" = "200" ]; then
               echo "Smoke test passed"
@@ -109,10 +113,10 @@ jobs:
       - name: Canary — shift partial traffic
         run: |
           gcloud run services update-traffic "$SERVICE" --region="$REGION" \
-            --to-tags "$TAG=${{ inputs.canary_percent }}" --quiet
+            --to-tags "$TAG=${CANARY_PERCENT}" --quiet
 
       - name: Bake — observe canary
-        run: sleep ${{ inputs.canary_bake_seconds }}
+        run: sleep "${CANARY_BAKE_SECONDS}"
 
       - name: Promote — 100% traffic to new revision
         run: |

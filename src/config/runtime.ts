@@ -4,7 +4,7 @@
  * L'image Docker est construite UNE seule fois, sans valeur propre à un
  * environnement. Au démarrage du conteneur, un script de `/docker-entrypoint.d`
  * génère `/config.js` (via `envsubst` sur `docker/config.template.js`) qui
- * définit `window.__APP_CONFIG__` AVANT le chargement du bundle (cf. index.html).
+ * définit `globalThis.__APP_CONFIG__` AVANT le chargement du bundle (cf. index.html).
  *
  * En local (`npm run dev`), en test et dans l'APK Capacitor, ce global est vide :
  * on retombe alors sur les variables Vite (`.env.*`, figées au build) puis sur
@@ -23,12 +23,13 @@ export interface AppRuntimeConfig {
 }
 
 declare global {
-  interface Window {
-    __APP_CONFIG__?: Partial<Record<keyof AppRuntimeConfig, string>>
-  }
+   
+  var __APP_CONFIG__:
+    | Partial<Record<keyof AppRuntimeConfig, string>>
+    | undefined
 }
 
-const injected = (typeof window !== "undefined" && window.__APP_CONFIG__) || {}
+const injected = globalThis.__APP_CONFIG__ || {}
 
 /**
  * Première valeur non vide : config runtime injectée > variable Vite > défaut.

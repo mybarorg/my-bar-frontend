@@ -20,8 +20,7 @@ concurrency:
   cancel-in-progress: false # on n'annule jamais une promotion prod en cours
 
 permissions:
-  contents: read
-  id-token: write # propagé aux workflows réutilisés pour l'auth GCP via OIDC
+  contents: read # id-token: write accordé par job (moindre privilège), pas au niveau workflow
 
 jobs:
   resolve-digest:
@@ -76,6 +75,9 @@ jobs:
   promote:
     name: Promote to prod
     needs: resolve-digest
+    permissions:
+      contents: read
+      id-token: write # propagé au workflow réutilisé deploy.yml pour l'auth GCP via OIDC
     uses: ./.github/workflows/deploy.yml
     with:
       environment: prod

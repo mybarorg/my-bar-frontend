@@ -6,4 +6,4 @@
 //
 // En local (`npm run dev`) il reste vide : l'app retombe sur .env.development
 // (cf. src/config/runtime.ts).
-window.__APP_CONFIG__ = {}
+globalThis.__APP_CONFIG__ = {}
