@@ -17,6 +17,11 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
 
+    env:
+      # Renseignés via secrets/vars du repo ; le scan Sonar est sauté s'ils sont vides.
+      SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+      SONAR_HOST_URL: ${{ vars.SONAR_HOST_URL }}
+
     steps:
       - name: Checkout code
         uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # ratchet:actions/checkout@v4
@@ -24,7 +29,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # ratchet:actions/setup-node@v4
         with:
-          node-version: 22
+          node-version-file: .nvmrc # source unique de version Node (alignée Docker)
           cache: "npm"
 
       - name: Install dependencies
@@ -36,8 +41,22 @@ jobs:
       - name: Run ESLint
         run: npm run lint
 
-      - name: Run Tests
-        run: npm run test -- --run
+      - name: Verify generated API client is up to date
+        # Garde anti-dérive : src/api doit être régénérable à l'identique depuis .openapi.json.
+        run: |
+          npm run openapi:local
+          if ! git diff --exit-code src/api; then
+            echo "::error::src/api diffère de .openapi.json. Lance 'npm run openapi:local' puis committe."
+            exit 1
+          fi
+
+      - name: Run tests with coverage
+        # Les seuils de couverture (vitest.config.ts) bloquent les régressions.
+        run: npm run test:coverage -- --run
+
+      - name: SonarQube scan
+        if: ${{ env.SONAR_TOKEN != '' }}
+        uses: SonarSource/sonarqube-scan-action@13990a695682794b53148ff9f6a8b6e22e43955e # ratchet:SonarSource/sonarqube-scan-action@v3
 
       - name: Build
         run: npm run build

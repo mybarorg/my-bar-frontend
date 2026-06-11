@@ -94,9 +94,63 @@ jobs:
         # build-push-action expose le digest publié → on déploie par référence immuable.
         run: echo "image_digest=${{ steps.meta.outputs.image }}@${{ steps.build.outputs.digest }}" >> "$GITHUB_OUTPUT"
 
+  provenance:
+    name: Scan, sign & SBOM
+    needs: build
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.environment }}
+    timeout-minutes: 15
+
+    permissions:
+      contents: read
+      id-token: write # signature/attestation cosign keyless (OIDC sigstore)
+
+    env:
+      REGION: ${{ inputs.region }}
+      IMAGE_DIGEST: ${{ needs.build.outputs.image_digest }}
+
+    steps:
+      - name: Auth to GCP
+        uses: google-github-actions/auth@c200f3691d83b41bf9bbd8638997a462592937ed # ratchet:google-github-actions/auth@v2
+        with:
+          credentials_json: ${{ secrets.GCP_SA_KEY }}
+
+      - name: Setup gcloud SDK
+        uses: google-github-actions/setup-gcloud@e427ad8a34f8676edf47cf7d7925499adf3eb74f # ratchet:google-github-actions/setup-gcloud@v2
+
+      - name: Configure Docker for Artifact Registry
+        run: gcloud auth configure-docker ${{ env.REGION }}-docker.pkg.dev --quiet
+
+      - name: Vulnerability scan (blocking)
+        # Bloque le déploiement si CVE corrigeable CRITICAL/HIGH dans l'image.
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # ratchet:aquasecurity/trivy-action@v0.36.0
+        with:
+          image-ref: ${{ env.IMAGE_DIGEST }}
+          severity: CRITICAL,HIGH
+          ignore-unfixed: true
+          exit-code: "1"
+
+      - name: Install cosign
+        uses: sigstore/cosign-installer@398d4b0eeef1380460a10c8013a76f728fb906ac # ratchet:sigstore/cosign-installer@v3
+        with:
+          cosign-release: v4.1.2 # version du binaire cosign
+
+      - name: Sign image (keyless)
+        run: cosign sign --yes "$IMAGE_DIGEST"
+
+      - name: Generate SBOM
+        uses: anchore/sbom-action@e22c389904149dbc22b58101806040fa8d37a610 # ratchet:anchore/sbom-action@v0
+        with:
+          image: ${{ env.IMAGE_DIGEST }}
+          format: spdx-json
+          output-file: sbom.spdx.json
+
+      - name: Attest SBOM (keyless)
+        run: cosign attest --yes --predicate sbom.spdx.json --type spdxjson "$IMAGE_DIGEST"
+
   deploy:
     name: Deploy (progressive)
-    needs: build
+    needs: [build, provenance]
     runs-on: ubuntu-latest
     environment: ${{ inputs.environment }}
     timeout-minutes: 20

@@ -10,9 +10,10 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     environment: production
     container:
-      image: europe-west1-docker.pkg.dev/mybar-472412/my-bar-mobile/build-mobile:node-22
+      image: europe-west1-docker.pkg.dev/mybar-472412/my-bar-mobile/build-mobile:node-22 # ratchet:exclude
       credentials:
         username: _json_key
         password: ${{ secrets.GCP_SA_KEY }}
@@ -30,7 +31,6 @@ jobs:
         run: npm ci
 
       - name: Build and Sync Capacitor
-        # Les VITE_* proviennent du fichier .env.production versionné.
         run: |
           npm run build -- --mode production
           npx cap sync android
