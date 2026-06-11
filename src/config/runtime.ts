@@ -23,7 +23,6 @@ export interface AppRuntimeConfig {
 }
 
 declare global {
-   
   var __APP_CONFIG__:
     | Partial<Record<keyof AppRuntimeConfig, string>>
     | undefined
