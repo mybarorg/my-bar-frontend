@@ -11,13 +11,14 @@ import { MapComponent } from "@/components/Map"
 import { useNavigate } from "react-router-dom"
 import { CitySelector, type CityData } from "@/components/CitySelector"
 import { Preferences } from "@capacitor/preferences"
-import { MapPin, Building2, SlidersHorizontal } from "lucide-react"
+import { MapPin, Building2, SlidersHorizontal, PlusSquare } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover"
+import { Card, CardContent } from "@/components/ui/card"
 import { useGeolocation } from "@/hooks/useGeolocation"
 import { AppLogo } from "@/components/app-logo"
 
@@ -152,6 +153,23 @@ export default function Home() {
           />
         )}
         <BarsHorizontalList title="Recommandés pour vous" />
+
+        <Card
+          className="cursor-pointer hover:bg-muted/50 transition-colors border-dashed"
+          onClick={() => navigate("/suggest-bar")}
+        >
+          <CardContent className="p-4 flex items-center gap-3">
+            <div className="p-2 bg-primary/10 rounded-lg">
+              <PlusSquare className="h-5 w-5 text-primary" />
+            </div>
+            <div>
+              <p className="font-medium">Suggérer un bar</p>
+              <p className="text-sm text-muted-foreground">
+                Proposer un établissement
+              </p>
+            </div>
+          </CardContent>
+        </Card>
       </div>
     )
   }

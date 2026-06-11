@@ -7718,6 +7718,73 @@
         "summary": "Remove a like by id",
         "tags": ["bar-likes"]
       }
+    },
+    "/api/v1/bar-requests": {
+      "post": {
+        "operationId": "BarRequestController_create_v1",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/CreateBarRequestDto" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "paginationType": "offset",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/BarRequestEntity" }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorDto" }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorDto" }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorDto" }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorDto" }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorDto" }
+              }
+            }
+          }
+        },
+        "summary": "Request to add a new bar",
+        "tags": ["bar-requests"]
+      }
     }
   },
   "info": {
@@ -8650,6 +8717,15 @@
         },
         "required": ["liked"]
       },
+      "CreateBarRequestDto": {
+        "type": "object",
+        "properties": {
+          "name": { "type": "string", "example": "Bao Bar" },
+          "city": { "type": "string", "example": "Amiens" }
+        },
+        "required": ["name", "city"]
+      },
+      "BarRequestEntity": { "type": "object", "properties": {} },
       "AdminLoginReqDto": {
         "type": "object",
         "properties": {
