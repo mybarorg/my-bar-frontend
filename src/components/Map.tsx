@@ -12,6 +12,7 @@ import {
   MapCameraChangedEvent,
 } from "@vis.gl/react-google-maps"
 import { apiService } from "@/services/api"
+import { runtimeConfig } from "@/config/runtime"
 import { BarResDto } from "@/api/models/BarResDto"
 
 type MapProps = Readonly<{
@@ -107,7 +108,7 @@ export function MapComponent({
     return true
   })
 
-  const apiKey = import.meta.env.VITE_GOOGLE_MAPS_API_KEY || "YOUR_API_KEY"
+  const apiKey = runtimeConfig.googleMapsApiKey || "YOUR_API_KEY"
   const mapId = "e939f1d1a7309d516cdf334c"
 
   const fetchBarsInBounds = async (bounds: google.maps.LatLngBoundsLiteral) => {

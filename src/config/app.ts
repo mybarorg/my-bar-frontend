@@ -1,3 +1,5 @@
+import { runtimeConfig } from "@/config/runtime"
+
 type AppConfigType = {
   name: string
   author: {
@@ -12,4 +14,5 @@ export const appConfig: AppConfigType = {
   },
 }
 
-export const apiUrl = import.meta.env.VITE_API_URL || "http://localhost:3000"
+// Résolu au runtime (window.__APP_CONFIG__) avec repli sur .env.* puis défaut.
+export const apiUrl = runtimeConfig.apiUrl
