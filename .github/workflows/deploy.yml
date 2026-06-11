@@ -1,5 +1,10 @@
 name: Build and deploy frontend (reusable)
 
+# Modèle build-once / deploy-many :
+#   - job `build`   : construit l'image UNE fois et la publie ; expose son DIGEST immuable.
+#   - job `deploy`  : déploie ce digest avec progressive delivery (no-traffic → smoke → canary → 100%).
+# Le digest (@sha256:...) garantit qu'on déploie exactement l'artefact construit et testé.
+
 on:
   workflow_call:
     inputs:
@@ -12,15 +17,39 @@ on:
         required: false
         type: string
         default: europe-west1
+      canary_percent:
+        description: "Part de trafic envoyée à la nouvelle révision avant promotion à 100%."
+        required: false
+        type: number
+        default: 10
+      canary_bake_seconds:
+        description: "Temps d'observation du canary avant promotion à 100%."
+        required: false
+        type: number
+        default: 30
+      health_path:
+        description: "Chemin du smoke test sur la révision candidate."
+        required: false
+        type: string
+        default: /
+    outputs:
+      image_digest:
+        description: "Référence immuable par digest de l'image publiée (repo@sha256:...)."
+        value: ${{ jobs.build.outputs.image_digest }}
 
 jobs:
-  deploy:
+  build:
+    name: Build & publish image
     runs-on: ubuntu-latest
     environment: ${{ inputs.environment }}
+    timeout-minutes: 20
 
     permissions:
       contents: read
       id-token: write # requis pour l'auth GCP via OIDC / Workload Identity Federation
+
+    outputs:
+      image_digest: ${{ steps.digest.outputs.image_digest }}
 
     env:
       SERVICE: my-bar-frontend-${{ inputs.environment }}
@@ -39,24 +68,59 @@ jobs:
         uses: google-github-actions/setup-gcloud@e427ad8a34f8676edf47cf7d7925499adf3eb74f # ratchet:google-github-actions/setup-gcloud@v2
 
       - name: Configure Docker for Artifact Registry
-        run: gcloud auth configure-docker ${{ env.REGION }}-docker.pkg.dev
+        run: gcloud auth configure-docker ${{ env.REGION }}-docker.pkg.dev --quiet
 
-      - name: Resolve image name
-        run: echo "IMAGE=${{ env.REGION }}-docker.pkg.dev/${{ secrets.GCP_PROJECT }}/${{ env.SERVICE }}/${{ env.SERVICE }}" >> "$GITHUB_ENV"
+      - name: Resolve image repository
+        id: meta
+        run: echo "image=${REGION}-docker.pkg.dev/${{ secrets.GCP_PROJECT }}/${SERVICE}/${SERVICE}" >> "$GITHUB_OUTPUT"
 
-      - name: Build Docker image
-        # Build-once : image agnostique à l'environnement. La config par env est
-        # injectée au runtime via --set-env-vars (cf. étape Deploy).
-        run: |
-          docker build \
-            -t ${{ env.IMAGE }}:${{ github.sha }} \
-            -t ${{ env.IMAGE }}:latest \
-            .
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # ratchet:docker/setup-buildx-action@v3
 
-      - name: Push Docker image
-        run: |
-          docker push ${{ env.IMAGE }}:${{ github.sha }}
-          docker push ${{ env.IMAGE }}:latest
+      - name: Build and push image
+        id: build
+        uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # ratchet:docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          tags: |
+            ${{ steps.meta.outputs.image }}:${{ github.sha }}
+            ${{ steps.meta.outputs.image }}:latest
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Export image digest
+        id: digest
+        # build-push-action expose le digest publié → on déploie par référence immuable.
+        run: echo "image_digest=${{ steps.meta.outputs.image }}@${{ steps.build.outputs.digest }}" >> "$GITHUB_OUTPUT"
+
+  deploy:
+    name: Deploy (progressive)
+    needs: build
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.environment }}
+    timeout-minutes: 20
+
+    permissions:
+      contents: read
+      id-token: write # requis pour l'auth GCP via OIDC / Workload Identity Federation
+
+    env:
+      SERVICE: my-bar-frontend-${{ inputs.environment }}
+      REGION: ${{ inputs.region }}
+      IMAGE_DIGEST: ${{ needs.build.outputs.image_digest }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # nécessaire pour deploy/runtime.<env>.env ratchet:actions/checkout@v4
+
+      - name: Auth to GCP
+        uses: google-github-actions/auth@c200f3691d83b41bf9bbd8638997a462592937ed # ratchet:google-github-actions/auth@v2
+        with:
+          credentials_json: ${{ secrets.GCP_SA_KEY }}
+
+      - name: Setup gcloud SDK
+        uses: google-github-actions/setup-gcloud@e427ad8a34f8676edf47cf7d7925499adf3eb74f # ratchet:google-github-actions/setup-gcloud@v2
 
       - name: Resolve runtime env vars
         # Valeurs runtime publiques versionnées par environnement (deploy/runtime.<env>.env).
@@ -66,29 +130,50 @@ jobs:
           ENV_VARS=$(grep -vE '^\s*(#|$)' "$ENV_FILE" | paste -sd, -)
           echo "RUNTIME_ENV_VARS=$ENV_VARS" >> "$GITHUB_ENV"
 
-      - name: Deploy to Cloud Run
+      - name: Compute revision metadata
         run: |
-          gcloud run deploy ${{ env.SERVICE }} \
-            --image=${{ env.IMAGE }}:${{ github.sha }} \
-            --region=${{ env.REGION }} \
+          echo "TAG=candidate-${GITHUB_SHA::7}" >> "$GITHUB_ENV"
+
+      - name: Deploy new revision (no traffic)
+        # La nouvelle révision est déployée SANS trafic et exposée via une URL taguée.
+        # Tant que le smoke test n'a pas réussi, la révision précédente sert 100% → rollback = ne rien router.
+        run: |
+          gcloud run deploy "$SERVICE" \
+            --image="$IMAGE_DIGEST" \
+            --region="$REGION" \
             --platform=managed \
             --allow-unauthenticated \
-            --set-env-vars "${{ env.RUNTIME_ENV_VARS }}"
+            --set-env-vars "$RUNTIME_ENV_VARS" \
+            --tag "$TAG" \
+            --no-traffic \
+            --quiet
 
-      - name: Health check
+      - name: Smoke test candidate revision
         run: |
-          URL=$(gcloud run services describe ${{ env.SERVICE }} \
-            --region=${{ env.REGION }} \
-            --format='value(status.url)')
-          echo "Service URL: $URL"
+          URL=$(gcloud run services describe "$SERVICE" --region="$REGION" --format=json \
+            | jq -r --arg t "$TAG" '.status.traffic[] | select(.tag==$t) | .url')
+          echo "Candidate URL: $URL"
           for i in $(seq 1 5); do
-            STATUS=$(curl -s -o /dev/null -w "%{http_code}" "$URL")
+            STATUS=$(curl -s -o /dev/null -w "%{http_code}" "${URL}${{ inputs.health_path }}")
             echo "Attempt $i — HTTP $STATUS"
             if [ "$STATUS" = "200" ]; then
-              echo "Health check passed"
+              echo "Smoke test passed"
               exit 0
             fi
             sleep 5
           done
-          echo "Health check failed after 5 attempts"
+          echo "Smoke test failed — la nouvelle révision ne reçoit aucun trafic, rien à rollback."
           exit 1
+
+      - name: Canary — shift partial traffic
+        run: |
+          gcloud run services update-traffic "$SERVICE" --region="$REGION" \
+            --to-tags "$TAG=${{ inputs.canary_percent }}" --quiet
+
+      - name: Bake — observe canary
+        run: sleep ${{ inputs.canary_bake_seconds }}
+
+      - name: Promote — 100% traffic to new revision
+        run: |
+          gcloud run services update-traffic "$SERVICE" --region="$REGION" \
+            --to-latest --quiet

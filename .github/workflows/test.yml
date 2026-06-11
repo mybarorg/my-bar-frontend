@@ -4,12 +4,18 @@ on:
   pull_request:
     branches: [main, dev]
 
+concurrency:
+  # Annule les runs CI redondants sur une même PR (plusieurs pushes rapprochés).
+  group: test-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 
 jobs:
   validate:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
 
     steps:
       - name: Checkout code
