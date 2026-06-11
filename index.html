@@ -22,6 +22,10 @@
       rel="stylesheet"
     />
     <title>MyBar</title>
+
+    <!-- Config runtime injectée au démarrage du conteneur (build-once / deploy-many).
+         Script synchrone : window.__APP_CONFIG__ est défini avant le bundle module. -->
+    <script src="/config.js"></script>
   </head>
   <body>
     <div id="root"></div>

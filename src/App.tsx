@@ -8,13 +8,13 @@ import { Capacitor } from "@capacitor/core"
 import { SafeArea, SystemBarsStyle } from "@capacitor-community/safe-area"
 import { PushNotifications } from "@capacitor/push-notifications"
 import { apiUrl } from "@/config/app"
+import { runtimeConfig } from "@/config/runtime"
 import { Toaster } from "sonner"
 
-const AppRouter =
-  import.meta.env.VITE_USE_HASH_ROUTE === "true" ? HashRouter : BrowserRouter
+const AppRouter = runtimeConfig.useHashRoute ? HashRouter : BrowserRouter
 
 export default function App() {
-  const googleClientId = import.meta.env.VITE_GOOGLE_CLIENT_ID
+  const googleClientId = runtimeConfig.googleClientId
 
   if (!googleClientId) {
     console.warn(

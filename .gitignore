@@ -26,4 +26,8 @@ coverage
 *.sln
 *.sw?
 
+# Variables d'environnement
+# .env (override local) est ignoré ; *.local (ligne plus haut) couvre .env.*.local.
+# En revanche .env.development et .env.production sont VERSIONNÉS :
+# ils ne contiennent que des valeurs publiques injectées dans le bundle Vite.
 .env

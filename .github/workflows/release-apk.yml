@@ -4,22 +4,26 @@ on:
   release:
     types: [published]
 
+permissions:
+  contents: write # upload de l'APK sur la GitHub Release
+
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     environment: production
     container:
-      image: europe-west1-docker.pkg.dev/mybar-472412/my-bar-mobile/build-mobile:node-22
+      image: europe-west1-docker.pkg.dev/mybar-472412/my-bar-mobile/build-mobile:node-22 # ratchet:exclude
       credentials:
         username: _json_key
         password: ${{ secrets.GCP_SA_KEY }}
 
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # ratchet:actions/checkout@v4
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # ratchet:actions/setup-node@v4
         with:
           node-version: 22
 
@@ -27,12 +31,8 @@ jobs:
         run: npm ci
 
       - name: Build and Sync Capacitor
-        env:
-          VITE_API_URL: ${{ vars.VITE_API_URL }}
-          VITE_GOOGLE_CLIENT_ID: ${{ secrets.VITE_GOOGLE_CLIENT_ID }}
-          VITE_GOOGLE_MAPS_API_KEY: ${{ secrets.VITE_GOOGLE_MAPS_API_KEY }}
         run: |
-          npm run build
+          npm run build -- --mode production
           npx cap sync android
 
       - name: Fastlane Build Prod APK
@@ -41,6 +41,6 @@ jobs:
         run: fastlane build_prod_apk
 
       - name: Upload APK to Release
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # ratchet:softprops/action-gh-release@v2
         with:
           files: android/app/build/outputs/apk/prodRelease/app-prod-release.apk

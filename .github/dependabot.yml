@@ -1,0 +1,18 @@
+version: 2
+updates:
+  # Maintient les actions GitHub à jour (et leurs SHA une fois épinglés — cf. #8).
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: ci
+
+  # Dépendances npm (sécurité + à jour).
+  - package-ecosystem: npm
+    directory: "/"
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 10
+    commit-message:
+      prefix: chore(deps)

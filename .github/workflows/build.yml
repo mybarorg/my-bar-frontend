@@ -1,0 +1,150 @@
+name: Build, scan, sign & publish image (reusable)
+
+# Build-once : construit l'artefact UNE seule fois.
+# L'image est NEUTRE (aucune identité d'environnement) — la config par env est injectée
+# au runtime au démarrage du conteneur (cf. docker/40-render-runtime-config.sh).
+# Le digest immuable produit ici est ensuite déployé en dev puis PROMU tel quel en prod
+# (cf. deploy-prod.yml), sans rebuild : l'octet testé en dev est celui qui tourne en prod.
+
+on:
+  workflow_call:
+    inputs:
+      environment:
+        description: "GitHub environment fournissant les secrets de build (push Artifact Registry)."
+        required: false
+        type: string
+        default: dev
+      region:
+        description: "Région GCP (Artifact Registry)."
+        required: false
+        type: string
+        default: europe-west1
+      image_repository:
+        description: "Dépôt Artifact Registry NEUTRE (sans suffixe d'env), partagé dev/prod. Doit exister."
+        required: false
+        type: string
+        default: my-bar-frontend
+    outputs:
+      image_digest:
+        description: "Référence immuable par digest de l'image publiée (repo@sha256:...)."
+        value: ${{ jobs.build.outputs.image_digest }}
+    # Aucun secret : auth via Workload Identity Federation (vars.WIF_*) — sans clé long-terme.
+
+jobs:
+  build:
+    name: Build & publish image
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.environment }}
+    timeout-minutes: 20
+
+    permissions:
+      contents: read
+      id-token: write # requis pour l'auth GCP via OIDC / Workload Identity Federation
+
+    outputs:
+      image_digest: ${{ steps.digest.outputs.image_digest }}
+
+    env:
+      REGION: ${{ inputs.region }}
+      IMAGE_REPO: ${{ inputs.image_repository }}
+      GCP_PROJECT: ${{ vars.GCP_PROJECT }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # ratchet:actions/checkout@v4
+
+      - name: Auth to GCP
+        # Workload Identity Federation (sans clé) : jeton OIDC GitHub échangé contre un jeton GCP court.
+        uses: google-github-actions/auth@c200f3691d83b41bf9bbd8638997a462592937ed # ratchet:google-github-actions/auth@v2
+        with:
+          project_id: ${{ vars.GCP_PROJECT }}
+          workload_identity_provider: ${{ vars.WIF_PROVIDER }}
+          service_account: ${{ vars.WIF_SERVICE_ACCOUNT }}
+
+      - name: Setup gcloud SDK
+        uses: google-github-actions/setup-gcloud@e427ad8a34f8676edf47cf7d7925499adf3eb74f # ratchet:google-github-actions/setup-gcloud@v2
+
+      - name: Configure Docker for Artifact Registry
+        run: gcloud auth configure-docker "${REGION}-docker.pkg.dev" --quiet
+
+      - name: Resolve image repository
+        id: meta
+        # Dépôt NEUTRE partagé : .../<repo>/<repo> (pas de suffixe d'env) → même image promue dev→prod.
+        run: echo "image=${REGION}-docker.pkg.dev/${GCP_PROJECT}/${IMAGE_REPO}/${IMAGE_REPO}" >> "$GITHUB_OUTPUT"
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # ratchet:docker/setup-buildx-action@v3
+
+      - name: Build and push image
+        id: build
+        uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # ratchet:docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          tags: |
+            ${{ steps.meta.outputs.image }}:${{ github.sha }}
+            ${{ steps.meta.outputs.image }}:latest
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Export image digest
+        id: digest
+        # build-push-action expose le digest publié → on déploie/promeut par référence immuable.
+        run: echo "image_digest=${{ steps.meta.outputs.image }}@${{ steps.build.outputs.digest }}" >> "$GITHUB_OUTPUT"
+
+  provenance:
+    name: Scan, sign & SBOM
+    needs: build
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.environment }}
+    timeout-minutes: 15
+
+    permissions:
+      contents: read
+      id-token: write # signature/attestation cosign keyless (OIDC sigstore)
+
+    env:
+      REGION: ${{ inputs.region }}
+      IMAGE_DIGEST: ${{ needs.build.outputs.image_digest }}
+
+    steps:
+      - name: Auth to GCP
+        # Workload Identity Federation (sans clé) : jeton OIDC GitHub échangé contre un jeton GCP court.
+        uses: google-github-actions/auth@c200f3691d83b41bf9bbd8638997a462592937ed # ratchet:google-github-actions/auth@v2
+        with:
+          project_id: ${{ vars.GCP_PROJECT }}
+          workload_identity_provider: ${{ vars.WIF_PROVIDER }}
+          service_account: ${{ vars.WIF_SERVICE_ACCOUNT }}
+
+      - name: Setup gcloud SDK
+        uses: google-github-actions/setup-gcloud@e427ad8a34f8676edf47cf7d7925499adf3eb74f # ratchet:google-github-actions/setup-gcloud@v2
+
+      - name: Configure Docker for Artifact Registry
+        run: gcloud auth configure-docker "${REGION}-docker.pkg.dev" --quiet
+
+      - name: Vulnerability scan (blocking)
+        # Bloque la publication si CVE corrigeable CRITICAL/HIGH dans l'image.
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # ratchet:aquasecurity/trivy-action@v0.36.0
+        with:
+          image-ref: ${{ env.IMAGE_DIGEST }}
+          severity: CRITICAL,HIGH
+          ignore-unfixed: true
+          exit-code: "1"
+
+      - name: Install cosign
+        uses: sigstore/cosign-installer@398d4b0eeef1380460a10c8013a76f728fb906ac # ratchet:sigstore/cosign-installer@v3
+        with:
+          cosign-release: v4.1.2 # version du binaire cosign
+
+      - name: Sign image (keyless)
+        run: cosign sign --yes "$IMAGE_DIGEST"
+
+      - name: Generate SBOM
+        uses: anchore/sbom-action@e22c389904149dbc22b58101806040fa8d37a610 # ratchet:anchore/sbom-action@v0
+        with:
+          image: ${{ env.IMAGE_DIGEST }}
+          format: spdx-json
+          output-file: sbom.spdx.json
+
+      - name: Attest SBOM (keyless)
+        run: cosign attest --yes --predicate sbom.spdx.json --type spdxjson "$IMAGE_DIGEST"
