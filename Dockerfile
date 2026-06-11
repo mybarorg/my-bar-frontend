@@ -1,5 +1,6 @@
 # Étape 1 : build de l'app
-FROM node:22-alpine AS build
+# Image épinglée par digest (build reproductible) — mettre à jour le sha lors d'un bump.
+FROM node:22-alpine@sha256:9385cd9f3001dfc3431e8ead12c43e9e1f87cc1b9b5c6cfd0f73865d405b27c4 AS build
 WORKDIR /app
 COPY package*.json ./
 RUN npm ci
@@ -11,7 +12,11 @@ COPY . .
 RUN npm run build
 
 # Étape 2 : servir avec nginx + injection de la config par environnement au runtime.
-FROM nginx:alpine
+# Image épinglée par digest (build reproductible) — mettre à jour le sha lors d'un bump.
+FROM nginx:alpine@sha256:8b1e78743a03dbb2c95171cc58639fef29abc8816598e27fb910ed2e621e589a
+# Patch des paquets OS Alpine (openssl/libxml2…) : applique les correctifs CVE
+# disponibles au-delà de ceux figés dans le tag de base, pour passer le scan Trivy.
+RUN apk upgrade --no-cache
 COPY --from=build /app/dist /usr/share/nginx/html
 # Config nginx (SPA + cache headers)
 COPY nginx.conf /etc/nginx/conf.d/default.conf
