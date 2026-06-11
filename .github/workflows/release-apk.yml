@@ -1,0 +1,46 @@
+name: Build Release APK
+
+on:
+  release:
+    types: [published]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    environment: production
+    container:
+      image: europe-west1-docker.pkg.dev/mybar-472412/my-bar-mobile/build-mobile:node-22
+      credentials:
+        username: _json_key
+        password: ${{ secrets.GCP_SA_KEY }}
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build and Sync Capacitor
+        env:
+          VITE_API_URL: ${{ vars.VITE_API_URL }}
+          VITE_GOOGLE_CLIENT_ID: ${{ secrets.VITE_GOOGLE_CLIENT_ID }}
+          VITE_GOOGLE_MAPS_API_KEY: ${{ secrets.VITE_GOOGLE_MAPS_API_KEY }}
+        run: |
+          npm run build
+          npx cap sync android
+
+      - name: Fastlane Build Prod APK
+        env:
+          VERSION_CODE: ${{ github.run_number }}
+        run: fastlane build_prod_apk
+
+      - name: Upload APK to Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: android/app/build/outputs/apk/prodRelease/app-prod-release.apk
