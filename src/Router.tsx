@@ -22,6 +22,7 @@ import BarManagementPage from "./pages/BarManagementPage"
 import MyEventsPage from "./pages/MyEventsPage"
 import BarsPage from "./pages/BarsPage"
 import BarEventsPage from "./pages/BarEventsPage"
+import SuggestBarPage from "./pages/SuggestBarPage"
 
 export default function Router() {
   const routes = (
@@ -47,6 +48,7 @@ export default function Router() {
           <Route path="/bar/:id/review/new" element={<ReviewFormPage />} />
           <Route path="/bar/:id/events" element={<BarEventsPage />} />
           <Route path="/events/:id" element={<EventDetailsPage />} />
+          <Route path="/suggest-bar" element={<SuggestBarPage />} />
           <Route
             path="/my-bars"
             element={
