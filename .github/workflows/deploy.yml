@@ -1,6 +1,5 @@
 name: Deploy image to Cloud Run (reusable)
 
-
 on:
   workflow_call:
     inputs:
