@@ -46,6 +46,7 @@ jobs:
     env:
       ENVIRONMENT: ${{ inputs.environment }}
       SERVICE: my-bar-frontend-${{ inputs.environment }}
+      RUNTIME_SA: my-bar-frontend-${{ inputs.environment }}@${{ vars.GCP_PROJECT }}.iam.gserviceaccount.com
       REGION: ${{ inputs.region }}
       IMAGE_DIGEST: ${{ inputs.image_digest }}
       HEALTH_PATH: ${{ inputs.health_path }}
@@ -88,6 +89,7 @@ jobs:
             --region="$REGION" \
             --platform=managed \
             --allow-unauthenticated \
+            --service-account="$RUNTIME_SA" \
             --set-env-vars "$RUNTIME_ENV_VARS" \
             --tag "$TAG" \
             --no-traffic \
