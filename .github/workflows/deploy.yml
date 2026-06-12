@@ -54,7 +54,7 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # nécessaire pour deploy/runtime.<env>.env ratchet:actions/checkout@v4
+        uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # nécessaire pour deploy/runtime.<env>.env ratchet:actions/checkout@v6.0.3
 
       - name: Auth to GCP
         # Workload Identity Federation (sans clé) : jeton OIDC GitHub échangé contre un jeton GCP court.
@@ -65,7 +65,7 @@ jobs:
           service_account: ${{ vars.WIF_SERVICE_ACCOUNT }}
 
       - name: Setup gcloud SDK
-        uses: google-github-actions/setup-gcloud@e427ad8a34f8676edf47cf7d7925499adf3eb74f # ratchet:google-github-actions/setup-gcloud@v2
+        uses: google-github-actions/setup-gcloud@aa5489c8933f4cc7a4f7d45035b3b1440c9c10db # ratchet:google-github-actions/setup-gcloud@v3.0.1
 
       - name: Resolve runtime env vars
         # Valeurs runtime publiques versionnées par environnement (deploy/runtime.<env>.env).

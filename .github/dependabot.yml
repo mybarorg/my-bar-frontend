@@ -7,6 +7,10 @@ updates:
       interval: weekly
     commit-message:
       prefix: ci
+    groups:
+      # Toutes les mises à jour d'actions regroupées dans une seule PR.
+      github-actions:
+        patterns: ["*"]
 
   # Dépendances npm (sécurité + à jour).
   - package-ecosystem: npm
@@ -16,3 +20,13 @@ updates:
     open-pull-requests-limit: 10
     commit-message:
       prefix: chore(deps)
+    groups:
+      # Dépendances runtime : mineures + patch dans une seule PR.
+      prod-deps:
+        dependency-type: production
+        update-types: ["minor", "patch"]
+      # Outillage (eslint, vite, typescript…) : mineures + patch dans une seule PR.
+      dev-deps:
+        dependency-type: development
+        update-types: ["minor", "patch"]
+      # Les mises à jour majeures restent en PR séparées (breaking changes à reviewer).
