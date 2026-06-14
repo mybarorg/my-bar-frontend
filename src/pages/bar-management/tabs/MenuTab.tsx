@@ -68,6 +68,8 @@ export function MenuTab({ barId }: MenuTabProps) {
   const [ocrError, setOcrError] = useState<string | null>(null)
   const ocrFileRef = useRef<HTMLInputElement>(null)
 
+  const OCR_KEY = `ocr_menu_${barId}`
+
   const units: PriceUnit[] = [PriceUnit.L, PriceUnit.CL, PriceUnit.PIECE]
 
   // Fetch Data
@@ -96,6 +98,25 @@ export function MenuTab({ barId }: MenuTabProps) {
   useEffect(() => {
     fetchData()
   }, [barId])
+
+  // Restore OCR state from localStorage on mount
+  useEffect(() => {
+    const stored = localStorage.getItem(OCR_KEY)
+    if (!stored) return
+    try {
+      const data = JSON.parse(stored)
+      if (data.completed && data.result) {
+        setOcrResult(data.result)
+        setOcrOpen(true)
+      } else if (data.taskId) {
+        setOcrOpen(true)
+        setOcrScanning(true)
+        pollOcrStatus(data.taskId)
+      }
+    } catch {
+      localStorage.removeItem(OCR_KEY)
+    }
+  }, [])
 
   const resetForm = () => {
     setSelectedGlobalMenuItemId("")
@@ -245,6 +266,7 @@ export function MenuTab({ barId }: MenuTabProps) {
         setOcrScanning(false)
         return
       }
+      localStorage.setItem(OCR_KEY, JSON.stringify({ taskId }))
       pollOcrStatus(taskId)
     } catch (err) {
       console.error("OCR upload failed", err)
@@ -268,17 +290,24 @@ export function MenuTab({ barId }: MenuTabProps) {
           clearInterval(interval)
           setOcrResult(status.result)
           setOcrScanning(false)
+          localStorage.setItem(
+            OCR_KEY,
+            JSON.stringify({ taskId, completed: true, result: status.result })
+          )
           toast.success("Menu analysé avec succès !")
         } else if (status.state === "failed") {
           clearInterval(interval)
+          localStorage.removeItem(OCR_KEY)
           setOcrError(status.reason || "L'analyse a échoué.")
           setOcrScanning(false)
         } else if (status.state === "not_found") {
           clearInterval(interval)
+          localStorage.removeItem(OCR_KEY)
           setOcrError("Tâche introuvable.")
           setOcrScanning(false)
         } else if (attempts >= maxAttempts) {
           clearInterval(interval)
+          localStorage.removeItem(OCR_KEY)
           setOcrError(
             "L'analyse prend trop de temps. Vous recevrez un email dès qu'elle sera terminée."
           )
@@ -339,7 +368,9 @@ export function MenuTab({ barId }: MenuTabProps) {
     setOcrOpen(false)
     setOcrResult(null)
     setOcrFile(null)
+    localStorage.removeItem(OCR_KEY)
     if (ocrFileRef.current) ocrFileRef.current.value = ""
+    localStorage.removeItem(OCR_KEY)
   }
 
   const handleOcrDismiss = () => {
