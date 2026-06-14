@@ -26,7 +26,7 @@ jobs:
   resolve-digest:
     name: Resolve digest to promote
     runs-on: ubuntu-latest
-    environment: dev # lit le service Cloud Run dev → credentials de l'environnement dev
+    environment: prod # SA WIF prod : lit le service Cloud Run dev pour récupérer le digest servi
     timeout-minutes: 10
 
     permissions:
