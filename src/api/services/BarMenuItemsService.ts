@@ -24,6 +24,7 @@ export class BarMenuItemsService {
     }: {
         formData: {
             file: Blob;
+            barId: string;
         },
     }): CancelablePromise<BarCarteReqDto> {
         return this.httpRequest.request({
