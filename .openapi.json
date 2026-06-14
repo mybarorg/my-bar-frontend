@@ -4821,9 +4821,10 @@
             "multipart/form-data": {
               "schema": {
                 "type": "object",
-                "required": ["file"],
+                "required": ["file", "barId"],
                 "properties": {
-                  "file": { "type": "string", "format": "binary" }
+                  "file": { "type": "string", "format": "binary" },
+                  "barId": { "type": "string" }
                 }
               }
             }
@@ -8482,8 +8483,11 @@
       },
       "BarCarteReqDto": {
         "type": "object",
-        "properties": { "file": { "type": "object" } },
-        "required": ["file"]
+        "properties": {
+          "barId": { "type": "string", "description": "The ID of the bar" },
+          "file": { "type": "string", "format": "binary" }
+        },
+        "required": ["barId", "file"]
       },
       "PriceUnit": { "type": "string", "enum": ["L", "CL", "PIECE"] },
       "PriceItemDto": {
