@@ -16,7 +16,7 @@ on:
         required: false
         type: string
   push:
-    tags: ['v*']
+    tags: ["v*"]
 
 concurrency:
   group: deploy-prod
