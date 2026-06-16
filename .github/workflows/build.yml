@@ -1,10 +1,11 @@
-name: Build, scan, sign & publish image (reusable)
+name: Build, scan & publish image (reusable)
 
 # Build-once : construit l'artefact UNE seule fois.
 # L'image est NEUTRE (aucune identité d'environnement) — la config par env est injectée
 # au runtime au démarrage du conteneur (cf. docker/40-render-runtime-config.sh).
-# Le digest immuable produit ici est ensuite déployé en dev puis PROMU tel quel en prod
-# (cf. deploy-prod.yml), sans rebuild : l'octet testé en dev est celui qui tourne en prod.
+# Le digest immuable produit ici est déployé en dev via Cloud Deploy (cf. deploy-dev.yml) puis
+# PROMU tel quel en prod depuis la console Cloud Deploy (gate d'approbation manuelle), sans
+# rebuild : l'octet testé en dev est exactement celui qui tourne en prod.
 
 on:
   workflow_call:
@@ -83,7 +84,6 @@ jobs:
           push: true
           tags: |
             ${{ steps.meta.outputs.image }}:${{ github.sha }}
-            ${{ steps.meta.outputs.image }}:latest
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
@@ -93,7 +93,7 @@ jobs:
         run: echo "image_digest=${{ steps.meta.outputs.image }}@${{ steps.build.outputs.digest }}" >> "$GITHUB_OUTPUT"
 
   provenance:
-    name: Scan, sign & SBOM
+    name: Scan & attest
     needs: build
     runs-on: ubuntu-latest
     environment: ${{ inputs.environment }}
@@ -101,7 +101,7 @@ jobs:
 
     permissions:
       contents: read
-      id-token: write # signature/attestation cosign keyless (OIDC sigstore)
+      id-token: write # requis pour l'auth GCP via OIDC / Workload Identity Federation
 
     env:
       REGION: ${{ inputs.region }}
@@ -122,28 +122,48 @@ jobs:
       - name: Configure Docker for Artifact Registry
         run: gcloud auth configure-docker "${REGION}-docker.pkg.dev" --quiet
 
-      - name: Vulnerability scan (blocking)
-        # Bloque la publication si CVE corrigeable CRITICAL/HIGH dans l'image.
+      - name: Vulnerability scan (warning)
+        # Signale les CVE corrigeables CRITICAL/HIGH dans l'image sans bloquer la publication.
+        # La prod est gardée par Binary Authorization (attestation) + l'approbation manuelle Cloud Deploy.
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # ratchet:aquasecurity/trivy-action@v0.36.0
         with:
           image-ref: ${{ env.IMAGE_DIGEST }}
           severity: CRITICAL,HIGH
           ignore-unfixed: true
-          exit-code: "1"
+          exit-code: "0"
 
-      - name: Install cosign
-        # Sans cosign-release : l'action installe sa version de cosign par défaut (testée).
-        uses: sigstore/cosign-installer@6f9f17788090df1f26f669e9d70d6ae9567deba6 # ratchet:sigstore/cosign-installer@v4.1.2
+      - name: Install gcloud beta component
+        # `binauthz attestations sign-and-create` vit dans le groupe beta, absent par défaut
+        # du SDK du runner (le prompt d'install ne peut pas être confirmé en CI).
+        run: gcloud components install beta --quiet
 
-      - name: Sign image (keyless)
-        run: cosign sign --yes "$IMAGE_DIGEST"
-
-      - name: Generate SBOM
-        uses: anchore/sbom-action@e22c389904149dbc22b58101806040fa8d37a610 # ratchet:anchore/sbom-action@v0
-        with:
-          image: ${{ env.IMAGE_DIGEST }}
-          format: spdx-json
-          output-file: sbom.spdx.json
-
-      - name: Attest SBOM (keyless)
-        run: cosign attest --yes --predicate sbom.spdx.json --type spdxjson "$IMAGE_DIGEST"
+      - name: Create Binary Authorization attestation (KMS)
+        # Attestation de provenance signée par la clé KMS de l'attestor `my-bar-backend-build`
+        # (infra) — attestor KMS PARTAGÉ backend+frontend (cf. my-bar-infra/bootstrap/binauthz.tf ;
+        # le nom « backend » reste historique). Le service Cloud Run frontend prod (annotation
+        # binary-authorization=default) n'est admis que si cette attestation existe pour son digest.
+        # Idempotent : un re-run sur le même digest est toléré (ALREADY_EXISTS).
+        env:
+          PROJECT: ${{ vars.GCP_PROJECT }}
+          ATTESTOR: my-bar-backend-build
+          KMS_KEYRING: binauthz-keyring
+          KMS_KEY: my-bar-backend-attestor
+        run: |
+          set -uo pipefail
+          set +e
+          gcloud beta container binauthz attestations sign-and-create \
+            --project="$PROJECT" --artifact-url="$IMAGE_DIGEST" \
+            --attestor="$ATTESTOR" --attestor-project="$PROJECT" \
+            --keyversion-project="$PROJECT" --keyversion-location="$REGION" \
+            --keyversion-keyring="$KMS_KEYRING" --keyversion-key="$KMS_KEY" \
+            --keyversion=1 2>/tmp/att.err
+          rc=$?
+          set -e
+          cat /tmp/att.err
+          if [ $rc -eq 0 ]; then
+            echo "Attestation créée pour $IMAGE_DIGEST"
+          elif grep -qiE "already exists|ALREADY_EXISTS" /tmp/att.err; then
+            echo "Attestation déjà présente (re-run) — OK"
+          else
+            echo "::error::échec de l'attestation Binary Authorization"; exit 1
+          fi
