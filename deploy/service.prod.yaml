@@ -22,34 +22,34 @@ spec:
   template:
     metadata:
       annotations:
-        autoscaling.knative.dev/maxScale: '5'
-        autoscaling.knative.dev/minScale: '0'
-        run.googleapis.com/cpu-throttling: 'false'
+        autoscaling.knative.dev/maxScale: "5"
+        autoscaling.knative.dev/minScale: "0"
+        run.googleapis.com/cpu-throttling: "false"
     spec:
       serviceAccountName: my-bar-frontend-prod@mybar-472412.iam.gserviceaccount.com
       containerConcurrency: 80
       timeoutSeconds: 300
       containers:
-      - image: my-bar-frontend
-        ports:
-        - containerPort: 80
-          name: http1
-        resources:
-          limits:
-            cpu: 1000m
-            memory: 512Mi
-        startupProbe:
-          failureThreshold: 1
-          periodSeconds: 240
-          tcpSocket:
-            port: 80
-          timeoutSeconds: 240
-        env:
-        - name: API_URL
-          value: https://api.my-bar.fr
-        - name: GOOGLE_CLIENT_ID
-          value: 479729038685-5a5obh4o3ij19u8pcb95gjhm8nmjps6o.apps.googleusercontent.com
-        - name: GOOGLE_MAPS_API_KEY
-          value: AIzaSyDTh95ynhTtnYvK2B9P6eB0XvmxhmP1wbM
-        - name: USE_HASH_ROUTE
-          value: 'false'
+        - image: my-bar-frontend
+          ports:
+            - containerPort: 80
+              name: http1
+          resources:
+            limits:
+              cpu: 1000m
+              memory: 512Mi
+          startupProbe:
+            failureThreshold: 1
+            periodSeconds: 240
+            tcpSocket:
+              port: 80
+            timeoutSeconds: 240
+          env:
+            - name: API_URL
+              value: https://api.my-bar.fr
+            - name: GOOGLE_CLIENT_ID
+              value: 479729038685-5a5obh4o3ij19u8pcb95gjhm8nmjps6o.apps.googleusercontent.com
+            - name: GOOGLE_MAPS_API_KEY
+              value: AIzaSyDTh95ynhTtnYvK2B9P6eB0XvmxhmP1wbM
+            - name: USE_HASH_ROUTE
+              value: "false"

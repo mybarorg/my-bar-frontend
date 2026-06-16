@@ -10,19 +10,19 @@ on:
   push:
     branches: [dev]
     paths:
-      - 'src/**'
-      - 'public/**'
-      - 'index.html'
-      - 'package.json'
-      - 'pnpm-lock.yaml'
-      - 'vite.config.*'
-      - 'nginx.conf'
-      - 'Dockerfile'
-      - 'docker/**'
-      - 'deploy/**'
-      - 'skaffold.yaml'
-      - '.github/workflows/build.yml'
-      - '.github/workflows/deploy-dev.yml'
+      - "src/**"
+      - "public/**"
+      - "index.html"
+      - "package.json"
+      - "pnpm-lock.yaml"
+      - "vite.config.*"
+      - "nginx.conf"
+      - "Dockerfile"
+      - "docker/**"
+      - "deploy/**"
+      - "skaffold.yaml"
+      - ".github/workflows/build.yml"
+      - ".github/workflows/deploy-dev.yml"
 
 concurrency:
   group: deploy-dev
@@ -30,11 +30,15 @@ concurrency:
 
 permissions:
   contents: read
-  id-token: write # propagé au workflow réutilisé build.yml pour l'auth GCP via OIDC
 
 jobs:
   build:
     uses: ./.github/workflows/build.yml
+    # id-token: write porté au niveau job (pas au workflow) -> least-privilege : seul ce
+    # job (et `release`) auth GCP via OIDC. Plafonne aussi ce que build.yml peut demander.
+    permissions:
+      contents: read
+      id-token: write
     with:
       environment: dev
 
