@@ -86,6 +86,14 @@ jobs:
             ${{ steps.meta.outputs.image }}:${{ github.sha }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
+          # provenance/sbom OFF -> on pousse un manifeste d'image SIMPLE, pas un index OCI.
+          # Avec l'index (défaut buildx), steps.build.outputs.digest = digest de l'INDEX : c'est
+          # lui qu'on atteste et qu'on met dans la release, mais Cloud Run instancie l'enfant
+          # linux/amd64 (digest différent) et Binary Authorization évalue CE digest -> "No
+          # attestations found" en prod (la prod est la seule annotée binary-authorization).
+          # Manifeste simple => digest attesté == digest déployé == digest évalué par binauthz.
+          provenance: false
+          sbom: false
 
       - name: Export image digest
         id: digest
