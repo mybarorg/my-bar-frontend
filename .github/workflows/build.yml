@@ -170,7 +170,10 @@ jobs:
           cat /tmp/att.err
           if [ $rc -eq 0 ]; then
             echo "Attestation créée pour $IMAGE_DIGEST"
-          elif grep -qiE "already exists|ALREADY_EXISTS" /tmp/att.err; then
+          elif grep -qiE "already exists|ALREADY_EXISTS|subject of a conflict|could not create occurrence" /tmp/att.err; then
+            # Ré-attester le MÊME digest recrée la même occurrence -> ALREADY_EXISTS,
+            # que gcloud rend parfois "is the subject of a conflict: Could not create
+            # occurrence ID ...". Bénin (re-run / digest déjà attesté) -> on tolère.
             echo "Attestation déjà présente (re-run) — OK"
           else
             echo "::error::échec de l'attestation Binary Authorization"; exit 1
