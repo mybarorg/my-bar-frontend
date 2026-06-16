@@ -83,6 +83,7 @@ jobs:
           gcloud deploy releases create "$REL" \
             --delivery-pipeline="$PIPELINE" --region="$REGION" --project="${{ vars.GCP_PROJECT }}" \
             --images="my-bar-frontend=${IMAGE_DIGEST}" \
+            --annotations="commit-sha=${GITHUB_SHA}" \
             --gcs-source-staging-dir="$SRC_STAGING" \
             --source=.
           echo "release=$REL" >> "$GITHUB_OUTPUT"
