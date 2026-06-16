@@ -1,12 +1,28 @@
 name: Deploy frontend to dev
 
-# Chemin qui CRÉE le release candidate : build-once (build.yml) puis déploiement dev (deploy.yml).
-# Le digest produit ici est celui que deploy-prod.yml promouvra en prod, sans rebuild.
+# Chemin qui CRÉE le release candidate : build-once (build.yml) puis création d'une release
+# Google Cloud Deploy. Le rollout dev est automatique (target dev sans approbation). Le MÊME
+# digest est ensuite promu en prod MANUELLEMENT depuis la console Cloud Deploy (gate
+# d'approbation), sans rebuild : l'octet testé en dev est exactement celui qui tourne en prod.
 
 on:
   workflow_dispatch:
   push:
     branches: [dev]
+    paths:
+      - 'src/**'
+      - 'public/**'
+      - 'index.html'
+      - 'package.json'
+      - 'pnpm-lock.yaml'
+      - 'vite.config.*'
+      - 'nginx.conf'
+      - 'Dockerfile'
+      - 'docker/**'
+      - 'deploy/**'
+      - 'skaffold.yaml'
+      - '.github/workflows/build.yml'
+      - '.github/workflows/deploy-dev.yml'
 
 concurrency:
   group: deploy-dev
@@ -14,7 +30,7 @@ concurrency:
 
 permissions:
   contents: read
-  id-token: write # propagé aux workflows réutilisés pour l'auth GCP via OIDC
+  id-token: write # propagé au workflow réutilisé build.yml pour l'auth GCP via OIDC
 
 jobs:
   build:
@@ -22,9 +38,67 @@ jobs:
     with:
       environment: dev
 
-  deploy:
+  release:
     needs: build
-    uses: ./.github/workflows/deploy.yml
-    with:
-      environment: dev
-      image_digest: ${{ needs.build.outputs.image_digest }}
+    runs-on: ubuntu-latest
+    environment: dev # -> WIF_SERVICE_ACCOUNT = github-actions-deployer (roles/clouddeploy.releaser)
+    timeout-minutes: 25
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      REGION: europe-west1
+      PIPELINE: my-bar-frontend
+      IMAGE_DIGEST: ${{ needs.build.outputs.image_digest }}
+    steps:
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # ratchet:actions/checkout@v6.0.3
+
+      - uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # ratchet:google-github-actions/auth@v3.0.0
+        with:
+          project_id: ${{ vars.GCP_PROJECT }}
+          workload_identity_provider: ${{ vars.WIF_PROVIDER }}
+          service_account: ${{ vars.WIF_SERVICE_ACCOUNT }}
+
+      - uses: google-github-actions/setup-gcloud@aa5489c8933f4cc7a4f7d45035b3b1440c9c10db # ratchet:google-github-actions/setup-gcloud@v3.0.1
+
+      # Crée la release Cloud Deploy. --source=. tarballe le repo (skaffold.yaml + deploy/*.yaml),
+      # le rendu se fait côté serveur. --images substitue le placeholder `my-bar-frontend` par le
+      # digest immuable produit par build.yml. Le rollout dev démarre automatiquement.
+      #
+      # --gcs-source-staging-dir pointe le bucket de staging EXPLICITEMENT (partagé avec le
+      # backend) : sans ça, gcloud liste les buckets du projet (droit PROJET non scopable) pour
+      # découvrir le bucket par défaut. En le fournissant, gcloud n'a besoin que de buckets.get
+      # + objects.* sur CE bucket -> couvert par le grant scopé du deployer SA (infra).
+      - name: Create Cloud Deploy release
+        id: rel
+        env:
+          SRC_STAGING: gs://a2ebe1db2a794a0cb324734c570b0fb5_clouddeploy/source
+        run: |
+          set -euo pipefail
+          REL="rel-${GITHUB_SHA::7}-${GITHUB_RUN_NUMBER}" # unique, rejouable sans collision
+          gcloud deploy releases create "$REL" \
+            --delivery-pipeline="$PIPELINE" --region="$REGION" --project="${{ vars.GCP_PROJECT }}" \
+            --images="my-bar-frontend=${IMAGE_DIGEST}" \
+            --gcs-source-staging-dir="$SRC_STAGING" \
+            --source=.
+          echo "release=$REL" >> "$GITHUB_OUTPUT"
+
+      # Attend l'état terminal du rollout dev : un échec fait échouer le workflow -> la CI reflète
+      # l'état réel du déploiement dev (visibilité / gate des reruns).
+      - name: Wait for dev rollout
+        run: |
+          set -euo pipefail
+          REL="${{ steps.rel.outputs.release }}"
+          RO="${REL}-to-dev-0001"
+          for i in $(seq 1 40); do
+            ST=$(gcloud deploy rollouts describe "$RO" --release="$REL" \
+                  --delivery-pipeline="$PIPELINE" --region="$REGION" \
+                  --format='value(state)' 2>/dev/null || echo PENDING)
+            echo "[$i] ${RO}=${ST}"
+            case "$ST" in
+              SUCCEEDED) echo "Rollout dev OK."; exit 0 ;;
+              FAILED|HALTED) echo "::error::rollout dev en échec ($ST)"; exit 1 ;;
+            esac
+            sleep 15
+          done
+          echo "::error::timeout en attente du rollout dev"; exit 1

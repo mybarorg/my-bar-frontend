@@ -1,0 +1,61 @@
+# Skaffold — moteur de rendu/déploiement utilisé par Google Cloud Deploy.
+#
+# Déploie le service Cloud Run (manifeste Knative deploy/service.<env>.yaml).
+# Contrairement au backend, le frontend N'A PAS de base de données -> aucun hook
+# de migration (predeploy). On garde la vérification post-rollout (révision Ready).
+#
+# - L'image `my-bar-frontend` (placeholder dans le manifeste) est substituée par
+#   Cloud Deploy au release-create (--images=my-bar-frontend=<digest>).
+# - Un PROFIL par target : la stage `dev` du pipeline utilise le profil `dev`
+#   (manifeste dev), la stage `prod` le profil `prod` (cf. infra clouddeploy).
+#
+# apiVersion alignée sur Skaffold >= 2.12 (cf. backend).
+apiVersion: skaffold/v4beta11
+kind: Config
+metadata:
+  name: my-bar-frontend
+
+# Défaut (profil non sélectionné) : dev. Cloud Deploy sélectionne un profil par stage.
+manifests:
+  rawYaml:
+    - deploy/service.dev.yaml
+deploy:
+  cloudrun: {}
+
+profiles:
+  - name: dev
+    manifests:
+      rawYaml:
+        - deploy/service.dev.yaml
+  - name: prod
+    manifests:
+      rawYaml:
+        - deploy/service.prod.yaml
+
+# Vérification post-rollout
+# Tourne dans l'env d'exécution Cloud Deploy (SA clouddeploy-exec-<env>, déjà run.developer).
+# On vérifie via l'API Cloud Run que la dernière révision CRÉÉE a bien atteint l'état Ready.
+# Dérivé de CLOUD_DEPLOY_TARGET -> une seule action dev+prod.
+verify:
+  - name: revision-ready
+    container:
+      name: verify
+      image: google/cloud-sdk:slim@sha256:3f4d691f17e3ce856ef23d7a9a1a9f2c4576344dc49f83f4f1377713f984b720
+      command: ["bash", "-c"]
+      args:
+        - |
+          set -euo pipefail
+          REGION=europe-west1
+          TARGET="${CLOUD_DEPLOY_TARGET:?}"
+          PROJECT="${CLOUD_DEPLOY_PROJECT_ID:?}"
+          SVC="my-bar-frontend-${TARGET}"
+
+          CREATED="$(gcloud run services describe "$SVC" --region="$REGION" --project="$PROJECT" \
+            --format='value(status.latestCreatedRevisionName)')"
+          READY="$(gcloud run services describe "$SVC" --region="$REGION" --project="$PROJECT" \
+            --format='value(status.latestReadyRevisionName)')"
+
+          echo "latestCreated=$CREATED latestReady=$READY"
+          [ -n "$CREATED" ] && [ "$CREATED" = "$READY" ] \
+            || { echo "::error:: la dernière révision ($CREATED) n'est pas Ready ($READY)"; exit 1; }
+          echo "verify OK: $CREATED Ready"

@@ -1,0 +1,51 @@
+# Manifeste Knative du service Cloud Run frontend — DEV.
+# Dérivé du service live (gcloud run services describe my-bar-frontend-dev
+#   --region=europe-west1 --format=export), réconcilié le 2026-06-16.
+# Source de vérité = le service déployé ; image = placeholder substitué par Cloud Deploy.
+# L'infra possède l'existence + l'IAM ; ce manifeste possède l'app (image, scaling, env, ports).
+# NE PAS éditer à la main sans répercuter le besoin côté Terraform si structurel.
+#
+# Les variables d'env (valeurs PUBLIQUES par environnement) remplacent l'ancienne injection
+# impérative --set-env-vars depuis deploy/runtime.dev.env. Transformées en /config.js au
+# démarrage du conteneur (cf. docker/40-render-runtime-config.sh).
+apiVersion: serving.knative.dev/v1
+kind: Service
+metadata:
+  name: my-bar-frontend-dev
+  annotations:
+    run.googleapis.com/ingress: all
+spec:
+  template:
+    metadata:
+      annotations:
+        autoscaling.knative.dev/maxScale: '100'
+        autoscaling.knative.dev/minScale: '0'
+        run.googleapis.com/cpu-throttling: 'false'
+    spec:
+      serviceAccountName: my-bar-frontend-dev@mybar-472412.iam.gserviceaccount.com
+      containerConcurrency: 80
+      timeoutSeconds: 300
+      containers:
+      - image: my-bar-frontend
+        ports:
+        - containerPort: 80
+          name: http1
+        resources:
+          limits:
+            cpu: 1000m
+            memory: 512Mi
+        startupProbe:
+          failureThreshold: 1
+          periodSeconds: 240
+          tcpSocket:
+            port: 80
+          timeoutSeconds: 240
+        env:
+        - name: API_URL
+          value: https://api-dev.my-bar.fr
+        - name: GOOGLE_CLIENT_ID
+          value: 479729038685-1vabc27ugk365ec5fsmls2n3odua59ii.apps.googleusercontent.com
+        - name: GOOGLE_MAPS_API_KEY
+          value: AIzaSyDTh95ynhTtnYvK2B9P6eB0XvmxhmP1wbM
+        - name: USE_HASH_ROUTE
+          value: 'false'
