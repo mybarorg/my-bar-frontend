@@ -27,6 +27,11 @@ export default function OnboardingPage() {
         return
       }
 
+      if (isAuthenticated && !user?.isOnboarded) {
+        setStep("NOTIFICATIONS")
+        return
+      }
+
       const { value } = await Preferences.get({ key: "isOnboarded" })
       if (value === "true" && !isAuthenticated) {
         // If guest and already onboarded locally, go home
