@@ -13,7 +13,7 @@ jobs:
     timeout-minutes: 30
     environment: prod
     container:
-      image: europe-west1-docker.pkg.dev/mybar-472412/my-bar-mobile/build-mobile:node-22 # ratchet:exclude
+      image: europe-west1-docker.pkg.dev/mybar-472412/my-bar-mobile/build-mobile:latest # ratchet:exclude
       credentials:
         username: _json_key
         password: ${{ secrets.GCP_SA_KEY }}
