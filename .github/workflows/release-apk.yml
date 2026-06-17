@@ -65,4 +65,4 @@ jobs:
       - name: Upload APK to Release
         uses: softprops/action-gh-release@b4309332981a82ec1c5618f44dd2e27cc8bfbfda # ratchet:softprops/action-gh-release@v3.0.0
         with:
-          files: android/app/build/outputs/apk/prodRelease/app-prod-release.apk
+          files: android/app/build/outputs/apk/prod/release/app-prod-release.apk
